@@ -10,16 +10,17 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { attachWeapons, setWeaponModel } from './weapons.js?v=3d4';
+import { attachWeapons, setWeaponModel } from './weapons.js?v=3d5';
 
 const QS = new URLSearchParams(location.search);
 const TILT = 52 * Math.PI / 180, FOV = 24, MSC = 1.0; // 카메라 기울기, 화각, 모델 크기 보정
 const G3 = window.G3 = { ready: false, K: Math.sin(TILT), HF: 1 / (100 * Math.cos(TILT)), frame() { } };
-const VER = '3d4';
+const VER = '3d5';
 const A = (n) => (window.__ASSET && window.__ASSET[n]) || ('m3d2/' + n + '.glb?v=' + VER);
 
 function hasGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
-if (QS.get('3d') === '0' || !hasGL()) { console.info('[3D] off'); } else boot();
+// 기본은 2D(원본 스프라이트·원본 배경). 3D는 주소 뒤에 ?3d=1 을 붙였을 때만
+if (QS.get('3d') !== '1' || !hasGL()) { console.info('[3D] off (2D 모드)'); } else boot();
 
 function boot() {
   const view = document.getElementById('view');
