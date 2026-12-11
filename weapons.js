@@ -47,7 +47,7 @@ function orb() {
 // Tripo 무기 GLB (있으면 절차적 무기 대신 사용). gs: 캐릭터 키 대비 크기, gr: 손뼈 기준 회전
 const WGLB = {};
 export const GLB_CFG = { blood: { gs: .66 }, akasha: { gs: .64 }, carnage: { gs: .67, pivot: .27, gr: [0, 0, 0] }, viper: { gs: .8, only: 'left' } };
-export function setWeaponModel(cls, scene) { scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.material.userData.weapon = true; } }); WGLB[cls] = scene; }
+export function setWeaponModel(wkey, scene) { scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.material.userData.weapon = true; } }); WGLB[wkey] = scene; }
 export const WEAPONS = {
   blood: [{ bone: 'right', make: greatsword, scale: .62 }],
   akasha: [{ bone: 'right', make: curvedBlade, scale: .75 }, { bone: 'left', make: curvedBlade, scale: .75, mirror: true }],
@@ -59,11 +59,11 @@ const BONE_RX = { right: /right_?hand$|hand_?r$|hand\.r$|righthand$/i, left: /le
 export function findBone(root, side) { let b = null; root.traverse(o => { if (!b && o.isBone && BONE_RX[side].test(o.name.replace(/^mixamorig[:_]?/i, ''))) b = o; }); return b; }
 
 // cfg.grip: 무기 축(+Y)을 손뼈 로컬의 어느 방향으로 둘지 (회전 오일러)
-export function attachWeapons(root, cls, tplH, grip) {
+export function attachWeapons(root, cls, tplH, grip, wkey) {
   const list = WEAPONS[cls]; if (!list) return [];
   root.updateMatrixWorld(true);
   const out = [];
-  const G = WGLB[cls], GC = GLB_CFG[cls] || {};
+  const G = WGLB[wkey || cls] || WGLB[cls], GC = GLB_CFG[wkey] || GLB_CFG[cls] || {};
   for (const w of list) {
     if (G && GC.only && w.bone !== GC.only) continue;
     const bone = findBone(root, w.bone); if (!bone) continue;

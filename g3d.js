@@ -9,12 +9,13 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { attachWeapons, setWeaponModel } from './weapons.js?v=3d3';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { attachWeapons, setWeaponModel } from './weapons.js?v=3d4';
 
 const QS = new URLSearchParams(location.search);
 const TILT = 52 * Math.PI / 180, FOV = 24, MSC = 1.0; // 카메라 기울기, 화각, 모델 크기 보정
 const G3 = window.G3 = { ready: false, K: Math.sin(TILT), HF: 1 / (100 * Math.cos(TILT)), frame() { } };
-const VER = '3d3';
+const VER = '3d4';
 const A = (n) => (window.__ASSET && window.__ASSET[n]) || ('m3d2/' + n + '.glb?v=' + VER);
 
 function hasGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
@@ -30,6 +31,18 @@ function boot() {
   rd.toneMapping = THREE.ACESFilmicToneMapping; rd.toneMappingExposure = 1.0;
   rd.shadowMap.enabled = true; rd.shadowMap.type = THREE.PCFShadowMap;
 
+  // 실사풍 반사용 환경맵: 어두운 묘역 + 따뜻한 화롯불 + 붉은 달빛 (금속 갑옷이 실제처럼 반사)
+  const ENV = (() => {
+    const es = new THREE.Scene(); es.background = new THREE.Color(0x070304);
+    const box = (c, i, x, y, z, sx, sy, sz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i) })); m.position.set(x, y, z); es.add(m); };
+    box(0x2a1418, 1, 0, -6, 0, 40, .5, 40);            // 바닥 반사
+    box(0xff3a2a, 6, 0, 14, -10, 10, 3, 3);           // 붉은 달
+    box(0xffa050, 9, 9, 2, 6, 1.5, 3, 1.5);           // 화로 1
+    box(0xff8040, 7, -10, 2, 3, 1.5, 3, 1.5);         // 화로 2
+    box(0xffd8c0, 2.2, -4, 12, 10, 8, 1, 8);          // 위쪽 은은한 채광
+    box(0x401018, 1.5, 0, 4, -20, 40, 12, 1);         // 뒤쪽 붉은 벽
+    const pm = new THREE.PMREMGenerator(rd); const t = pm.fromScene(es, .03).texture; pm.dispose(); return t;
+  })();
   const scene = new THREE.Scene();
   const BG = new THREE.Color(0x0b0306), BGM = new THREE.Color(0x2a0207);
   scene.background = BG.clone();
@@ -136,14 +149,17 @@ function boot() {
     const sc = THREE.AnimationUtils.subclip(clip, clip.name + '_hit', Math.floor(s * fps), Math.ceil(e * fps), fps);
     sc.userData = { hitAt: bt - s }; return sc;
   }
-  function prepTemplate(g, name, fallback) {
+  function prepTemplate(g, name, fallback, cls, wkey) {
+    cls = cls || name;
     const root = g.scene;
     root.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(root, true);
     root.traverse(o => {
       if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
       const old = o.material;
-      const m = new THREE.MeshStandardMaterial({ map: old.map || null, normalMap: old.normalMap || null, roughness: Math.min(.85, old.roughness ?? .7), metalness: Math.min(.5, old.metalness ?? .1) });
+      const pbr = !fallback && (old.metalnessMap || old.roughnessMap);
+      const m = new THREE.MeshStandardMaterial({ map: old.map || null, normalMap: old.normalMap || null, roughnessMap: pbr ? old.roughnessMap : null, metalnessMap: pbr ? old.metalnessMap : null, roughness: pbr ? (old.roughness ?? 1) : Math.min(.85, old.roughness ?? .7), metalness: pbr ? (old.metalness ?? 1) : Math.min(.5, old.metalness ?? .1), envMap: ENV, envMapIntensity: pbr ? .9 : .45 });
+      if (old.normalMap && old.normalScale) m.normalScale.copy(old.normalScale);
       if (old.color && !old.map) m.color.copy(old.color);
       if (fallback) { // 임시(KayKit) 모델은 톤을 어둡고 붉게
         m.color.setRGB(name === 'gargoyle' ? .55 : .8, name === 'gargoyle' ? .45 : .6, name === 'gargoyle' ? .5 : .62);
@@ -152,20 +168,25 @@ function boot() {
       o.material = m;
     });
     const clips = pickClips(g.animations || []);
-    const pref = ATK_PREF[name]; if (pref) { const c = (g.animations || []).filter(a => pref.includes(a.name)); if (c.length) clips.attack = c; }
+    const pref = ATK_PREF[cls]; if (pref) { const c = (g.animations || []).filter(a => pref.includes(a.name)); if (c.length) clips.attack = c; }
     { const ci = (g.animations || []).filter(a => IDLE_PREF.includes(a.name)); if (ci.length) { clips.idle = ci; clips.combat = ci; } }
     if (!fallback && clips.attack) clips.attack = clips.attack.filter(a => a.name !== 'slash' || !pref).map(c => strikeSegment(root, c));
     if (!fallback && clips.die) clips.die = clips.die.map(c => c.duration > 3 ? THREE.AnimationUtils.subclip(c, c.name + '_s', 0, Math.ceil(2.4 * 30), 30) : c);
     const h = Math.max(.01, box.max.y - box.min.y);
-    if (!fallback) attachWeapons(root, name, h);
-    return { scene: root, h, minY: box.min.y, clips, anims: g.animations || [], fallback };
+    if (!fallback) attachWeapons(root, cls, h, null, wkey);
+    return { scene: root, h, minY: box.min.y, clips, anims: g.animations || [], fallback, key: name, cls };
   }
+  const WLOAD = {};
   function loadTpl(key) {
     if (TPP[key]) return TPP[key];
-    const [file, fb] = MDEF[key];
-    const wp = /^(blood|akasha|carnage|viper)$/.test(key) ? loadGLB(A('w_' + key)).then(w => setWeaponModel(key, w.scene)).catch(() => { }) : Promise.resolve();
-    return TPP[key] = wp.then(() => loadGLB(A(file))).then(g => prepTemplate(g, key, false))
-      .catch(() => loadGLB(fb).then(g => prepTemplate(g, key, true)))
+    const hk = isHeroKey(key), cls = key.split('-')[0];
+    const [file, fb] = MDEF[key] || MDEF[cls];
+    const wkey = hk ? (/-6$/.test(key) && AVAIL.has('w_' + cls + '-6') ? cls + '-6' : cls) : null;
+    const wp = wkey ? (WLOAD[wkey] || (WLOAD[wkey] = loadGLB(A('w_' + wkey)).then(w => setWeaponModel(wkey, w.scene)).catch(() => { }))) : Promise.resolve();
+    const first = MDEF[key] ? file : key; // 등급/성별 전용 모델 → 없으면 클래스 기본 모델
+    return TPP[key] = wp.then(() => loadGLB(A(first))).then(g => prepTemplate(g, key, false, cls, wkey))
+      .catch(() => first !== file ? loadGLB(A(file)).then(g => prepTemplate(g, key, false, cls, cls)) : Promise.reject())
+      .catch(() => loadGLB(fb).then(g => prepTemplate(g, key, true, cls)))
       .then(async t => { TPL[key] = t; const a = new Actor(t, 1, 0x701410); a.root.visible = false; await warmObj(a.root); release(key, a); return t; });
   }
 
@@ -175,11 +196,48 @@ function boot() {
     m.onBeforeCompile = (sh) => { sh.uniforms.uRim = m.userData.rim; sh.fragmentShader = 'uniform vec3 uRim;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += uRim * pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), ' + pow.toFixed(2) + ');'); };
     m.customProgramCacheKey = () => 'rim' + pow;
   }
+  // ---------- 주인공 외형: 등급 색(원본 팔레트), 림라이트, 외곽선, 무기 발광 ----------
+  // 원본 2D: 1 회색, 2 녹색, 3 파랑, 4 보라, 5 금색, 6 진홍(날개+붉은 달)
+  const GRADE_COL = [0x9aa0a8, 0x9aa0a8, 0x46e07a, 0x3f8cff, 0xa25bff, 0xffb02e, 0xff2a3c];
+  const GRADE_HUE = [-1, -1, .38, .6, .76, .115, .985];
+  const GRADE_GLOW = [0, .15, .45, .6, .85, 1.1, 1.35];
+  const AVAIL = new Set(["viper-m-6","viper-m-3","viper-f-6","viper-f-3","blood-m-6","blood-m-3","blood-f-6","blood-f-3","akasha-m-6","akasha-m-3","akasha-f-6","akasha-f-3","carnage-m-6","carnage-m-3","carnage-f-6","carnage-f-3","wings6","w_blood-6","w_akasha-6","w_carnage-6","w_viper-6"]); // 등급·성별 전용 Tripo 모델 (업로드된 것만)
+  const isHeroKey = (k) => /^(blood|akasha|carnage|viper)(-|$)/.test(k);
+  // 등급마다 원본 외형을 그대로 모델링한 전용 모델 사용 (색을 칠하지 않는다). 없으면 클래스 기본 모델
+  function heroModel(C) { const k = C.id + '-' + C.sex + '-' + C.g; return AVAIL.has(k) ? k : C.id; }
+  const HSV = 'float gGlowW = 0.0; vec3 gGlowC = vec3(0.);\nvec3 rgb2hsv(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);float e=1.0e-10;return vec3(abs(q.z+(q.w-q.y)/(6.*d+e)),d/(q.x+e),q.x);}\nvec3 hsv2rgb(vec3 c){vec4 K=vec4(1.,2./3.,1./3.,3.);vec3 p=abs(fract(c.xxx+K.xyz)*6.-K.www);return c.z*mix(K.xxx,clamp(p-K.xxx,0.,1.),c.y);}\n';
+  function heroLookMat(m, U) {
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, { uRim: U.rim, uHue: U.hue, uMix: U.mix, uGlow: U.glow, uGcol: U.gcol });
+      sh.fragmentShader = 'uniform vec3 uRim; uniform float uHue; uniform float uMix; uniform float uGlow; uniform vec3 uGcol;\n' + HSV + sh.fragmentShader
+        .replace('#include <map_fragment>', `#include <map_fragment>
+  { vec3 hsv = rgb2hsv(diffuseColor.rgb); float skin = step(.03, hsv.x) * step(hsv.x, .15);
+    gGlowW = smoothstep(.5, .9, hsv.y) * smoothstep(.3, .75, hsv.z) * (1. - skin); gGlowC = diffuseColor.rgb; }`)
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += uRim * pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.6) + gGlowC * uGlow * gGlowW;');
+    };
+    m.customProgramCacheKey = () => 'herolook3';
+  }
+  function outlineMat(U) {
+    const om = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide, toneMapped: false });
+    om.onBeforeCompile = (sh) => { sh.uniforms.uOW = U.ow; sh.vertexShader = 'uniform float uOW;\n' + sh.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\n transformed += normalize(objectNormal) * uOW;'); };
+    om.customProgramCacheKey = () => 'outline1'; om.userData.outline = true; return om;
+  }
+
   class Actor {
     constructor(tpl, targetH, rimCol) {
       this.tpl = tpl; this.o = SkeletonUtils.clone(tpl.scene);
-      this.mats = [];
-      this.o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); if (!m.material.emissiveMap && !m.material.userData.weapon) addRim(m.material, rimCol || 0x7a1810); this.mats.push(m.material); } });
+      this.mats = []; this.wmats = [];
+      const hero = isHeroKey(tpl.key || '') && !tpl.fallback;
+      if (hero) this.U = { rim: { value: new THREE.Color() }, hue: { value: -1 }, mix: { value: 1 }, glow: { value: 0 }, gcol: { value: new THREE.Color() }, ow: { value: tpl.h * .0045 } };
+      const outl = [];
+      this.o.traverse(m => {
+        if (!m.isMesh) return; m.material = m.material.clone();
+        if (m.material.userData.weapon) { if (hero && m.material.map) { m.material.emissiveMap = m.material.map; m.material.emissive.set(0); } this.wmats.push(m.material); return; }
+        if (hero) { heroLookMat(m.material, this.U); if (m.isSkinnedMesh) outl.push(m); }
+        else if (!m.material.emissiveMap) addRim(m.material, rimCol || 0x7a1810);
+        this.mats.push(m.material);
+      });
+      if (hero) { this.look = true; this.lookG = -1; }
       this.root = new THREE.Group(); this.yawG = new THREE.Group();
       this.root.add(this.yawG); this.yawG.add(this.o);
       this.setH(targetH);
@@ -198,6 +256,15 @@ function boot() {
       a.play(); this.cur = a; this.curK = k; this.clipDur = clip.duration; return a;
     }
     flash(r, g, b, k) { for (const m of this.mats) { m.emissive.setRGB(r * k, g * k, b * k); } }
+    setGrade(g, key) {
+      const U = this.U; if (!U) return; this.lookG = g;
+      const col = new THREE.Color(GRADE_COL[g]), own = /-6$/.test(key);
+      // 원본 색 그대로: 텍스처의 채도 높은 장식만 자기 색으로 빛나게, 테두리는 은은한 림라이트로 배경과 분리
+      U.mix.value = 0; U.glow.value = [0, .12, .35, .4, .45, .5, .55][g];
+      U.rim.value.set(0xffd2c0).lerp(col, .35).multiplyScalar(.32);
+      for (const m of this.wmats) if (m.emissiveMap) m.emissive.set(1, 1, 1).multiplyScalar([0, .1, .35, .45, .55, .65, .8][g]);
+      this.wantWings = g >= 6;
+    }
     alpha(a) { for (const m of this.mats) { const t = a < .99; if (m.transparent !== t) { m.transparent = t; m.needsUpdate = true; } m.opacity = a; } }
     faceTo(dx, dz, dt, rate = 12) { if (Math.abs(dx) + Math.abs(dz) < 1e-4) return; const y = Math.atan2(dx, dz); let d = y - this.yaw; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; this.yaw += d * Math.min(1, dt * rate); this.yawG.rotation.y = this.yaw; }
     dispose() { scene.remove(this.root); this.mixer.stopAllAction(); }
@@ -225,21 +292,131 @@ function boot() {
   // ---------- 상태 ----------
   let curMap = -1, heroA = null, heroKey = '', lastAct = null, lastHP = null, prevHX = 0, prevHY = 0, lw = 0, lh = 0, ldpr = 0, lowfx = null;
   const mobA = new Map();
-  let composer = null, bloom = null;
+  let composer = null, bloom = null, gradeP = null;
   function setupComposer() {
     composer = new EffectComposer(rd);
     composer.addPass(new RenderPass(scene, camera));
     bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .45, .45, .9); composer.addPass(bloom);
     composer.addPass(new OutputPass());
+    composer.addPass(gradeP = new ShaderPass({
+      uniforms: { tDiffuse: { value: null }, uT: { value: 0 } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform sampler2D tDiffuse; uniform float uT; varying vec2 vUv; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + uT) * 43758.5453); }\n void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 col = c.rgb;\n  col = mix(vec3(dot(col, vec3(.299, .587, .114))), col, 1.06);\n  col = (col - .5) * 1.08 + .5;\n  vec2 d = vUv - .5; col *= 1. - dot(d, d) * .9;\n  col += (h(vUv * 913.) - .5) * .025;\n  gl_FragColor = vec4(max(col, 0.), c.a); }'
+    }));
   }
   setupComposer();
   const clock = { last: performance.now() };
 
-  const HERO_SC = .85, MOB_SC = { ghoul: .78, gargoyle: .72, brute: .7, boss: .62 };
+  // ---------- 주인공 이펙트: 발밑 룬 원, 떠오르는 빛 입자, 6등급 붉은 달 후광 ----------
+  const moonTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+    let g = x.createRadialGradient(128, 128, 50, 128, 128, 128); g.addColorStop(0, 'rgba(255,40,50,.55)'); g.addColorStop(.4, 'rgba(255,20,40,.18)'); g.addColorStop(1, 'rgba(120,0,10,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+    g = x.createRadialGradient(118, 112, 4, 128, 128, 62); g.addColorStop(0, 'rgba(255,120,110,1)'); g.addColorStop(.5, 'rgba(210,10,30,1)'); g.addColorStop(1, 'rgba(110,0,12,1)'); x.fillStyle = g; x.beginPath(); x.arc(128, 128, 60, 0, 7); x.fill();
+    x.strokeStyle = 'rgba(255,190,170,.95)'; x.lineWidth = 3; x.beginPath(); x.arc(128, 128, 61, 0, 7); x.stroke();
+    x.strokeStyle = 'rgba(255,60,70,.8)'; x.lineWidth = 2; x.beginPath(); x.arc(128, 128, 78, 0, 7); x.stroke();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonTex, transparent: true, depthWrite: false, toneMapped: false })); halo.visible = false; scene.add(halo);
+  // 원본처럼 몸 주변에 감도는 등급색 기운 (작은 불씨가 피어오름)
+  const PN = 40, pPos = new Float32Array(PN * 3), pSt = Array.from({ length: PN }, () => ({ a: Math.random() * 6.28, r: .25 + Math.random() * .55, t: Math.random(), s: .6 + Math.random() }));
+  const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  const pts = new THREE.Points(pGeo, new THREE.PointsMaterial({ map: glowTex, size: .1, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); pts.frustumCulled = false; scene.add(pts);
+  // 바이퍼: 원본처럼 주위를 도는 영혼 구체
+  const orbs = [0, 1, 2, 3].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); s.visible = false; scene.add(s); return s; });
+  const orbCore = orbs.map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, color: 0xffffff })); s.visible = false; scene.add(s); return s; });
+  // 6등급 핏빛 날개 (Tripo 모델을 좌우로 나눠 펄럭임)
+  let WINGS = null, wingsP = null;
+  function loadWings() {
+    if (wingsP || !AVAIL.has('wings6')) return wingsP;
+    return wingsP = loadGLB(A('wings6')).then(g => {
+      const sc = g.scene; sc.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(sc), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+      const piv = new THREE.Vector3(0, 0, 0); // Tripo: 날개 중앙 뿌리가 원점
+      const root = new THREE.Group(); root.name = 'wings';
+      const halves = { L: new THREE.Group(), R: new THREE.Group() }; halves.L.name = 'wingL'; halves.R.name = 'wingR'; root.add(halves.L, halves.R);
+      sc.traverse(o => {
+        if (!o.isMesh) return;
+        const geo = o.geometry.clone().applyMatrix4(o.matrixWorld).toNonIndexed(); geo.translate(-piv.x, -piv.y, -piv.z); geo.scale(1 / sz.x, 1 / sz.x, 1 / sz.x);
+        const P = geo.attributes.position, names = Object.keys(geo.attributes), out = { L: {}, R: {} };
+        for (const n of names) { out.L[n] = []; out.R[n] = []; }
+        for (let t = 0; t < P.count; t += 3) {
+          const cx = P.getX(t) + P.getX(t + 1) + P.getX(t + 2), side = cx < 0 ? 'L' : 'R';
+          for (const n of names) { const at = geo.attributes[n], k = at.itemSize; for (let v = 0; v < 3; v++) for (let j = 0; j < k; j++) out[side][n].push(at.array[(t + v) * k + j]); }
+        }
+        const m = o.material.clone(); m.side = THREE.DoubleSide; if (m.map) { m.emissiveMap = m.map; m.emissive = new THREE.Color(.16, .04, .04); } m.userData.wing = true;
+        for (const sd of ['L', 'R']) {
+          const g2 = new THREE.BufferGeometry(); for (const n of names) g2.setAttribute(n, new THREE.Float32BufferAttribute(out[sd][n], geo.attributes[n].itemSize));
+          const me = new THREE.Mesh(g2, m); me.castShadow = true; me.frustumCulled = false; halves[sd].add(me);
+        }
+      });
+      WINGS = root; return root;
+    }).catch(e => { console.warn('[3D] 날개 로드 실패', e); });
+  }
+  const _bm = new THREE.Matrix4(), _wm = new THREE.Matrix4();
+  function attachWingsTo(actor) {
+    if (!WINGS || actor.wings) return;
+    let sp = null; for (const re of [/spine2$/i, /spine1$/i, /spine$/i]) { actor.o.traverse(o => { if (!sp && o.isBone && re.test(o.name.replace(/^mixamorig[:_]?/i, ''))) sp = o; }); if (sp) break; }
+    if (!sp) return;
+    // 바인드 포즈 기준으로 등 뒤에 배치: 템플릿에서 척추뼈 대비 상대 행렬을 한 번 계산
+    const tpl = actor.tpl;
+    if (!tpl.wingRel) {
+      tpl.scene.traverse(o => { if (o.isSkinnedMesh) o.skeleton.pose(); }); tpl.scene.updateMatrixWorld(true);
+      let ts = null; tpl.scene.traverse(o => { if (!ts && o.isBone && o.name === sp.name) ts = o; });
+      const p = new THREE.Vector3(); ts.getWorldPosition(p);
+      const box = new THREE.Box3().setFromObject(tpl.scene, true), h = tpl.h, rs = new THREE.Vector3(); tpl.scene.getWorldScale(rs);
+      const want = new THREE.Matrix4().compose(new THREE.Vector3(p.x, p.y - h * .12, p.z - h * .08), new THREE.Quaternion(), new THREE.Vector3(h * 1.25, h * 1.25, h * 1.25));
+      tpl.wingRel = _bm.copy(ts.matrixWorld).invert().multiply(want).clone();
+    }
+    const w = WINGS.clone(true); w.matrixAutoUpdate = true; tpl.wingRel.decompose(w.position, w.quaternion, w.scale); w.rotateY(Math.PI);
+    sp.add(w); actor.wings = w; actor.wL = w.getObjectByName('wingL'); actor.wR = w.getObjectByName('wingR');
+  }
+  let headB = null, headFor = null;
+  const _hv = new THREE.Vector3(), _cd = new THREE.Vector3();
+  function updHeroFX(g, dt, H, grade, cls) {
+    const col = GRADE_COL[grade];
+    // 날개
+    if (heroA) {
+      if (heroA.wantWings) { if (!WINGS) loadWings(); else attachWingsTo(heroA); }
+      if (heroA.wings) {
+        heroA.wings.visible = !!heroA.wantWings;
+        const atk = heroA.curK === 'attack' ? 1 : 0, sp = 2.1 + atk * 2.5, f = Math.sin(T * sp);
+        const open = .32 + f * (.16 + atk * .1), lift = Math.sin(T * sp + .6) * .1;
+        if (heroA.wL) { heroA.wL.rotation.set(0, open, lift); }
+        if (heroA.wR) { heroA.wR.rotation.set(0, -open, -lift); }
+      }
+    }
+    // 피어오르는 기운
+    const n = [0, 0, 14, 20, 26, 32, 40][grade];
+    for (let i = 0; i < PN; i++) {
+      const p = pSt[i]; if (i >= n) { pPos[i * 3 + 1] = -99; continue; }
+      p.t += dt * .45 * p.s; if (p.t > 1) { p.t = 0; p.a = Math.random() * 6.28; p.r = .25 + Math.random() * .55; }
+      const rr = p.r * H * .32 * (1 - p.t * .4), a = p.a + p.t * 2;
+      pPos[i * 3] = g.x + Math.cos(a) * rr; pPos[i * 3 + 1] = H * (.1 + p.t * .95); pPos[i * 3 + 2] = g.z + Math.sin(a) * rr * .7;
+    }
+    pGeo.attributes.position.needsUpdate = true; pts.material.color.set(col).multiplyScalar(1.4); pts.material.size = H * .055;
+    // 바이퍼 영혼 구체
+    const showOrb = cls === 'viper' && grade >= 2;
+    orbs.forEach((s, i) => {
+      s.visible = orbCore[i].visible = showOrb && i < (grade >= 5 ? 4 : 3); if (!s.visible) return;
+      const a = T * 1.3 + i * Math.PI * 2 / 3.5, r = H * .48;
+      s.position.set(g.x + Math.cos(a) * r, H * (.62 + Math.sin(T * 2.4 + i) * .08), g.z + Math.sin(a) * r * .6);
+      s.material.color.set(col).multiplyScalar(1.1); s.scale.setScalar(H * .1); orbCore[i].position.copy(s.position); orbCore[i].scale.setScalar(H * .035);
+    });
+    // 6등급: 머리 뒤 붉은 달
+    halo.visible = grade >= 6 && !!heroA;
+    if (halo.visible) {
+      if (headFor !== heroA) { headFor = heroA; headB = null; heroA.o.traverse(o => { if (!headB && o.isBone && /head$/i.test(o.name.replace(/^mixamorig[:_]?/i, ''))) headB = o; }); }
+      if (headB) headB.getWorldPosition(_hv); else _hv.set(g.x, H * .9, g.z);
+      camera.getWorldDirection(_cd); _hv.addScaledVector(_cd, H * .4); _hv.y += H * .1;
+      halo.position.copy(_hv); const s = H * (.5 + Math.sin(T * 2) * .015); halo.scale.set(s, s, 1);
+    }
+  }
+
+  const HERO_SC = .92, MOB_SC = { ghoul: .78, gargoyle: .72, brute: .7, boss: .62 };
   function heroTarget() { const C = CH(); return C.h * G3.HF * MSC * HERO_SC; }
 
   function updHero(dt) {
-    const C = CH(), key = C.id;
+    const C = CH(), key = heroModel(C);
     if (key !== heroKey) {
       heroKey = key; const tp = TPL[key];
       if (!tp) { loadTpl(key); if (!heroA) return; }
@@ -247,6 +424,7 @@ function boot() {
     }
     if (!heroA) return;
     if (TPL[key] && heroA.tpl !== TPL[key]) { release(heroA.key, heroA); heroA = getActor(key, heroTarget(), 0x8a3a2c); heroA.key = key; }
+    if (heroA.look && heroA.lookG !== C.g) heroA.setGrade(C.g, heroA.key);
     heroA.setH(heroTarget());
     const h = hero, v = h._v || { x: h.x, y: h.y, rot: 0, sx: 1, sy: 1 };
     const g = ground(v.x, h.y); heroA.root.position.set(g.x, Math.max(0, (h.y - v.y)) * G3.HF, g.z);
@@ -261,10 +439,11 @@ function boot() {
     if (a) {
       if (a !== lastAct || (a.st !== lastAct._st)) { lastAct = a; a._st = a.st; const dur = Math.max(.12, a.dur || .4); const cl = heroA.tpl.clips.attack; if (cl) { const c0 = cl[0], ha = (c0.userData && c0.userData.hitAt) || c0.duration * .5, gh = (a.hits && a.hits[0] != null ? a.hits[0] : dur * .5) - (a.t || 0); heroA.play('attack', { once: true, speed: Math.min(4, Math.max(.8, ha / Math.max(.08, gh))), fade: .05 }); } }
     } else { lastAct = null; if (h.state === 'run' || h.mv) heroA.play('run', { speed: 1.1 }); else heroA.play(heroA.tpl.clips.combat ? 'combat' : 'idle'); }
-    const fl = h.hitT > 0 ? 1 : (h.flashT > 0 ? .5 : 0); heroA.flash(1, .2, .2, fl * .5);
+    const fl = h.hitT > 0 ? 1 : (h.flashT > 0 ? .4 : 0); heroA.flash(1, .25, .2, fl * .22);
     heroL.position.set(g.x, 3.4, g.z + 1.2);
-    heroL.intensity = (buff.frenzy > 0 ? 26 : 12) * (.92 + Math.sin(T * 7) * .05);
-    heroL.color.set(buff.frenzy > 0 ? 0xff3040 : 0xffa080);
+    heroL.intensity = (buff.frenzy > 0 ? 30 : 18) * (.92 + Math.sin(T * 7) * .05);
+    heroL.color.set(buff.frenzy > 0 ? 0xff3040 : 0xffb090);
+    updHeroFX(g, dt, heroTarget(), C.g, C.id);
     return g;
   }
 
@@ -341,6 +520,7 @@ function boot() {
     const dpr = q === 0 ? Math.min(1.25, dr) : q === 3 ? .75 : Math.min(1, dr);
     if (W !== lw || H !== lh || dpr !== ldpr) { lw = W; lh = H; ldpr = dpr; rd.setPixelRatio(dpr); rd.setSize(W, H, false); composer.setPixelRatio(dpr); composer.setSize(W, H); camera.aspect = W / Math.max(1, H); camera.updateProjectionMatrix(); }
     // 그림자는 끄지 않고(끄면 셰이더 전체 재컴파일) 저화질에서는 3프레임에 한 번만 갱신
+    const shs = q === 0 ? 2048 : 1024; if (moon.shadow.mapSize.x !== shs) { moon.shadow.mapSize.set(shs, shs); if (moon.shadow.map) { moon.shadow.map.dispose(); moon.shadow.map = null; } }
     fc++; rd.shadowMap.autoUpdate = q < 2; if (q >= 2 && fc % 3 === 0) rd.shadowMap.needsUpdate = true;
     // 맵
     if (mapIdx !== curMap) { const want = mapIdx; loadMap(want).then(gp => { if (mapIdx === want) { mapG.forEach(m => m && (m.visible = false)); gp.visible = true; curMap = want; } }); if (curMap < 0) return; }
@@ -367,6 +547,7 @@ function boot() {
     if (heroA) heroA.mixer.update(dt);
     const useBloom = q < 2;
     if (bloom) bloom.enabled = useBloom;
+    if (gradeP) gradeP.uniforms.uT.value = (fc % 64) * .37;
     gpuBegin();
     if (!useBloom) rd.render(scene, camera); else composer.render();
     gpuEnd();
@@ -374,7 +555,7 @@ function boot() {
 
   // 시작: 현재 맵 + 현재 클래스 + 몬스터 3종 로드 후 활성화
   const C0 = CH();
-  Promise.all([loadMap(mapIdx), loadTpl(C0.id), loadTpl('ghoul'), loadTpl('gargoyle'), loadTpl('brute')]).then(async () => {
+  Promise.all([loadMap(mapIdx), loadTpl(heroModel(C0)), loadTpl('ghoul'), loadTpl('gargoyle'), loadTpl('brute')]).then(async () => {
     // 시작 맵을 보이게 한 상태로 전체 셰이더 예열 (첫 프레임 멈춤 제거)
     const m0 = mapG[mapIdx]; if (m0) { m0.visible = true; curMap = mapIdx; await warmObj(m0); }
     G3.frame = frame; G3.ready = true; G3.scene = scene; G3.camera = camera; G3.TPL = TPL; G3.POOL = POOL; G3.q = () => Q;
