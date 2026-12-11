@@ -9,12 +9,12 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { attachWeapons, setWeaponModel } from './weapons.js?v=3d2';
+import { attachWeapons, setWeaponModel } from './weapons.js?v=3d3';
 
 const QS = new URLSearchParams(location.search);
 const TILT = 52 * Math.PI / 180, FOV = 24, MSC = 1.0; // 카메라 기울기, 화각, 모델 크기 보정
 const G3 = window.G3 = { ready: false, K: Math.sin(TILT), HF: 1 / (100 * Math.cos(TILT)), frame() { } };
-const VER = '3d2';
+const VER = '3d3';
 const A = (n) => (window.__ASSET && window.__ASSET[n]) || ('m3d2/' + n + '.glb?v=' + VER);
 
 function hasGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
@@ -28,7 +28,7 @@ function boot() {
   view.insertBefore(rd.domElement, view.firstChild);
   rd.outputColorSpace = THREE.SRGBColorSpace;
   rd.toneMapping = THREE.ACESFilmicToneMapping; rd.toneMappingExposure = 1.0;
-  rd.shadowMap.enabled = true; rd.shadowMap.type = THREE.PCFSoftShadowMap;
+  rd.shadowMap.enabled = true; rd.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
   const BG = new THREE.Color(0x0b0306), BGM = new THREE.Color(0x2a0207);
@@ -40,11 +40,13 @@ function boot() {
   const hemi = new THREE.HemisphereLight(0xb48aa0, 0x2a1010, .8); scene.add(hemi);
   const amb = new THREE.AmbientLight(0x3a2228, .55); scene.add(amb);
   const moon = new THREE.DirectionalLight(0xffb0b0, 1.7);
-  moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048); moon.shadow.bias = -.0006; moon.shadow.normalBias = .02;
+  moon.castShadow = true; moon.shadow.mapSize.set(1024, 1024); moon.shadow.bias = -.0006; moon.shadow.normalBias = .02;
   Object.assign(moon.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 70 });
   scene.add(moon, moon.target);
   const heroL = new THREE.PointLight(0xff9a80, 12, 7, 1.6); scene.add(heroL);
   const bossL = new THREE.PointLight(0xff1030, 0, 12, 1.4); scene.add(bossL);
+  // 화로 조명은 맵마다 개수가 달라 맵 전환 때 셰이더 전체 재컴파일(멈춤)을 일으켰다 → 카메라 근처 3개만 쓰는 고정 풀
+  const bzL = [0, 1, 2].map(() => { const L = new THREE.PointLight(0xff6a24, 0, 9, 1.6); scene.add(L); return L; });
 
   // ---------- 불꽃 스프라이트 ----------
   const flameTex = (() => {
@@ -61,7 +63,7 @@ function boot() {
   })();
   const flames = [];
   function addBrazierFX(group, x, z) {
-    const L = new THREE.PointLight(0xff6a24, 24, 9, 1.6); L.position.set(x, 2.3, z); group.add(L);
+    const L = { pos: new THREE.Vector3(x, 2.3, z), intensity: 0 };
     const fs = [];
     for (let i = 0; i < 3; i++) {
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, color: 0xffffff }));
@@ -76,6 +78,13 @@ function boot() {
   const draco = new DRACOLoader(); draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
   const loader = new GLTFLoader(); loader.setDRACOLoader(draco);
   const loadGLB = (url) => new Promise((res, rej) => loader.load(url, res, undefined, rej));
+
+  // ---------- 셰이더/텍스처 예열: 처음 등장할 때의 멈춤 방지 ----------
+  function initTex(root) { root.traverse(o => { const m = o.material; if (!m) return; for (const t of [m.map, m.normalMap, m.roughnessMap, m.metalnessMap, m.emissiveMap]) if (t) try { rd.initTexture(t); } catch { } }); }
+  async function warmObj(obj) {
+    const vis = obj.visible; obj.visible = true;
+    try { initTex(obj); if (rd.compileAsync) { const p = rd.compileAsync(scene, camera); obj.visible = vis; await p; } else { rd.compile(scene, camera); obj.visible = vis; } } catch (e) { obj.visible = vis; }
+  }
 
   // ---------- 맵 ----------
   const MAPF = ['map_pit', 'map_cath'], mapG = [], mapP = [];
@@ -157,7 +166,7 @@ function boot() {
     const wp = /^(blood|akasha|carnage|viper)$/.test(key) ? loadGLB(A('w_' + key)).then(w => setWeaponModel(key, w.scene)).catch(() => { }) : Promise.resolve();
     return TPP[key] = wp.then(() => loadGLB(A(file))).then(g => prepTemplate(g, key, false))
       .catch(() => loadGLB(fb).then(g => prepTemplate(g, key, true)))
-      .then(t => (TPL[key] = t));
+      .then(async t => { TPL[key] = t; const a = new Actor(t, 1, 0x701410); a.root.visible = false; await warmObj(a.root); release(key, a); return t; });
   }
 
   // ---------- 액터 ----------
@@ -192,7 +201,17 @@ function boot() {
     alpha(a) { for (const m of this.mats) { const t = a < .99; if (m.transparent !== t) { m.transparent = t; m.needsUpdate = true; } m.opacity = a; } }
     faceTo(dx, dz, dt, rate = 12) { if (Math.abs(dx) + Math.abs(dz) < 1e-4) return; const y = Math.atan2(dx, dz); let d = y - this.yaw; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; this.yaw += d * Math.min(1, dt * rate); this.yawG.rotation.y = this.yaw; }
     dispose() { scene.remove(this.root); this.mixer.stopAllAction(); }
+    reset(h, rimCol) {
+      this.root.visible = true; this.root.rotation.set(0, 0, 0); this.root.position.set(0, 0, 0);
+      this.mixer.stopAllAction(); this.cur = null; this.curK = ''; this.H = -1; this.setH(h);
+      for (const m of this.mats) { if (m.userData.rim) m.userData.rim.value.set(rimCol); m.emissive.setRGB(0, 0, 0); }
+      this.play('idle'); return this;
+    }
   }
+  // 액터 풀: 몬스터가 생길 때마다 스켈레톤 복제/폐기하던 것을 재사용으로 (후반 빠른 처치 시 GC 멈춤 방지)
+  const POOL = {};
+  function getActor(key, h, rimCol) { const p = POOL[key]; if (p && p.length) return p.pop().reset(h, rimCol); const t = TPL[key]; return t ? new Actor(t, h, rimCol) : null; }
+  function release(key, a) { a.root.visible = false; a.mixer.stopAllAction(); a.cur = null; a.curK = ''; const p = POOL[key] || (POOL[key] = []); if (p.length < 12) p.push(a); else a.dispose(); }
 
   // ---------- 화면 ↔ 지면 ----------
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
@@ -224,10 +243,10 @@ function boot() {
     if (key !== heroKey) {
       heroKey = key; const tp = TPL[key];
       if (!tp) { loadTpl(key); if (!heroA) return; }
-      else { if (heroA) heroA.dispose(); heroA = new Actor(tp, heroTarget(), 0x8a3a2c); lastAct = null; }
+      else { if (heroA) release(heroA.key, heroA); heroA = getActor(key, heroTarget(), 0x8a3a2c); heroA.key = key; lastAct = null; }
     }
     if (!heroA) return;
-    if (TPL[key] && heroA.tpl !== TPL[key]) { heroA.dispose(); heroA = new Actor(TPL[key], heroTarget(), 0x8a3a2c); }
+    if (TPL[key] && heroA.tpl !== TPL[key]) { release(heroA.key, heroA); heroA = getActor(key, heroTarget(), 0x8a3a2c); heroA.key = key; }
     heroA.setH(heroTarget());
     const h = hero, v = h._v || { x: h.x, y: h.y, rot: 0, sx: 1, sy: 1 };
     const g = ground(v.x, h.y); heroA.root.position.set(g.x, Math.max(0, (h.y - v.y)) * G3.HF, g.z);
@@ -254,7 +273,7 @@ function boot() {
     for (const m of mobs) {
       seen.add(m);
       let A2 = mobA.get(m); const t = MT[m.type];
-      if (!A2) { const tp = TPL[m.type]; if (!tp) { loadTpl(m.type); continue; } A2 = new Actor(tp, t.h * G3.HF * MSC * (MOB_SC[m.type] || .75), m.boss ? 0xa01020 : 0x701410); mobA.set(m, A2); A2.faceTo(hero.x - m.x, hero.y - m.y, 1, 99); }
+      if (!A2) { if (!MDEF[m.type]) continue; const tp = TPL[m.type]; if (!tp) { loadTpl(m.type); continue; } A2 = getActor(m.type, t.h * G3.HF * MSC * (MOB_SC[m.type] || .75), m.boss ? 0xa01020 : 0x701410); A2.key = m.type; mobA.set(m, A2); A2.faceTo(hero.x - m.x, hero.y - m.y, 1, 99); }
       const v = m._v || { x: m.x, y: m.y, rot: 0, sy: 1, a: 1 };
       const g = ground(v.x, m.y);
       A2.root.position.set(g.x, Math.max(-.6, (m.y - v.y)) * G3.HF, g.z);
@@ -272,17 +291,57 @@ function boot() {
       if (m.boss && !m.dead) { bossL.position.set(g.x, 3.5, g.z); bossL.intensity = 40 + Math.sin(T * 3) * 8; }
     }
     if (!boss) bossL.intensity *= .9;
-    for (const [m, A2] of mobA) if (!seen.has(m)) { A2.dispose(); mobA.delete(m); }
+    for (const [m, A2] of mobA) if (!seen.has(m)) { release(A2.key, A2); mobA.delete(m); }
   }
 
+  // ---------- 자동 화질: 프레임이 계속 느리면 해상도/그림자/블룸을 단계적으로 낮춘다 ----------
+  // Q0: 고화질(해상도 ≤1.25x), Q1: 1x, Q2: 블룸 끔 + 그림자 갱신 줄임, Q3: 내부 해상도 75%
+  // 판단은 GPU 타이머(실제 렌더 시간)로 한다. 프레임 간격은 탭 스로틀/절전모드에도 느려져서 오판하기 쉽다.
+  // 단계 전환은 셰이더 재컴파일이 없는 설정만 바꾼다.
+  const QK = 'bloodmoon-q3d';
+  let Q = Math.max(0, Math.min(3, +(localStorage.getItem(QK) || 0) || 0)), qGood = 0, qUps = 0, qBad = 0;
+  const gl = rd.getContext(), tq = gl.getExtension && gl.getExtension('EXT_disjoint_timer_query_webgl2');
+  const tqs = []; let tqCur = null, tqFrame = 0, gAcc = 0, gN = 0, fAcc = 0, fN = 0, fT = 0;
+  function gpuBegin() { if (!tq || tqCur || tqs.length > 4 || (tqFrame++ % 6)) return; tqCur = gl.createQuery(); gl.beginQuery(tq.TIME_ELAPSED_EXT, tqCur); }
+  function gpuEnd() {
+    if (tqCur) { gl.endQuery(tq.TIME_ELAPSED_EXT); tqs.push(tqCur); tqCur = null; }
+    while (tqs.length) {
+      const qq = tqs[0]; if (!gl.getQueryParameter(qq, gl.QUERY_RESULT_AVAILABLE)) break;
+      const ok = !gl.getParameter(tq.GPU_DISJOINT_EXT), ns = gl.getQueryParameter(qq, gl.QUERY_RESULT);
+      tqs.shift(); gl.deleteQuery(qq); if (ok) { gAcc += ns / 1e6; gN++; }
+    }
+  }
+  function setQ(v, why) { Q = v; qGood = qBad = 0; try { localStorage.setItem(QK, Q); } catch { } console.info('[3D] 화질 Q' + Q, why); }
+  function qualityTick(raw) {
+    if (raw > 250 || document.hidden) return;
+    fAcc += raw; fN++; fT += raw;
+    if (fT < 3000) return;
+    const favg = fAcc / fN; fAcc = fN = fT = 0;
+    if (tq && gN >= 5) {
+      const g = gAcc / gN; gAcc = gN = 0; G3.gpuMs = g;
+      if (g > 11 && Q < 3) { if (++qBad >= 2) setQ(Q + 1, 'GPU ' + g.toFixed(1) + 'ms'); }
+      else if (g < 4.5 && Q > 0 && qUps < 1) { qBad = 0; if (++qGood >= 4) { qUps++; setQ(Q - 1, 'GPU ' + g.toFixed(1) + 'ms'); } }
+      else { qBad = 0; qGood = 0; }
+    } else if (!tq) { // 타이머 미지원: 아주 느린 상태가 오래 지속될 때만 Q2까지
+      if (favg > 34 && Q < 2) { if (++qBad >= 3) setQ(Q + 1, 'frame ' + favg.toFixed(1) + 'ms'); } else qBad = 0;
+    }
+  }
+  let ctxLost = false, fc = 0;
+  rd.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); ctxLost = true; G3.ready = false; rd.domElement.style.visibility = 'hidden'; document.body.classList.remove('g3on'); console.warn('[3D] GPU 컨텍스트 손실 → 2D로 계속'); });
+  rd.domElement.addEventListener('webglcontextrestored', () => { ctxLost = false; lw = 0; lowfx = null; rd.domElement.style.visibility = ''; G3.ready = true; document.body.classList.add('g3on'); console.info('[3D] GPU 복구'); });
+
   function frame(sx, sy) {
-    const now = performance.now(); let dt = Math.min(.05, (now - clock.last) / 1000); clock.last = now;
+    if (ctxLost) return;
+    const now = performance.now(); const raw = now - clock.last; let dt = Math.min(.05, raw / 1000); clock.last = now;
+    qualityTick(raw);
     if (typeof hitStop !== 'undefined' && hitStop > 0) dt *= .12;
     SX = sx || 0; SY = sy || 0;
     // 크기
-    const dpr = Math.min(S.lowfx ? 1 : 1.5, devicePixelRatio || 1);
+    const q = S.lowfx ? Math.max(2, Q) : Q, dr = devicePixelRatio || 1;
+    const dpr = q === 0 ? Math.min(1.25, dr) : q === 3 ? .75 : Math.min(1, dr);
     if (W !== lw || H !== lh || dpr !== ldpr) { lw = W; lh = H; ldpr = dpr; rd.setPixelRatio(dpr); rd.setSize(W, H, false); composer.setPixelRatio(dpr); composer.setSize(W, H); camera.aspect = W / Math.max(1, H); camera.updateProjectionMatrix(); }
-    if (lowfx !== !!S.lowfx) { lowfx = !!S.lowfx; rd.shadowMap.enabled = !lowfx; moon.castShadow = !lowfx; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
+    // 그림자는 끄지 않고(끄면 셰이더 전체 재컴파일) 저화질에서는 3프레임에 한 번만 갱신
+    fc++; rd.shadowMap.autoUpdate = q < 2; if (q >= 2 && fc % 3 === 0) rd.shadowMap.needsUpdate = true;
     // 맵
     if (mapIdx !== curMap) { const want = mapIdx; loadMap(want).then(gp => { if (mapIdx === want) { mapG.forEach(m => m && (m.visible = false)); gp.visible = true; curMap = want; } }); if (curMap < 0) return; }
     // 카메라: 화면 중심의 투영이 2D 아핀(가로 Zp, 세로 Zp*K)과 일치
@@ -296,23 +355,34 @@ function boot() {
     scene.background.copy(BG).lerp(BGM, mk); scene.fog.color.copy(scene.background);
     hemi.color.setRGB(.7, .54 - mk * .3, .63 - mk * .35); hemi.intensity = .8 - mk * .25; moon.color.setRGB(1, .69 - mk * .45, .69 - mk * .45); moon.intensity = 1.7 - mk * .5;
     // 화로
+    const near = [];
     for (const f of flames) {
       if (!f.grp.visible) continue; const k = .85 + Math.sin(T * 9 + f.ph) * .08 + Math.sin(T * 23 + f.ph * 2) * .06;
-      f.L.intensity = 24 * k; f.gl.material.opacity = .32 * k;
+      f.L.intensity = 24 * k; f.gl.material.opacity = .32 * k; f.d = (f.L.pos.x - tx) ** 2 + (f.L.pos.z - tz) ** 2; near.push(f);
       f.fs.forEach((s, i) => { const w = .55 + Math.sin(T * (13 + i * 4) + f.ph + i) * .12; s.scale.set(w, 1.1 + Math.sin(T * (11 + i * 3) + i) * .25, 1); s.material.rotation = Math.sin(T * 5 + i + f.ph) * .12; });
     }
+    near.sort((a, b) => a.d - b.d);
+    bzL.forEach((L, i) => { const f = near[i]; if (f) { L.position.copy(f.L.pos); L.intensity = f.L.intensity; } else L.intensity = 0; });
     updHero(dt); updMobs(dt);
     if (heroA) heroA.mixer.update(dt);
-    if (bloom) bloom.enabled = !S.lowfx;
-    if (S.lowfx) rd.render(scene, camera); else composer.render();
+    const useBloom = q < 2;
+    if (bloom) bloom.enabled = useBloom;
+    gpuBegin();
+    if (!useBloom) rd.render(scene, camera); else composer.render();
+    gpuEnd();
   }
 
   // 시작: 현재 맵 + 현재 클래스 + 몬스터 3종 로드 후 활성화
   const C0 = CH();
-  Promise.all([loadMap(mapIdx), loadTpl(C0.id), loadTpl('ghoul'), loadTpl('gargoyle'), loadTpl('brute')]).then(() => {
-    G3.frame = frame; G3.ready = true; G3.scene = scene; G3.camera = camera; G3.TPL = TPL;
+  Promise.all([loadMap(mapIdx), loadTpl(C0.id), loadTpl('ghoul'), loadTpl('gargoyle'), loadTpl('brute')]).then(async () => {
+    // 시작 맵을 보이게 한 상태로 전체 셰이더 예열 (첫 프레임 멈춤 제거)
+    const m0 = mapG[mapIdx]; if (m0) { m0.visible = true; curMap = mapIdx; await warmObj(m0); }
+    G3.frame = frame; G3.ready = true; G3.scene = scene; G3.camera = camera; G3.TPL = TPL; G3.POOL = POOL; G3.q = () => Q;
     document.body.classList.add('g3on');
-    loadTpl('boss'); loadMap(mapIdx ? 0 : 1);
+    // 보스와 다른 맵은 게임이 한가할 때 미리 받아 예열
+    const idle = (fn, t) => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 4000 }) : fn()), t);
+    idle(() => loadTpl('boss'), 1500);
+    idle(() => { const o = mapIdx ? 0 : 1; loadMap(o).then(g => warmObj(g)); }, 6000);
     console.info('[3D] ready');
   }).catch(e => { console.warn('[3D] 로드 실패, 2D로 계속', e); });
 }
