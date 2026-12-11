@@ -44,6 +44,10 @@ function orb() {
   return g;
 }
 
+// Tripo 무기 GLB (있으면 절차적 무기 대신 사용). gs: 캐릭터 키 대비 크기, gr: 손뼈 기준 회전
+const WGLB = {};
+export const GLB_CFG = { blood: { gs: .66 }, akasha: { gs: .64 }, carnage: { gs: .67, pivot: .27, gr: [0, 0, 0] }, viper: { gs: .8, only: 'left' } };
+export function setWeaponModel(cls, scene) { scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.material.userData.weapon = true; } }); WGLB[cls] = scene; }
 export const WEAPONS = {
   blood: [{ bone: 'right', make: greatsword, scale: .62 }],
   akasha: [{ bone: 'right', make: curvedBlade, scale: .75 }, { bone: 'left', make: curvedBlade, scale: .75, mirror: true }],
@@ -59,15 +63,18 @@ export function attachWeapons(root, cls, tplH, grip) {
   const list = WEAPONS[cls]; if (!list) return [];
   root.updateMatrixWorld(true);
   const out = [];
+  const G = WGLB[cls], GC = GLB_CFG[cls] || {};
   for (const w of list) {
+    if (G && GC.only && w.bone !== GC.only) continue;
     const bone = findBone(root, w.bone); if (!bone) continue;
     const ws = new THREE.Vector3(); bone.getWorldScale(ws); const rs = new THREE.Vector3(); root.getWorldScale(rs);
     const k = tplH / (ws.x / rs.x); // 모델 키(≈1) 기준 크기를 뼈 로컬 단위로
-    const obj = w.make(); obj.scale.setScalar(k * (w.scale || 1));
+    const obj = G ? G.clone(true) : w.make(); obj.scale.setScalar(k * (G ? (GC.gs || .66) : (w.scale || 1)));
     if (w.mirror) obj.scale.x *= -1;
-    const r = w.grip || (grip && grip[w.bone]) || [Math.PI / 2, 0, 0];
+    const r = (G && GC.gr) || w.grip || (grip && grip[w.bone]) || [Math.PI / 2, 0, 0];
     obj.rotation.set(r[0], r[1], r[2]);
     obj.position.set(0, (grip && grip.off) || .07 * tplH / (ws.x / rs.x), 0);
+    if (G && GC.pivot) { const pv = new THREE.Vector3(0, -GC.pivot * k * GC.gs, 0).applyEuler(obj.rotation); obj.position.add(pv); }
     obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.material.userData.weapon = true; } });
     bone.add(obj); out.push(obj);
   }

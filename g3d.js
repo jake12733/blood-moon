@@ -9,12 +9,12 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { attachWeapons } from './weapons.js?v=3d1';
+import { attachWeapons, setWeaponModel } from './weapons.js?v=3d2';
 
 const QS = new URLSearchParams(location.search);
 const TILT = 52 * Math.PI / 180, FOV = 24, MSC = 1.0; // 카메라 기울기, 화각, 모델 크기 보정
 const G3 = window.G3 = { ready: false, K: Math.sin(TILT), HF: 1 / (100 * Math.cos(TILT)), frame() { } };
-const VER = '3d1';
+const VER = '3d2';
 const A = (n) => (window.__ASSET && window.__ASSET[n]) || ('m3d2/' + n + '.glb?v=' + VER);
 
 function hasGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
@@ -103,7 +103,8 @@ function boot() {
     ghoul: ['ghoul', 'm3d/skmin.glb'], gargoyle: ['gargoyle', 'm3d/skmin.glb'], brute: ['brute', 'm3d/skwar.glb'], boss: ['boss', 'm3d/skwar.glb'],
   };
   const TPL = {}, TPP = {};
-  const ATK_PREF = { carnage: 'shoot', viper: 'cast_a_spell', brute: 'box_01' };
+  const ATK_PREF = { blood: ['ai_greatsword_slash', 'ai_greatsword_sweep'], akasha: ['ai_blade_combo'], carnage: ['ai_aim_shoot'], viper: ['ai_cast_spell'], brute: ['box_01'] };
+  const IDLE_PREF = ['ai_combat_idle'];
   const RX = { idle: /^idle$|idle(?!_?combat)|stand|breath/i, combat: /idle_?combat|ready/i, run: /run|sprint/i, walk: /walk/i, attack: /attack|slash|chop|swing|strike|punch|melee|shoot|cast/i, hit: /hit|damage|hurt/i, die: /death|die|dead/i };
   function pickClips(anims) {
     const P = {};
@@ -142,7 +143,8 @@ function boot() {
       o.material = m;
     });
     const clips = pickClips(g.animations || []);
-    const pref = ATK_PREF[name]; if (pref) { const c = (g.animations || []).filter(a => a.name === pref); if (c.length) clips.attack = c; }
+    const pref = ATK_PREF[name]; if (pref) { const c = (g.animations || []).filter(a => pref.includes(a.name)); if (c.length) clips.attack = c; }
+    { const ci = (g.animations || []).filter(a => IDLE_PREF.includes(a.name)); if (ci.length) { clips.idle = ci; clips.combat = ci; } }
     if (!fallback && clips.attack) clips.attack = clips.attack.filter(a => a.name !== 'slash' || !pref).map(c => strikeSegment(root, c));
     if (!fallback && clips.die) clips.die = clips.die.map(c => c.duration > 3 ? THREE.AnimationUtils.subclip(c, c.name + '_s', 0, Math.ceil(2.4 * 30), 30) : c);
     const h = Math.max(.01, box.max.y - box.min.y);
@@ -152,7 +154,8 @@ function boot() {
   function loadTpl(key) {
     if (TPP[key]) return TPP[key];
     const [file, fb] = MDEF[key];
-    return TPP[key] = loadGLB(A(file)).then(g => prepTemplate(g, key, false))
+    const wp = /^(blood|akasha|carnage|viper)$/.test(key) ? loadGLB(A('w_' + key)).then(w => setWeaponModel(key, w.scene)).catch(() => { }) : Promise.resolve();
+    return TPP[key] = wp.then(() => loadGLB(A(file))).then(g => prepTemplate(g, key, false))
       .catch(() => loadGLB(fb).then(g => prepTemplate(g, key, true)))
       .then(t => (TPL[key] = t));
   }
