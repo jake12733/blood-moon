@@ -384,7 +384,9 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
 #tut .tnav button{padding:7px 11px;border-radius:6px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.35);font:700 .74rem var(--serif);color:#a89088;letter-spacing:.06em}
 #tut .tnav button.pri{border-color:#8a6a3a;background:linear-gradient(180deg,#5a1a1a,#2a0a0c);color:#f0d9a8;padding:7px 18px}
 @media (max-width:760px){.fgrid{grid-template-columns:repeat(3,1fr)}#toasts{top:96px}.tst{font-size:.72rem;padding:6px 16px}}
-/* 메인 퀘스트 + 의뢰 */
+/* 메인 퀘스트 + 서브퀘스트 */
+.qwho{display:block;font:600 .62rem var(--serif);color:#9a8478;margin-top:2px;letter-spacing:0}
+#quest.lock{opacity:.6;filter:grayscale(.6)}
 #qwrap{right:14px;top:96px;width:230px;display:flex;flex-direction:column;gap:6px;pointer-events:auto}
 #qwrap #quest{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:auto}
 #mq{position:relative;background:linear-gradient(90deg,rgba(40,8,10,0),rgba(20,5,7,.88) 18%);border:1px solid rgba(232,194,122,.38);border-left:3px solid #e8c27a;padding:8px 12px;cursor:pointer;transition:transform .2s}
@@ -477,7 +479,7 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
     <div class="hud" id="tl"><div class="port"><b id="lvT">Lv.1</b></div><div class="pinfo"><span class="ttl" id="ttlT" style="display:none"></span><span class="nm">혈월의 사냥꾼</span><span class="pw">전투력 <b id="powT">0</b></span></div></div>
     <div class="hud" id="tc"><div class="ch" id="chT">제 1장 · 광기의 살구덩이</div><div class="st" id="stT">1 - 1</div><div class="wave"><i id="waveB"></i><span id="waveT">웨이브 처리 0/10</span></div></div>
     <div class="hud" id="tr"><div class="res"><div class="chip" id="goldC"><span class="ic g"></span><span id="goldT">0</span></div><div class="chip"><span class="ic s"></span><span id="soulT">0</span></div></div><div class="dps">초당 피해 <b id="dpsT">0</b></div></div>
-    <div class="hud" id="qwrap"><div id="mq"></div><div id="quest"><div class="qh" id="qH">[가이드 1] 사냥의 시작</div><div class="qt" id="qT">-</div><div class="qb"><i id="qB"></i></div><div class="qp"><span id="qP">0/0</span><span id="qR">보상</span></div></div></div>
+    <div class="hud" id="qwrap"><div id="mq"></div><div id="quest"><div class="qh" id="qH">[서브 1]</div><div class="qt" id="qT">-</div><div class="qb"><i id="qB"></i></div><div class="qp"><span id="qP">0/0</span><span id="qR">보상</span></div></div></div>
     <div class="hud" id="killc"><small>KILL</small><span id="killN">0</span></div>
     <div class="hud" id="boss"><div class="bn" id="bossN">보스</div><div class="bb"><em id="bossL"></em><i id="bossH"></i></div><div class="bt"><i id="bossTm"></i></div></div>
     <button class="hud" id="bossBtn">⚔ 보스 재도전</button>
@@ -713,7 +715,7 @@ function kill(m){m.dead=true;m.dt=0;const t=MT[m.type];SFX.death(m.boss);setTime
  for(let i=0;i<(m.boss?4:1);i++)addDecal(m.x+rand(-30,30),m.y+rand(-12,12),rand(.45,.8)*(m.boss?1.6:1));
  const n=S.lowfx?20:(m.boss?140:46);for(let i=0;i<n;i++)parts.push({x:m.x+rand(-t.h*.25,t.h*.25),y:m.y-rand(0,t.h*.9)-(t.fly?30:0),vx:rand(-50,50),vy:rand(-160,-40),life:rand(.6,1.3),t:0,r:rand(1.5,4.5),k:Math.random()<.55?'ash':'ember'});
  const g=goldDrop(S.stage)*(m.boss?12:1)*(m.type==='brute'?1.4:1);S.gold+=g;S.goldE=(S.goldE||0)+g;spawnCoins(m,m.boss?14:3);
- S.totalKills++;streak++;streakT=3.2;if(S.cq&&S.cq.id==='streak')S.cq.best=Math.max(S.cq.best||0,streak);if(m.boss)S.bossK=(S.bossK||0)+1;huntShard(m.boss);const kc=$('#killc');$('#killN').textContent=streak;if(streak>=2){kc.classList.add('on');kc.classList.remove('pop');void kc.offsetWidth;kc.classList.add('pop')}
+ S.totalKills++;streak++;streakT=3.2;if(S.sc&&S.sc.id==='streak')S.sc.best=Math.max(S.sc.best||0,streak);if(m.boss)S.bossK=(S.bossK||0)+1;huntShard(m.boss);const kc=$('#killc');$('#killN').textContent=streak;if(streak>=2){kc.classList.add('on');kc.classList.remove('pop');void kc.offsetWidth;kc.classList.add('pop')}
  if(m.boss){boss=null;$('#boss').classList.remove('on');try{SFX.victory();bgmGame()}catch(e){}S.stage++;S.kills=0;shake=18;flashScr('rgba(255,220,180,.35)');showCard('보스 처치','피의 대가를 치렀다',`+${fmt(g)} 골드`,2200);onStage()}
  else if(!boss){if(isBossStage(S.stage)){if(!bossFail){S.kills=Math.min(9,S.kills+1);if(S.kills>=9)setTimeout(()=>{if(!boss&&!bossFail&&isBossStage(S.stage))spawnBoss()},700)}}
   else{S.kills++;if(S.kills>=10){S.stage++;S.kills=0;onStage()}}}
@@ -942,10 +944,13 @@ const TITLES=[
  {id:'reb10',n:'윤회하는 사냥꾼',t:5,d:'환생 10회',ok:()=>S.rebirths>=10,pg:()=>[S.rebirths,10]},
  {id:'kill1m',n:'신화의 피',t:6,d:'누적 처치 1,000,000',ok:()=>S.totalKills>=1e6,pg:()=>[S.totalKills,1e6]},
  {id:'att30',n:'한 달의 사냥꾼',t:3,d:'출석 30일',ok:()=>(S.attN||0)>=30,pg:()=>[S.attN||0,30]},
- {id:'q100',n:'의뢰의 달인',t:4,d:'무한 의뢰 100회',ok:()=>(S.iq||0)>=100,pg:()=>[S.iq||0,100]},
+ {id:'q100',n:'마을의 수호자',t:4,d:'서브퀘스트 100개 완료',ok:()=>(S.sq||0)>=100,pg:()=>[S.sq||0,100]},
+ {id:'sub300',n:'모두의 사냥꾼',t:5,d:'서브퀘스트 300개 완료',ok:()=>(S.sq||0)>=300,pg:()=>[S.sq||0,300]},
+ {id:'att150',n:'다섯 달의 혈월',t:5,d:'출석 150일',ok:()=>(S.attN||0)>=150,pg:()=>[S.attN||0,150]},
  {id:'form4',n:'영웅의 형상',t:4,d:'영웅 형상 각성',ok:()=>maxForm()>=4,pg:()=>[maxForm(),4]},
  {id:'form6',n:'신화의 현신',t:6,d:'신화 형상 각성',ok:()=>maxForm()>=6,pg:()=>[maxForm(),6]},
- {id:'mainend',n:'혈월의 끝을 본 자',t:5,d:'메인 퀘스트 완결',ok:()=>(S.mq||0)>=MAIN.length,pg:()=>[S.mq||0,MAIN.length]},
+ {id:'mainend',n:'혈월의 끝을 본 자',t:5,d:'제 1막 완결 (메인 23)',ok:()=>(S.mq||0)>=23,pg:()=>[S.mq||0,23]},
+ {id:'throne',n:'혈월의 왕',t:6,d:'메인 퀘스트 전부 완료',ok:()=>(S.mq||0)>=MAIN.length,pg:()=>[S.mq||0,MAIN.length]},
  {id:'moon',n:'혈월의 화신',t:6,d:'환생 30회',ok:()=>S.rebirths>=30,pg:()=>[S.rebirths,30]}];
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ownT=id=>!id||(S.titles||[]).includes(id);
@@ -1498,37 +1503,43 @@ function charTab(el){const C=CH(),own=S.forms[C.id]||1,nx=formNext(C.id),sh=S.sh
  el.innerHTML=`<div class="mult" style="color:var(--mut);font-size:.74rem;align-items:center;flex-wrap:wrap;gap:6px">성별 ${sxBtn('m')}${sxBtn('f')}<span style="margin-left:8px">피해 ×${GMUL[C.g]}</span><a href="skills.html?cls=${C.id}" style="color:var(--gold);margin-left:auto">스킬 도감 →</a><a href="appearance.html" style="color:var(--gold);margin-left:12px">외형 도감 →</a></div>`
  +`<div class="fpan" style="--gc:${nx?GR[nx.g].c:GR[6].c}"><div class="fh"><div><div class="fo">형 상 &nbsp;각 성</div><b>${C.name}</b><span style="color:${GR[own].c}">${GR[own].n} 형상</span></div>${nx?`<button class="buy fbtn" data-awk ${nx.ok?'':'disabled'}>${GR[nx.g].n} ${nx.ok?'각성':'봉인'}<small>파편 ${fmt(nx.need)}</small></button>`:'<span class="fmax">신화 도달</span>'}</div>`
  +(nx?`<div class="fbar"><i style="width:${Math.min(100,sh/nx.need*100).toFixed(1)}%"></i><span>${fmt(sh)} / ${fmt(nx.need)}</span></div>`:'')
- +`<div class="fst"><span>오늘 획득 <b>${td}/${DAY_MAX}</b></span><span>출석 ${d.att||0}/${DAY_CAP.att}</span><span>사냥 ${d.hunt||0}/${DAY_CAP.hunt}</span><span>의뢰 ${d.quest||0}/${DAY_CAP.quest}</span></div>`
+ +`<div class="fst"><span>오늘 획득 <b>${td}/${DAY_MAX}</b></span><span>출석 ${d.att||0}/${DAY_CAP.att}</span><span>사냥 ${d.hunt||0}/${DAY_CAP.hunt}</span><span>서브 ${d.quest||0}/${DAY_CAP.quest}</span></div>`
  +`<div class="froad">${[2,3,4,5,6].map(g=>{const dn=(S.mq||0)>FG_AT[g];return`<span class="${dn?'dn':''}" style="--gc:${GR[g].c}"><b>${GR[g].n}</b>메인 ${FG_AT[g]+1}${dn?' ✓':''}</span>`}).join('')}</div><div class="fnote">메인 퀘스트만 진행해도 <b>모든 클래스의 형상이 무료로</b> 열려요${nx&&FG_AT[nx.g]!==undefined?` · 다음 「${GR[nx.g].n}」: ${fgWhere(nx.g)} 클리어`:''}</div>`
  +`<div class="fnote">${nx?`파편으로 더 빨리 열기 · 신화까지 남은 파편 <b>${fmt(left)}</b> · 매일 최대로 모으면 약 <b>${Math.ceil(left/DAY_MAX)}일</b>`:'모든 형상을 각성했어요'} · 파편은 <b>장착 중인 클래스</b>에 쌓여요</div></div>`
  +`<div class="fgrid">`+[1,2,3,4,5,6].map(k=>{const on=C.g===k,ok=own>=k,nxt=nx&&nx.g===k;return`<button data-grade="${k}" class="ftile ${on?'on':''} ${ok?'':'lock'} ${nxt?'nxt':''}" style="--gc:${GR[k].c}" title="${GR[k].n} 형상${ok?'':' · '+fgWhere(k)+' 클리어 시 무료 각성'}"><img src="${apKey(C.id,C.sex,k)}.webp" onerror="this.src='${C.fb}.webp'"><span class="fl">${GR[k].n}</span>${ok?'':`<span class="fk">${nxt?Math.floor(Math.min(1,sh/nx.need)*100)+'%':'메인 '+(FG_AT[k]+1)}</span>`}</button>`}).join('')+'</div>'
  +CLASSES.map(c=>{const on=C.id===c.id,col=`rgb(${c.col})`,g=S.forms[c.id]||1,key=apKey(c.id,C.sex,g),n2=formNext(c.id);return`<div class="row" style="border-color:${on?col:'rgba(255,255,255,.07)'};${on?'box-shadow:0 0 16px rgba('+c.col+',.35)':''}"><div class="ri" style="padding:0;overflow:hidden;border-color:${col};background:radial-gradient(circle,rgba(${c.col},.25),#120608);width:52px;height:52px"><img src="${key}.webp" onerror="this.src='${c.file}.webp'" style="width:100%;height:100%;object-fit:cover;object-position:50% 15%"></div><div class="rt"><b style="color:${col}">${c.name}<i class="gchip" style="--gc:${GR[g].c};margin-left:7px;vertical-align:2px">${GR[g].n}</i><em>${c.en}</em></b><small>${n2?`형상 파편 ${fmt(S.shards[c.id]||0)}/${fmt(n2.need)}`:'신화 형상 각성 완료'}<br>${c.combo}</small></div><button class="buy" data-cls="${c.id}" ${on?'disabled':''}>${on?'사용 중':'선택'}</button></div>`}).join('')}
 function formLocked(g){const nx=formNext(S.cls);if(nx&&nx.g===g)toast(`<b>${GR[g].n} 형상</b> 봉인<small>${fgWhere(g)} 클리어 시 무료 · 또는 파편 ${fmt(nx.have)}/${fmt(nx.need)}</small>`,GR[g].c);else toast(`<b>${GR[g].n} 형상</b> 봉인<small>${fgWhere(g)} 클리어 시 무료 각성</small>`,GR[g].c)}
 
-/* ---------- 무한 의뢰 ---------- */
+/* ---------- 서브퀘스트: 마을 사람들의 부탁 300개 (메인 진행도에 따라 차례로 열림) ---------- */
 const QT={
- kill:{t:n=>`몬스터 ${fmt(n)}마리 처치`,v:()=>S.totalKills||0,n:r=>Math.min(600,80+20*r)},
- cast:{t:n=>`혈술 ${n}회 시전`,v:()=>S.casts||0,n:r=>Math.min(40,10+2*r)},
- clr:{t:n=>`스테이지 ${n}회 돌파`,v:()=>S.clr||0,n:r=>Math.min(12,3+(r>>1))},
- lv:{t:n=>`강화·권속 레벨 ${n}회 올리기`,v:()=>S.lvUps||0,n:r=>Math.min(80,10+3*r)},
- streak:{t:n=>`${n}연속 처치 달성`,abs:1,n:r=>Math.min(40,12+r)},
+ kill:{t:n=>`몬스터 ${fmt(n)}마리 처치`,v:()=>S.totalKills||0,n:i=>Math.min(5000,80+15*i)},
+ cast:{t:n=>`혈술 ${n}회 시전`,v:()=>S.casts||0,n:i=>Math.min(300,10+Math.floor(i*.8))},
+ clr:{t:n=>`스테이지 ${n}회 돌파`,v:()=>S.clr||0,n:i=>Math.min(40,3+Math.floor(i/10))},
+ lv:{t:n=>`강화·권속 레벨 ${n}회 올리기`,v:()=>S.lvUps||0,n:i=>Math.min(400,10+i)},
+ streak:{t:n=>`${n}연속 처치 달성`,abs:1,n:i=>Math.min(80,12+Math.floor(i/5))},
  gold:{t:n=>`골드 ${fmt(n)} 획득`,v:()=>S.goldE||0,n:()=>Math.max(200,goldDrop(S.maxStage)*150)},
- boss:{t:n=>`보스 ${n}마리 토벌`,v:()=>S.bossK||0,n:r=>1+Math.min(2,Math.floor(r/5))}};
+ boss:{t:n=>`보스 ${n}마리 토벌`,v:()=>S.bossK||0,n:i=>Math.min(8,1+Math.floor(i/40))}};
 const QORD=['kill','cast','clr','lv','streak','gold','boss'];
-function newQ(k,r){const id=QORD[(k+r)%QORD.length],T=QT[id];return{k,r,id,base:T.abs?0:T.v(),n:T.n(Math.floor(k/7)),best:0}}
-function curQ(){
- const k=S.iq||0;if(!S.cq||S.cq.k!==k)S.cq=newQ(k,0);const c=S.cq,T=QT[c.id]||QT.kill,v=T.abs?(c.best||0):T.v()-c.base,tr=Math.floor(k/7);if(dayRoll())attend();
- return{inf:1,k,h:`의뢰 ${k+1}`,t:T.t(c.n),v:clamp(v,0,c.n),n:c.n,g:Math.max(20,goldDrop(S.maxStage)*(12+tr*2)),sh:Math.max(0,Math.min(2,DAY_CAP.quest-S.day.quest)),soul:(k+1)%10===0}}
+const SUB_N=300;
+const SNPC=['묘지기 오렌','수녀 엘리사','대장장이 브론','떠돌이 성직자','눈먼 예언자','길드장 카엘','약초꾼 미라','몰락한 기사 로덴','고아 소녀 리아','늙은 종지기'];
+const STXT={kill:['묘지를 정리해 주세요','길목의 마물을 쓸어주세요','밤마다 들리는 울음을 끝내주세요'],cast:['혈술의 힘을 보여주세요','성수 대신 피의 술법을'],clr:['순례길을 열어주세요','더 깊은 곳까지 정찰해 주세요'],lv:['무기를 더 벼려 오세요','권속을 길러 주세요'],streak:['쉬지 않고 베어 넘겨주세요','멈추지 않는 칼날'],gold:['무너진 성소 재건 비용','길드 금고를 채워주세요'],boss:['우두머리를 쓰러뜨려 주세요','현상수배 마물 토벌']};
+const subReq=i=>Math.min(MAIN.length,Math.floor(i*MAIN.length/SUB_N));
+const subOpen=i=>(S.mq||0)>=subReq(i);
+function subNew(i){const id=QORD[i%QORD.length],T=QT[id];return{k:i,id,base:T.abs?0:T.v(),n:T.n(i),best:0}}
+function curQ(){if(dayRoll())attend();const k=S.sq||0;
+ if(k>=SUB_N)return{end:1,k,h:'서브퀘스트',t:'모든 부탁을 들어주었어요',v:1,n:1};
+ if(!subOpen(k))return{lock:1,k,h:`서브 ${k+1}`,t:`메인 ${subReq(k)+1} 클리어 시 열려요`,v:0,n:1};
+ if(!S.sc||S.sc.k!==k)S.sc=subNew(k);const c=S.sc,T=QT[c.id]||QT.kill,v=T.abs?(c.best||0):T.v()-c.base,tr=Math.floor(k/7),tx=STXT[c.id]||STXT.kill;
+ return{sub:1,k,h:`서브 ${k+1}`,who:`${SNPC[(k*7)%SNPC.length]} · ${tx[k%tx.length]}`,t:T.t(c.n),v:clamp(v,0,c.n),n:c.n,g:Math.max(20,goldDrop(S.maxStage)*(12+tr*2)),sh:Math.max(0,Math.min(2,DAY_CAP.quest-S.day.quest)),rd:(k+1)%50===0?3:(k+1)%10===0?1:0}}
 let _qh='';
-function checkQuest(){checkMain();const el=$('#quest'),q=curQ(),done=q.v>=q.n;el.style.display='';
- const hh=`[${q.h}] ${done?'달성! 눌러서 보상 받기':'진행 중'}${q.inf?'<b id="qX" title="다른 의뢰로 바꾸기">↻</b>':''}`;if(hh!==_qh){_qh=hh;$('#qH').innerHTML=hh}
- $('#qT').textContent=q.t;$('#qB').style.width=q.v/q.n*100+'%';$('#qP').textContent=`${fmt(q.v)}/${fmt(q.n)}`;
- $('#qR').innerHTML=`<i class="cur cg"></i>${fmt(q.g)}${q.inf?(q.sh>0?` · <span class="qs">파편 ${q.sh}</span>`:' · <span class="qs off">파편 한도</span>'):''}${q.soul?' · <span class="qs"><i class="cur cd"></i>1</span>':''}`;el.classList.toggle('done',done)}
-function claimQuest(e){if(e&&e.target&&e.target.closest&&e.target.closest('#qX')){S.cq=newQ(S.iq||0,((S.cq&&S.cq.r)||0)+1);checkQuest();save();return}
- const q=curQ();if(q.v<q.n)return;try{SFX.chime()}catch(e){}S.gold+=q.g;
- if(q.inf){if(q.sh>0){S.day.quest+=q.sh;gainShard(q.sh,'의뢰')}if(q.soul){S.soul++;setTimeout(()=>toast(`<i class="cur cd"></i><b style="color:#ff6b7a">레드다이아 +1</b><small>의뢰 ${q.k+1}회 달성 보너스</small>`,'#ff6b7a'),500)}}
- S.iq=(S.iq||0)+1;S.cq=null;flashScr('rgba(232,194,122,.25)');const r=$('#quest').getBoundingClientRect(),vr=$('#view').getBoundingClientRect();for(let i=0;i<10;i++)coins.push({x:r.left-vr.left+r.width/2,y:r.top-vr.top+r.height/2,vx:rand(-200,200),vy:rand(-260,-80),t:0,d:rand(.3,.6)});checkQuest();hudSoft();save()}
-const keepP=()=>({prolog:S.prolog,stv:S.stv,mq:S.mq,iq:S.iq,best:S.best,cls:S.cls,grade:S.grade,sex:S.sex,forms:S.forms,shards:S.shards,day:S.day,attN:S.attN,tut:S.tut,cq:S.cq,clr:S.clr,lvUps:S.lvUps,bossK:S.bossK,goldE:S.goldE});
+function checkQuest(){checkMain();const el=$('#quest'),q=curQ(),done=!q.lock&&!q.end&&q.v>=q.n;el.style.display='';el.classList.toggle('lock',!!(q.lock||q.end));
+ const hh=`[${q.h}] ${q.end?'완료':q.lock?'잠김':done?'달성! 눌러서 보상 받기':'진행 중'}${q.who?`<small class="qwho">${q.who}</small>`:''}`;if(hh!==_qh){_qh=hh;$('#qH').innerHTML=hh}
+ $('#qT').textContent=q.t;$('#qB').style.width=q.v/q.n*100+'%';$('#qP').textContent=q.lock||q.end?`${Math.min(S.sq||0,SUB_N)}/${SUB_N}`:`${fmt(q.v)}/${fmt(q.n)}`;
+ $('#qR').innerHTML=q.sub?`<i class="cur cg"></i>${fmt(q.g)}${q.sh>0?` · <span class="qs">파편 ${q.sh}</span>`:' · <span class="qs off">파편 한도</span>'}${q.rd?` · <span class="qs"><i class="cur cd"></i>${q.rd}</span>`:''}`:'';el.classList.toggle('done',done)}
+function claimQuest(){const q=curQ();if(!q.sub||q.v<q.n)return;try{SFX.chime()}catch(e){}S.gold+=q.g;
+ if(q.sh>0){S.day.quest+=q.sh;gainShard(q.sh,'서브퀘스트')}if(q.rd){S.soul+=q.rd;setTimeout(()=>toast(`<i class="cur cd"></i><b style="color:#ff6b7a">레드다이아 +${q.rd}</b><small>서브퀘스트 ${q.k+1}개 달성 보너스</small>`,'#ff6b7a'),500)}
+ S.sq=(S.sq||0)+1;S.sc=null;flashScr('rgba(232,194,122,.25)');const r=$('#quest').getBoundingClientRect(),vr=$('#view').getBoundingClientRect();for(let i=0;i<10;i++)coins.push({x:r.left-vr.left+r.width/2,y:r.top-vr.top+r.height/2,vx:rand(-200,200),vy:rand(-260,-80),t:0,d:rand(.3,.6)});checkQuest();hudSoft();titleCheck();save()}
+const keepP=()=>({prolog:S.prolog,stv:S.stv,mq:S.mq,iq:S.iq,best:S.best,cls:S.cls,grade:S.grade,sex:S.sex,forms:S.forms,shards:S.shards,day:S.day,attN:S.attN,tut:S.tut,sq:S.sq,sc:S.sc,clr:S.clr,lvUps:S.lvUps,bossK:S.bossK,goldE:S.goldE});
 
 /* ---------- 메인 퀘스트: 클리어할 때마다 혈술 습득 · 강화 해금 ---------- */
 // 시작: 강화 「혈검 연마」 「사냥꾼의 보법」만 열림, 혈술 없음
@@ -1556,6 +1567,13 @@ const MAIN=[
  {t:'제 3장 돌파 (3-25 보스)',f:()=>bestSt()-1,n:75,u:'k6',fg:6},
  {t:'권속 「그림자 군주」 소환',f:()=>F('lord'),n:1,u:'fam:moon'},
  {t:'제 4장 돌파 · 혈월의 끝',f:()=>bestSt()-1,n:100,u:'end'}];
+// 제 2막부터: 출석 일수로 하루하루 이어지는 장기 원정 (5일마다 관문, 150일 = 약 5개월)
+(()=>{const acts=['제 2막 · 끝나지 않는 혈월','제 3막 · 피의 순례','제 4막 · 잿빛 왕관','제 5막 · 심연의 종소리','제 6막 · 달을 삼킨 자','종막 · 혈월의 왕좌'];
+ const rot=[b=>({t:`누적 처치 ${fmt(2000*b*b+8000)}`,f:()=>S.totalKills||0,n:2000*b*b+8000}),b=>({t:`환생 ${3+b}회`,f:()=>S.rebirths||0,n:3+b}),b=>({t:`강화·권속 레벨업 누적 ${fmt(400+160*b)}회`,f:()=>S.lvUps||0,n:400+160*b}),b=>({t:`보스 ${20+12*b}마리 토벌`,f:()=>S.bossK||0,n:20+12*b}),b=>({t:`혈술 ${fmt(300+250*b)}회 시전`,f:()=>S.casts||0,n:300+250*b})];
+ for(let b=1;b<=30;b++){const act=acts[Math.floor((b-1)/5)],rd=1+Math.floor(b/10),st=100+Math.round(100*b/30);
+  MAIN.push({act,t:`최고 ${st}단계 도달`,f:()=>bestSt(),n:st,u:'rd:'+rd});
+  MAIN.push({act,...rot[(b*2)%5](b),u:'rd:'+rd});MAIN.push({act,...rot[(b*2+1)%5](b),u:'rd:'+rd});
+  MAIN.push({act,t:b===30?'출석 150일 · 혈월의 왕좌에 오르다':`출석 ${5*b}일 달성`,f:()=>S.attN||0,n:5*b,u:'rd:'+(b===30?20:2+Math.floor(b/10))})}})();
 // 이전 메인 목록(v1) — 기존 세이브 진행도 옮기기용
 const MAIN_V1=['k1','up:crit','up:gold','k2','up:cdmg','up:tap','up:hp','sk:moon','k3','up:sdmg','k4','up:fam','up:cdr','k5','up:boss','k6','end'];
 const UNL={};MAIN.forEach((m,i)=>UNL[m.u]=i);
@@ -1569,20 +1587,22 @@ function unl(k){const i=UNL[k];return i===undefined||(S.mq||0)>i}
 const sdMul=()=>1+L('sdmg')*.1,cdrMul=()=>1-Math.min(30,L('cdr'))*.01;
 function mainInit(){if(S.mq===undefined){S.mq=0;S.iq=Math.max(0,(S.q||0)-12);if((S.totalKills||0)>0)while(S.mq<MAIN.length&&MAIN[S.mq].f()>=MAIN[S.mq].n)S.mq++}
  else if(S.mqv!==2){const had=new Set(MAIN_V1.slice(0,S.mq));let i=0;while(i<MAIN.length&&(MAIN[i].u.startsWith('fam:')||had.has(MAIN[i].u)))i++;S.mq=i;while(S.mq<MAIN.length&&MAIN[S.mq].f()>=MAIN[S.mq].n)S.mq++}
- S.mqv=2;S.best=bestSt();S.iq=S.iq||0}
-function unlShort(u){if(u==='end')return'레드다이아 +5 · 칭호';if(u.startsWith('fam:')){const f=FAMS.find(x=>'fam:'+x.id===u);return'권속 「'+(f?f.name:'')+'」'}if(u[0]==='k')return'혈술 습득';if(u.startsWith('sk:'))return'혈술 「'+skName(u.slice(3))+'」';const it=UPS.find(x=>'up:'+x.id===u);return'강화 「'+(it?it.name:'')+'」'}
+ S.mqv=2;S.best=bestSt();S.iq=S.iq||0;
+ if(S.sq===undefined){let k=0;while(k<Math.min(S.iq||0,SUB_N)&&subOpen(k))k++;S.sq=k;S.sc=null;delete S.cq}}
+function unlShort(u){if(u==='end')return'레드다이아 +5 · 칭호';if(u.startsWith('rd:'))return'레드다이아 +'+u.slice(3);if(u.startsWith('fam:')){const f=FAMS.find(x=>'fam:'+x.id===u);return'권속 「'+(f?f.name:'')+'」'}if(u[0]==='k')return'혈술 습득';if(u.startsWith('sk:'))return'혈술 「'+skName(u.slice(3))+'」';const it=UPS.find(x=>'up:'+x.id===u);return'강화 「'+(it?it.name:'')+'」'}
 function unlWhere(u){const i=UNL[u];return i===undefined?'':`메인 ${i+1} 「${MAIN[i].t}」 클리어 시`}
 let _mh='';
 function checkMain(){const el=$('#mq');if(!el)return;const m=MAIN[S.mq||0];if(!m){if(el.style.display!=='none')el.style.display='none';return}el.style.display='';const v=clamp(m.f(),0,m.n),done=v>=m.n;
- const hh=`<div class="qh">[메인 ${S.mq+1}] ${done?'클리어! 눌러서 받기':'진행 중'}</div><div class="qt">${m.t}</div><div class="qb"><i style="width:${(v/m.n*100).toFixed(1)}%"></i></div><div class="qp"><span>${fmt(v)}/${fmt(m.n)}</span><span class="qu">${m.fg?GR[m.fg].n+' 형상 · ':''}${unlShort(m.u)}</span></div>`;
+ const hh=`<div class="qh">[메인 ${S.mq+1}/${MAIN.length}] ${done?'클리어! 눌러서 받기':'진행 중'}${m.act?`<small class="qwho">${m.act}</small>`:''}</div><div class="qt">${m.t}</div><div class="qb"><i style="width:${(v/m.n*100).toFixed(1)}%"></i></div><div class="qp"><span>${fmt(v)}/${fmt(m.n)}</span><span class="qu">${m.fg?GR[m.fg].n+' 형상 · ':''}${unlShort(m.u)}</span></div>`;
  if(hh!==_mh){_mh=hh;el.innerHTML=hh}el.classList.toggle('done',done)}
-function claimMain(){const m=MAIN[S.mq||0];if(!m||m.f()<m.n)return;try{SFX.fanfare()}catch(e){}const u=m.u;S.mq=(S.mq||0)+1;S.gold+=Math.max(50,goldDrop(S.maxStage)*20);if(u==='end')S.soul+=5;
+function claimMain(){const m=MAIN[S.mq||0];if(!m||m.f()<m.n)return;try{SFX.fanfare()}catch(e){}const u=m.u;S.mq=(S.mq||0)+1;S.gold+=Math.max(50,goldDrop(S.maxStage)*20);if(u==='end')S.soul+=5;if(u.startsWith('rd:'))S.soul+=+u.slice(3);
  flashScr('rgba(255,90,110,.28)');const r=$('#mq').getBoundingClientRect(),vr=$('#view').getBoundingClientRect();for(let i=0;i<12;i++)coins.push({x:r.left-vr.left+r.width/2,y:r.top-vr.top+r.height/2,vx:rand(-220,220),vy:rand(-280,-80),t:0,d:rand(.3,.6)});
  if(m.fg){formSync();save();formGift(m.fg,u)}else{save();renderSkills();renderList();checkMain();hudSoft();titleCheck();unlockShow(u)}}
 function formGift(g,u){const c=CH(),id=c.id;selectCls(id,g);renderSkills();checkMain();hudSoft();titleCheck();formBadge();try{SFX.awaken()}catch(e){}
  const gc=GR[g].c;modal(`<div class="awk" style="--gc:${gc}"><div class="rays"></div><div class="o">메 인 &nbsp;보 상 &nbsp;· &nbsp;형 상 &nbsp;각 성</div><div class="aimg"><img src="${apKey(id,S.sex==='f'?'f':'m',g)}.webp" onerror="this.src='${clsOf(id).file}.webp'"></div><h2>${GR[g].n} 형상</h2><p>모든 클래스가 <b style="color:${gc}">${GR[g].n} 형상</b>으로 각성했어요 · 피해 <b>×${GMUL[g]}</b><br><small>추가 보상: ${unlShort(u)}${g<6?` · 다음 「${GR[g+1].n}」 형상은 ${fgWhere(g+1)} 클리어 시 무료`:' · 혈월의 정점, 신화의 형상에 닿았어요'}</small></p><button class="buy" data-close>받아들이기</button></div>`);
  flashScr(`rgba(${GRC[g]},.5)`);shake=Math.max(shake||0,14)}
 function unlockShow(u){const C=CH();try{SFX.learn()}catch(e){}
+ if(u.startsWith('rd:')){const m=MAIN[(S.mq||1)-1]||{},nx=MAIN[S.mq||0];showCard(m.act||'메 인 보 상',`레드다이아 +${u.slice(3)}`,nx?`다음: ${nx.t}`:'모든 메인 퀘스트를 마쳤어요',2600);return}
  if(u[0]==='k'){const n=+u[1],sk=CSK[C.id][n-1];SFX.cast&&SFX.cast(n);
   modal(`<div class="awk" style="--gc:rgb(${GRC[n]})"><div class="rays"></div><div class="o">혈 술 &nbsp;습 득</div><div class="aimg sk"><img src="ic-${C.id}-${n}.webp" alt=""></div><h2>${sk.n}</h2><p>${sk.d}<br><small>재사용 ${sk.cd}초 · 모든 클래스의 ${n}번째 혈술이 열렸어요</small></p><button class="buy" data-close>받아들이기</button></div>`)}
  else if(u.startsWith('sk:')){const sk=SKILLS.find(s=>s.id===u.slice(3));
@@ -1656,13 +1676,13 @@ let _flowN=0;function startFlow(){if(_flowN++)return;if(!S.prolog){cine(STORY.pr
 /* ---------- 튜토리얼 ---------- */
 const TUT=[
  {o:'혈 월 의 &nbsp;사 냥 꾼',h:'어서 오세요, 사냥꾼',p:'피의 달 아래 마물들이 깨어났어요.<br>사냥꾼은 <b>스스로 적을 찾아 싸워요</b>. 화면을 누르면 그 자리의 적을 <b>직접 벨 수도</b> 있어요.'},
- {sel:'#mq',o:'메 인 &nbsp;퀘 스 트',h:'메인 퀘스트',p:'금빛 테두리의 <b>메인 퀘스트</b>가 이야기의 길잡이예요. 클리어할 때마다 <b>새 혈술을 습득</b>하거나 <b>새 강화가 해금</b>돼요.<br>목표를 채우면 창이 붉게 빛나요. <b>눌러서 받으세요</b>.'},
- {sel:'#quest',o:'끝 없 는 &nbsp;의 뢰',h:'무한 의뢰',p:'초록 테두리의 <b>의뢰</b>는 <b>끝없이</b> 이어져요. 의뢰마다 골드와 <b>형상 파편</b>을 줘요.<br>↻ 를 누르면 다른 의뢰로 바꿀 수 있어요.'},
+ {sel:'#mq',o:'메 인 &nbsp;퀘 스 트',h:'메인 퀘스트',p:'금빛 테두리의 <b>메인 퀘스트</b>가 이야기의 길잡이예요. 모두 <b>143단계</b>, 출석 150일까지 이어지는 <b>약 5개월</b>의 원정이에요. 클리어할 때마다 <b>새 혈술을 습득</b>하거나 <b>새 강화가 해금</b>돼요.<br>목표를 채우면 창이 붉게 빛나요. <b>눌러서 받으세요</b>.'},
+ {sel:'#quest',o:'서 브 &nbsp;퀘 스 트',h:'서브퀘스트',p:'초록 테두리의 <b>서브퀘스트</b>는 마을 사람들의 부탁이에요. 모두 <b>300개</b>, 메인 퀘스트를 진행할수록 새 부탁이 열려요.<br>골드와 <b>형상 파편</b>, 10개마다 <b>레드다이아</b>를 줘요.'},
  {sel:'#panel',tab:'up',o:'단 련',h:'강화와 권속',p:'처음엔 <b>혈검 연마</b>와 <b>사냥꾼의 보법</b>만 열려 있어요. 나머지 강화는 봉인돼 있고, <b>메인 퀘스트를 깰 때마다 하나씩</b> 풀려요.<br>함께 싸울 <b>권속</b>도 메인 퀘스트를 깰 때마다 하나씩 <b>계약</b>할 수 있어요.'},
  {sel:'#sk',o:'혈 술',h:'클래스 혈술',p:'혈술은 <b>메인 퀘스트 보상</b>으로 하나씩 습득해요. 클래스마다 6종, 그리고 공용 혈술 「혈월 강림」까지.<br><b>AUTO</b>를 켜면 알아서 시전해요.'},
- {sel:'#panel',tab:'char',o:'형 상 &nbsp;각 성',h:'클래스와 형상',p:'사냥 · 의뢰 · 출석으로 <b>장착 중인 클래스의 형상 파편</b>을 모아요. 충분히 모이면 <b>각성</b>해서<br>일반 → 고급 → 희귀 → 영웅 → 전설 → <b style="color:#ff3b52">신화</b>로 올라가요.<br>하루 최대 32개, 꾸준히 모으면 <b>약 5개월</b>에 신화에 닿아요.'},
+ {sel:'#panel',tab:'char',o:'형 상 &nbsp;각 성',h:'클래스와 형상',p:'사냥 · 서브퀘스트 · 출석으로 <b>장착 중인 클래스의 형상 파편</b>을 모아요. 충분히 모이면 <b>각성</b>해서<br>일반 → 고급 → 희귀 → 영웅 → 전설 → <b style="color:#ff3b52">신화</b>로 올라가요.<br>하루 최대 32개, 꾸준히 모으면 <b>약 5개월</b>에 신화에 닿아요.'},
  {sel:'#tl',o:'각 인',h:'나의 프로필',p:'초상을 누르면 <b>닉네임 · 초상 · 칭호</b>를 바꿀 수 있어요. 각성한 형상은 초상으로도 쓸 수 있어요.'},
- {sel:'#panel',tab:'reb',o:'피 의 &nbsp;계 약',h:'환생',p:'더 나아가기 어려우면 <b>환생</b>해서 레드다이아을 얻고 더 강해져서 돌아와요.<br><b>형상 · 파편 · 의뢰 진행은 환생해도 그대로</b>예요.'},
+ {sel:'#panel',tab:'reb',o:'피 의 &nbsp;계 약',h:'환생',p:'더 나아가기 어려우면 <b>환생</b>해서 레드다이아을 얻고 더 강해져서 돌아와요.<br><b>형상 · 파편 · 퀘스트 진행은 환생해도 그대로</b>예요.'},
  {o:'사 냥 &nbsp;개 시',h:'혈월이 당신을 부릅니다',p:'첫 튜토리얼 보상으로 <b>형상 파편 5개</b>를 드려요.<br>매일 접속하면 <b>출석 파편</b>도 받을 수 있어요.',fin:1}];
 let TS=-1;
 function tutStart(){TS=0;try{MUS.play('tutorial')}catch(e){}$('#modal').classList.remove('on');$('#tut').classList.add('on');tutShow()}
