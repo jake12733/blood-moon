@@ -1022,73 +1022,108 @@ function modal(h){$('#mbox').classList.remove('pf');$('#mbox').innerHTML=h;$('#m
 
 /* ========== 사운드 (Web Audio로 직접 합성한 오리지널 효과음) ========== */
 const SFX = (() => {
-  let ac = null, master = null, comp = null, noise = null, mbus = null, svol = (() => { try { const v = localStorage.getItem('bloodmoon-svol'); return v === null ? 1 : +v; } catch { return 1; } })(), on = (() => { try { return localStorage.getItem('bloodmoon-sound') !== 'off'; } catch { return true; } })();
+  /* ========== 웅장한 효과음 엔진 (Web Audio 합성 · 오리지널) ==========
+     - 대성당 잔향(컨볼루션 리버브)과 아날로그 포화(웨이브셰이퍼)로 무게감을 준다
+     - 타격 = 금속성 칼날 울림 + 살을 가르는 질감 + 서브 베이스 충격
+     - 보상·연출 = 성가대 화음 + 금관 + 팀파니 + 징 */
+  let ac = null, master = null, comp = null, noise = null, mbus = null, rev = null, revIn = null, sat = null,
+    svol = (() => { try { const v = localStorage.getItem('bloodmoon-svol'); return v === null ? 1 : +v; } catch { return 1; } })(),
+    on = (() => { try { return localStorage.getItem('bloodmoon-sound') !== 'off'; } catch { return true; } })();
   const last = {};
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const N = m => 440 * Math.pow(2, (m - 69) / 12);
+  function hall(sec, dark) { const r = ac.sampleRate, len = Math.floor(r * sec), b = ac.createBuffer(2, len, r); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) { const k = i / len; lp = lp * dark + (Math.random() * 2 - 1) * (1 - dark); d[i] = lp * Math.pow(1 - k, 2.2) * (i < r * .01 ? i / (r * .01) : 1) * 1.6; } } return b; }
   function init() {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-    ac = new C(); comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = .003; comp.release.value = .2;
-    master = ac.createGain(); master.gain.value = on ? .55 * svol : 0; master.connect(comp); comp.connect(ac.destination);
+    ac = new C(); comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.knee.value = 8; comp.attack.value = .004; comp.release.value = .25;
+    master = ac.createGain(); master.gain.value = on ? .48 * svol : 0; master.connect(comp); comp.connect(ac.destination);
+    // 대성당 잔향
+    rev = ac.createConvolver(); rev.buffer = hall(3.2, .62); revIn = ac.createGain(); revIn.gain.value = .9; const rlp = ac.createBiquadFilter(); rlp.type = 'lowpass'; rlp.frequency.value = 5200;
+    revIn.connect(rev); rev.connect(rlp); rlp.connect(master);
+    // 아날로그 포화: 저음 충격을 두껍게
+    sat = ac.createWaveShaper(); const cv = new Float32Array(2048); for (let i = 0; i < 2048; i++) { const x = i / 1024 - 1; cv[i] = Math.tanh(x * 2.6) / Math.tanh(2.6); } sat.curve = cv; sat.oversample = '2x'; const sg = ac.createGain(); sg.gain.value = .8; sat.connect(sg); sg.connect(master); sg.connect(revIn);
     mbus = ac.createGain(); mbus.gain.value = on ? 1 : 0; const mc = ac.createDynamicsCompressor(); mc.threshold.value = -10; mc.ratio.value = 3; mbus.connect(mc); mc.connect(ac.destination);
     noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
   const ok = (k, gap) => { if (!ac || !on) return false; const t = ac.currentTime; if (last[k] && t - last[k] < gap) return false; last[k] = t; return true; };
-  const env = (g, t, a, peak, dec) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); };
-  const out = (pan) => { const g = ac.createGain(); if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan || 0; g.connect(p); p.connect(master); } else g.connect(master); return g; };
-  function nz(t, dur, type, f0, f1, q, peak, a, pan) { const s = ac.createBufferSource(); s.buffer = noise; s.playbackRate.value = rnd(.9, 1.1); const f = ac.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur); const g = out(pan); env(g, t, a, peak, dur); s.connect(f); f.connect(g); s.start(t, rnd(0, 1.5)); s.stop(t + a + dur + .05); }
-  function osc(t, type, f0, f1, dur, peak, a, pan) { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur); const g = out(pan); env(g, t, a, peak, dur); o.connect(g); o.start(t); o.stop(t + a + dur + .05); }
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  /* 필터를 거친 금관·현 소리 */
-  function br(t, type, f, dur, peak, a, cut, pan, det) { const o = ac.createOscillator(); o.type = type; o.frequency.value = f; if (det) o.detune.value = det; const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(cut * .3, t); fl.frequency.exponentialRampToValueAtTime(cut, t + a + .05); fl.frequency.exponentialRampToValueAtTime(cut * .4, t + a + dur); const g = out(pan); env(g, t, a, peak, dur); o.connect(fl); fl.connect(g); o.start(t); o.stop(t + a + dur + .05); return o; }
-  /* 종소리: 비조화 배음 */
-  function bl(t, f, v, pan = 0, len = 1.6) { osc(t, 'sine', f, 0, len, v, .002, pan); osc(t, 'sine', f * 2.76, 0, len * .4, v * .35, .002, -pan); osc(t, 'sine', f * 5.4, 0, len * .18, v * .15, .002, pan); osc(t, 'sine', f * 2, 0, len * .6, v * .3, .002, 0); }
+  const env = (g, t, a, peak, dec) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, peak), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); };
+  /* 출력: 팬 + 잔향 보내기 */
+  function out(pan = 0, wet = .2, dst) { const g = ac.createGain(); let n = g; if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(p); n = p; } n.connect(dst || master); if (wet > 0) { const s = ac.createGain(); s.gain.value = wet; n.connect(s); s.connect(revIn); } return g; }
+  function nz(t, dur, type, f0, f1, q, peak, a, pan, wet) { const s = ac.createBufferSource(); s.buffer = noise; s.playbackRate.value = rnd(.85, 1.1); const f = ac.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + a + dur); const g = out(pan, wet); env(g, t, a, peak, dur); s.connect(f); f.connect(g); s.start(t, rnd(0, 1.5)); s.stop(t + a + dur + .05); }
+  function osc(t, type, f0, f1, dur, peak, a, pan, wet, det) { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + a + dur); if (det) o.detune.value = det; const g = out(pan, wet); env(g, t, a, peak, dur); o.connect(g); o.start(t); o.stop(t + a + dur + .05); return o; }
+  /* 서브 베이스 충격: 포화를 거쳐 가슴을 울리는 저음 */
+  function sub(t, f0, f1, dur, v) { const o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .7); const g = ac.createGain(); env(g, t, .003, v, dur); o.connect(g); g.connect(sat); o.start(t); o.stop(t + dur + .1); }
+  /* 금속 울림: 비조화 배음 (칼날·징·종) */
+  function metal(t, f, dur, v, pan = 0, wet = .3, parts) { (parts || [[1, 1, 1], [2.76, .45, .55], [5.4, .22, .3], [8.93, .12, .18], [1.51, .3, .7]]).forEach(([r, a, dk]) => { const fr = f * r; if (fr > 15000) return; const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = fr * rnd(.997, 1.003); const g = out(pan, wet); env(g, t, .002, v * a, dur * dk); o.connect(g); o.start(t); o.stop(t + dur * dk + .1); }); }
+  /* 징 */
+  function gong(t, f, dur, v, wet = .55) { metal(t, f, dur, v, 0, wet, [[1, 1, 1], [1.48, .6, .8], [2.03, .45, .6], [2.76, .35, .45], [3.9, .2, .3], [.5, .5, 1]]); nz(t, dur * .5, 'bandpass', f * 3, f * 1.5, 1.5, v * .5, .02, 0, wet); }
+  /* 팀파니 */
+  function timp(t, f, v, pan = 0) { osc(t, 'sine', f * 1.25, f, .9, v, .004, pan, .35); osc(t, 'triangle', f * 2.02, f * 2, .5, v * .25, .004, pan, .35); nz(t, .35, 'lowpass', 900, 160, .8, v * .55, .003, pan, .35); sub(t, f, f * .8, .8, v * .6); }
+  /* 성가대 화음: 포먼트 필터를 거친 톱니파 다발 */
+  function choir(t, ms, dur, v, wet = .7, a = .35) { const g = out(0, wet), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3000; lp.connect(g); const mix = ac.createGain(); [[650, 4, 1], [1080, 5, .8], [2650, 7, .35]].forEach(([f, q, a2]) => { const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; const gg = ac.createGain(); gg.gain.value = a2; mix.connect(bp); bp.connect(gg); gg.connect(lp); });
+    const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 5; lg.gain.value = 10; lfo.connect(lg); lfo.start(t); lfo.stop(t + a + dur + .2);
+    ms.forEach(m => [-11, 0, 11].forEach(dt => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = N(m); o.detune.value = dt + rnd(-4, 4); lg.connect(o.detune); o.connect(mix); o.start(t); o.stop(t + a + dur + .2); }));
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + dur); }
+  /* 금관 화음 */
+  function brass(t, ms, dur, v, wet = .45, a = .03) { ms.forEach((m, i) => [-7, 7].forEach(dt => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = N(m); o.detune.value = dt; const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.Q.value = 1.5; fl.frequency.setValueAtTime(260, t); fl.frequency.exponentialRampToValueAtTime(2600, t + a + .08); fl.frequency.exponentialRampToValueAtTime(700, t + a + dur); const g = out((i - (ms.length - 1) / 2) * .25, wet); env(g, t, a, v, dur); o.connect(fl); fl.connect(g); o.start(t); o.stop(t + a + dur + .05); })); }
+  /* 바람을 빨아들이는 스웰 */
+  function swell(t, dur, v, f0 = 150, f1 = 4500) { const s = ac.createBufferSource(); s.buffer = noise; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); const g = out(0, .35); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + dur); g.gain.exponentialRampToValueAtTime(.0001, t + dur + .08); s.connect(f); f.connect(g); s.start(t); s.stop(t + dur + .15); }
   return {
     init, get on() { return on; },
     ctx() { init(); return ac; }, masterIn() { init(); return mbus; }, noiseBuf() { return noise; },
-    get svol() { return svol; }, setSVol(x) { svol = x; try { localStorage.setItem('bloodmoon-svol', x); } catch { } if (master) master.gain.value = on ? .55 * svol : 0; },
+    get svol() { return svol; }, setSVol(x) { svol = x; try { localStorage.setItem('bloodmoon-svol', x); } catch { } if (master) master.gain.value = on ? .48 * svol : 0; },
     suspend(h) { if (!ac) return; try { if (h) ac.suspend(); else ac.resume(); } catch { } },
-    toggle() { on = !on; try { localStorage.setItem('bloodmoon-sound', on ? 'on' : 'off'); } catch { } if (master) master.gain.value = on ? .55 * svol : 0; if (mbus) mbus.gain.value = on ? 1 : 0; if (on) init(); return on; },
-    /* UI 클릭: 짧은 뼈 딸깍 */
-    ui() { if (!ok('ui', .05)) return; const t = ac.currentTime; osc(t, 'triangle', 1500, 900, .05, .045, .001, 0); nz(t, .03, 'highpass', 4200, 0, .7, .03, .001, 0); },
-    /* 양피지 넘기는 소리 */
-    page() { if (!ok('pg', .12)) return; const t = ac.currentTime; nz(t, .22, 'bandpass', 2600, 1200, .9, .09, .05, rnd(-.3, .3)); nz(t + .1, .12, 'highpass', 5000, 0, .6, .03, .02, 0); },
-    /* 의뢰 완료: 은방울 세 음 */
-    chime() { if (!ok('ch', .2)) return; const t = ac.currentTime; [1174.7, 1396.9, 1760].forEach((f, i) => bl(t + i * .075, f, .055, (i - 1) * .3, 1.1)); },
-    /* 메인 퀘스트 완료: 단조에서 장조로 풀리는 금관 팡파르 */
-    fanfare() { if (!ok('ff', .6)) return; const t = ac.currentTime; [146.8, 174.6, 220].forEach((f, i) => { br(t, 'sawtooth', f, .18, .06, .02, 1800, i - 1, -6); br(t, 'sawtooth', f, .18, .04, .02, 1800, 1 - i, 6); }); [146.8, 185, 220, 293.7].forEach((f, i) => { br(t + .2, 'sawtooth', f, 1.3, .06, .03, 2400, (i - 1.5) * .4, -7); br(t + .2, 'sawtooth', f, 1.3, .04, .03, 2400, 0, 7); }); osc(t + .2, 'sine', 73, 36, 1, .5, .004, 0); bl(t + .2, 587.3, .06, 0, 2.2); bl(t + .35, 880, .04, .3, 1.8); },
-    /* 강화 구매: 금화 + 망치 */
-    buy() { if (!ok('by', .07)) return; const t = ac.currentTime; osc(t, 'sine', 1318, 0, .07, .045, .001, .2); osc(t + .04, 'sine', 1760, 0, .12, .04, .001, -.2); osc(t, 'sine', 160, 70, .1, .25, .002, 0); nz(t, .05, 'bandpass', 3000, 1500, 2, .08, .001, 0); },
-    /* 혈술 습득: 피어오르는 반짝임 */
-    learn() { if (!ok('le', .8)) return; const t = ac.currentTime; osc(t, 'sine', 440, 1760, .6, .06, .02, 0); nz(t, .6, 'bandpass', 800, 6000, 2, .08, .3, 0); [587.3, 740, 880, 1174.7].forEach((f, i) => bl(t + .5 + i * .06, f, .045, (i - 1.5) * .3, 1.8)); },
-    /* 형상 각성: 모여드는 바람 → 강타 → 성가대 화음 */
-    awaken() { if (!ok('aw', 1.5)) return; const t = ac.currentTime; nz(t, 1, 'bandpass', 150, 5000, 1.4, .3, .9, 0); osc(t, 'sawtooth', 36, 110, 1, .12, .9, 0); const h = t + 1; osc(h, 'sine', 70, 24, 2, 1, .004, 0); nz(h, 1.6, 'lowpass', 2600, 80, .8, .7, .004, 0); [146.8, 220, 293.7, 370, 440].forEach((f, i) => { br(h, 'sawtooth', f, 2.6, .045, .25, 1500, (i - 2) * .3, -9); br(h, 'sawtooth', f, 2.6, .035, .25, 1500, (2 - i) * .3, 9); }); bl(h, 293.7, .09, 0, 3.5); bl(h + .3, 587.3, .05, .3, 3); },
-    /* 보스 등장 뿔피리 */
-    horn() { if (!ok('hn', 2)) return; const t = ac.currentTime; [73.4, 110, 146.8].forEach((f, i) => { const o = br(t, 'sawtooth', f, 1.7, i ? .07 : .1, .25, 900, (i - 1) * .3, i * 5); o.frequency.setValueAtTime(f * .94, t); o.frequency.exponentialRampToValueAtTime(f, t + .3); }); [0, .45, .9].forEach(d => { osc(t + d, 'sine', 100, 40, .4, .55, .002, 0); nz(t + d, .2, 'lowpass', 500, 120, .8, .3, .002, 0); }); },
-    /* 형상 파편 획득: 수정 울림 */
-    shard() { if (!ok('sd', .5)) return; const t = ac.currentTime; bl(t, 2349.3, .035, -.3, .9); bl(t + .06, 3136, .028, .3, .8); },
-    /* 보스 처치 */
-    victory() { if (!ok('vi', 1.5)) return; const t = ac.currentTime + .25; [146.8, 185, 220, 293.7].forEach((f, i) => { br(t, 'sawtooth', f, 1.8, .055, .04, 2200, (i - 1.5) * .4, -6); br(t, 'sawtooth', f, 1.8, .04, .04, 2200, 0, 6); }); bl(t, 587.3, .07, 0, 2.6); bl(t + .12, 740, .05, -.3, 2.2); bl(t + .24, 880, .05, .3, 2.2); },
-    /* 패배: 가라앉는 저음 */
-    defeat() { if (!ok('df', 1.5)) return; const t = ac.currentTime; [146.8, 174.6].forEach((f, i) => { const o = br(t, 'sawtooth', f, 1.5, .07, .02, 1000, i ? .3 : -.3); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f / 2, t + 1.5); }); osc(t, 'sine', 80, 30, 1.3, .5, .004, 0); bl(t + .1, 293.7, .04, 0, 2.4); },
-    /* 칼 휘두르는 바람 소리 */
-    whoosh(p = 1, delay = 0) { if (!ok('wh', .045)) return; const t = ac.currentTime + delay, pan = rnd(-.3, .3); nz(t, .16 + .1 * p, 'bandpass', 500, 2600 + 600 * p, 1.4, .32 * p, .03, pan); nz(t + .02, .12, 'highpass', 3000, 6000, .7, .08 * p, .01, pan); },
-    /* 베기 타격: 살을 가르는 소리 + 묵직한 충격, 치명타는 금속성 울림 */
-    slash(p = 1, crit) { if (!ok('sl', .035)) return; const t = ac.currentTime, pan = rnd(-.25, .25); nz(t, .09, 'bandpass', 1800, 700, 2.2, .5 * p, .002, pan); nz(t, .22, 'lowpass', 900, 200, 1, .35 * p, .003, pan); osc(t, 'sine', 150, 45, .16 + .06 * p, .55 * p, .002, pan); if (crit) { osc(t, 'triangle', 1850, 1700, .35, .1, .002, pan); osc(t, 'triangle', 2470, 2300, .3, .07, .002, -pan); nz(t, .3, 'bandpass', 4200, 2500, 6, .12, .002, pan); osc(t, 'sine', 70, 38, .3, .5, .003, 0); } },
-    /* 총격 */
-    shot(p = 1) { if (!ok('sh', .04)) return; const t = ac.currentTime, pan = rnd(-.2, .2); nz(t, .12, 'highpass', 1200, 500, .8, .6 * p, .001, pan); nz(t, .3, 'lowpass', 1600, 180, .9, .35 * p, .002, pan); osc(t, 'sine', 120, 40, .18, .6 * p, .001, pan); },
-    bullet(p = 1) { if (!ok('bu', .03)) return; const t = ac.currentTime; nz(t, .06, 'bandpass', 2600, 900, 3, .3 * p, .001, rnd(-.3, .3)); osc(t, 'square', 210, 90, .05, .08, .001, 0); },
-    /* 저주·마법 타격 */
-    hex(p = 1) { if (!ok('hx', .05)) return; const t = ac.currentTime, pan = rnd(-.3, .3); osc(t, 'sine', 380, 140, .3, .22 * p, .01, pan); osc(t, 'triangle', 760, 260, .25, .08 * p, .01, -pan); nz(t, .28, 'bandpass', 900, 300, 4, .18 * p, .01, pan); },
-    /* 처치: 피가 터지는 소리 + 재로 흩어짐 */
-    death(boss) { if (!ok('de', .06)) return; const t = ac.currentTime; nz(t, .28, 'bandpass', 600, 180, 1.6, .35, .004, rnd(-.3, .3)); nz(t + .05, .5, 'highpass', 2500, 5000, .5, .05, .1, 0); if (boss) { osc(t, 'sine', 90, 28, 1.2, .7, .01, 0); nz(t, 1.2, 'lowpass', 500, 80, .8, .4, .02, 0); } },
-    coin() { if (!ok('co', .08)) return; const t = ac.currentTime; osc(t, 'sine', 1900, 1900, .09, .06, .002, .2); osc(t + .05, 'sine', 2800, 2800, .12, .05, .002, -.2); },
-    /* 스킬 시전: 등급이 높을수록 크고 깊게 */
-    cast(g = 1) { if (!ok('ca', .1)) return; const t = ac.currentTime, k = .6 + g * .12; nz(t, .35 + g * .05, 'bandpass', 300, 3200, 1.2, .3 * k, .05, 0); osc(t, 'sawtooth', 55, 110, .4, .12 * k, .02, 0); osc(t + .12, 'sine', 70, 30, .5 + g * .08, .6 * k, .005, 0); nz(t + .12, .5 + g * .08, 'lowpass', 1400, 120, .9, .45 * k, .004, 0); },
-    /* 궁극기 컷인: 빨려 들어가는 소리 뒤 강타 */
-    ult() { if (!ok('ul', .5)) return; const t = ac.currentTime; nz(t, .6, 'bandpass', 200, 4000, 1.5, .25, .55, 0); osc(t, 'sawtooth', 40, 120, .6, .15, .5, 0); const h = t + .62; osc(h, 'sine', 80, 25, 1.4, .9, .004, 0); nz(h, 1.2, 'lowpass', 2200, 90, .8, .6, .004, 0); [220, 261.6, 311.1].forEach((f, i) => osc(h, 'triangle', f, f * .98, 1.6, .05, .08, i - 1)); },
-    /* 보스 등장 포효 */
-    roar() { if (!ok('ro', 1)) return; const t = ac.currentTime; const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = out(0), lfo = ac.createOscillator(), lg = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(48, t + 1.4); lfo.frequency.value = 22; lg.gain.value = 14; lfo.connect(lg); lg.connect(o.frequency); f.type = 'lowpass'; f.frequency.value = 700; env(g, t, .15, .45, 1.3); o.connect(f); f.connect(g); o.start(t); lfo.start(t); o.stop(t + 1.6); lfo.stop(t + 1.6); nz(t, 1.3, 'bandpass', 400, 160, 1.2, .35, .1, 0); },
-    hurt() { if (!ok('hu', .25)) return; const t = ac.currentTime; osc(t, 'sine', 200, 80, .15, .25, .002, 0); nz(t, .1, 'lowpass', 1200, 300, 1, .2, .002, 0); },
+    toggle() { on = !on; try { localStorage.setItem('bloodmoon-sound', on ? 'on' : 'off'); } catch { } if (master) master.gain.value = on ? .48 * svol : 0; if (mbus) mbus.gain.value = on ? 1 : 0; if (on) init(); return on; },
+    /* 대검이 공기를 가르는 묵직한 바람 */
+    whoosh(p = 1, delay = 0) { if (!ok('wh', .05)) return; const t = ac.currentTime + delay, pan = rnd(-.35, .35); nz(t, .22 + .1 * p, 'bandpass', 260, 1500 + 500 * p, 1.1, .34 * p, .05, pan, .18); nz(t, .3, 'lowpass', 380, 120, .9, .22 * p, .06, pan, .1); nz(t + .03, .12, 'highpass', 2600, 4800, .7, .05 * p, .02, pan, .2); },
+    /* 베기: 칼날 울림 + 살을 가르는 질감 + 서브 충격. 치명타는 징처럼 크게 울린다 */
+    slash(p = 1, crit) { if (!ok('sl', .045)) return; const t = ac.currentTime, pan = rnd(-.25, .25), k = Math.min(1.4, p);
+      nz(t, .05, 'highpass', 3200, 2000, .8, .3 * k, .001, pan, .12);
+      nz(t, .16, 'bandpass', 1500, 420, 1.6, .42 * k, .002, pan, .15);
+      nz(t, .32, 'lowpass', 520, 70, .9, .42 * k, .003, pan, .22);
+      sub(t, 78, 34, .3 + .08 * k, .55 * k);
+      metal(t, rnd(1050, 1400), .32, .035 * k, pan, .3, [[1, 1, 1], [2.76, .5, .6], [5.4, .25, .35]]);
+      if (crit && ok('slc', .22)) { metal(t, rnd(520, 600), 1.6, .07, pan, .6); sub(t, 62, 24, .9, .75); nz(t, .9, 'lowpass', 1600, 60, .8, .45, .004, 0, .5); brass(t, [38, 45, 50], .55, .022, .5, .015); } },
+    /* 총격: 대포 같은 머스킷 굉음과 긴 잔향 */
+    shot(p = 1) { if (!ok('sh', .05)) return; const t = ac.currentTime, pan = rnd(-.2, .2); nz(t, .06, 'highpass', 2400, 1200, .7, .55 * p, .001, pan, .25); nz(t, .55, 'lowpass', 1800, 90, .9, .5 * p, .002, pan, .45); sub(t, 90, 30, .45, .7 * p); metal(t, 1700, .25, .02, pan, .4, [[1, 1, 1], [2.3, .5, .5]]); },
+    bullet(p = 1) { if (!ok('bu', .035)) return; const t = ac.currentTime, pan = rnd(-.3, .3); nz(t, .07, 'bandpass', 2400, 800, 2, .26 * p, .001, pan, .2); nz(t, .18, 'lowpass', 600, 90, .9, .28 * p, .002, pan, .2); sub(t, 70, 36, .2, .32 * p); },
+    /* 저주 타격: 어둡게 뒤틀린 불협화음과 낮은 울림 */
+    hex(p = 1) { if (!ok('hx', .06)) return; const t = ac.currentTime, pan = rnd(-.3, .3); [0, 1, 6].forEach((s, i) => osc(t, 'sawtooth', N(45 + s) * 2, N(45 + s), .5, .05 * p, .01, pan + (i - 1) * .2, .5, rnd(-15, 15))); nz(t, .45, 'bandpass', 1400, 220, 3, .22 * p, .01, pan, .45); sub(t, 66, 30, .45, .45 * p); },
+    /* 처치: 피가 터지는 둔탁한 소리. 보스는 대지가 무너지듯 */
+    death(boss) { if (!ok('de', .07)) return; const t = ac.currentTime, pan = rnd(-.3, .3); nz(t, .3, 'bandpass', 700, 160, 1.4, .34, .004, pan, .2); nz(t, .4, 'lowpass', 400, 60, .8, .3, .006, pan, .25); sub(t, 60, 28, .35, .4);
+      if (boss) { sub(t, 48, 18, 2.4, 1); nz(t, 2.4, 'lowpass', 600, 40, .7, .6, .02, 0, .6); gong(t + .05, 98, 5, .14); choir(t + .1, [38, 44, 50, 53], 2.8, .07, .8, .05); timp(t + .5, 55, .6); timp(t + .8, 49, .55); } },
+    /* 금화: 묵직한 금속이 부딪히는 소리 */
+    coin() { if (!ok('co', .09)) return; const t = ac.currentTime, f = rnd(1550, 1750), pan = rnd(-.3, .3); metal(t, f, .5, .022, pan, .35, [[1, 1, 1], [2.32, .6, .6], [4.1, .3, .35], [6.2, .15, .2]]); metal(t + .06, f * 1.19, .4, .016, -pan, .35, [[1, 1, 1], [2.32, .5, .5]]); nz(t, .03, 'highpass', 5000, 0, .7, .04, .001, pan, .2); },
+    /* 혈술 시전: 기운을 모았다가 성당이 울리도록 터뜨린다 */
+    cast(g = 1) { if (!ok('ca', .12)) return; const t = ac.currentTime, k = .55 + g * .12; swell(t, .28, .22 * k, 200, 3600); const h = t + .26; sub(h, 72, 26, .7 + g * .12, .8 * k); nz(h, .7 + g * .1, 'lowpass', 1600, 80, .8, .45 * k, .004, 0, .5); brass(h, g >= 4 ? [38, 45, 50, 53] : [38, 45, 50], .45 + g * .08, .022 * k, .5, .012); if (g >= 3) gong(h, 110 + g * 8, 2.2 + g * .3, .05 * k); },
+    /* 궁극기: 빨려드는 바람 → 대지 강타 → 성가대와 징 */
+    ult() { if (!ok('ul', .6)) return; const t = ac.currentTime; swell(t, .62, .3, 120, 5000); osc(t, 'sawtooth', 36, 110, .6, .1, .5, 0, .4); const h = t + .62; sub(h, 70, 20, 2.2, 1.1); nz(h, 1.8, 'lowpass', 2600, 60, .8, .7, .004, 0, .6); nz(h, .12, 'highpass', 3000, 1500, .7, .4, .001, 0, .4); gong(h, 82, 5, .12); choir(h, [50, 57, 62, 65, 69], 3, .08, .8, .08); brass(h, [38, 45, 50], 1.2, .03, .6, .01); timp(h + .4, 49, .5); },
+    /* 보스 등장 포효: 겹겹이 쌓인 짐승의 울부짖음 */
+    roar() { if (!ok('ro', 1)) return; const t = ac.currentTime; [[95, 46, 0], [142, 70, -.3], [63, 32, .3]].forEach(([f0, f1, pan], i) => { const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = out(pan, .55), lfo = ac.createOscillator(), lg = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + 1.8); lfo.frequency.value = 18 + i * 5; lg.gain.value = 12; lfo.connect(lg); lg.connect(o.frequency); f.type = 'lowpass'; f.frequency.value = 900 - i * 150; f.Q.value = 2; env(g, t, .18, .3 - i * .05, 1.7); o.connect(f); f.connect(g); o.start(t); lfo.start(t); o.stop(t + 2); lfo.stop(t + 2); }); nz(t, 1.8, 'bandpass', 500, 150, 1.1, .35, .12, 0, .5); sub(t, 50, 25, 1.8, .7); },
+    hurt() { if (!ok('hu', .25)) return; const t = ac.currentTime; nz(t, .2, 'lowpass', 900, 120, 1, .3, .003, 0, .2); sub(t, 70, 32, .25, .45); metal(t, 340, .3, .025, 0, .3, [[1, 1, 1], [2.1, .5, .6]]); },
+    /* UI: 돌 위에 놓이는 쇠붙이 */
+    ui() { if (!ok('ui', .06)) return; const t = ac.currentTime; metal(t, 620, .28, .028, 0, .35, [[1, 1, 1], [2.76, .4, .5], [1.51, .3, .7]]); nz(t, .05, 'lowpass', 1400, 400, .8, .1, .001, 0, .2); osc(t, 'sine', 130, 90, .12, .12, .002, 0, .15); },
+    /* 낡은 양피지를 넘기는 소리 */
+    page() { if (!ok('pg', .12)) return; const t = ac.currentTime; nz(t, .32, 'bandpass', 2000, 900, .9, .1, .06, rnd(-.3, .3), .35); nz(t, .45, 'lowpass', 300, 120, .7, .08, .1, 0, .3); },
+    /* 서브퀘스트 완료: 대성당의 종 */
+    chime() { if (!ok('ch', .25)) return; const t = ac.currentTime; [[62, 0], [69, .12], [74, .24]].forEach(([m, d], i) => metal(t + d, N(m), 2.6, .05, (i - 1) * .3, .6)); sub(t, 73, 60, .8, .25); },
+    /* 메인 퀘스트 완료: 팀파니 연타 → 금관과 성가대의 장조 화음 */
+    fanfare() { if (!ok('ff', .7)) return; const t = ac.currentTime; [0, .09, .18].forEach((d, i) => timp(t + d, 73, .32 + i * .08, (i - 1) * .2)); const h = t + .3; brass(h, [50, 54, 57, 62], 1.6, .03, .55, .04); brass(h, [38, 45], 1.8, .035, .5, .04); choir(h, [62, 66, 69, 74], 2.2, .06, .8, .2); gong(h, 147, 3.5, .06); sub(h, 73, 36, 1.2, .6); },
+    /* 강화 구매: 모루를 내려치는 망치 */
+    buy() { if (!ok('by', .08)) return; const t = ac.currentTime, f = rnd(880, 980); metal(t, f, .9, .045, rnd(-.2, .2), .45, [[1, 1, 1], [2.71, .55, .55], [5.1, .3, .3], [7.9, .15, .2]]); nz(t, .05, 'highpass', 3500, 0, .7, .14, .001, 0, .3); sub(t, 85, 40, .22, .4); },
+    /* 혈술 습득: 성가대가 피어오르고 종이 울린다 */
+    learn() { if (!ok('le', .9)) return; const t = ac.currentTime; swell(t, .7, .12, 300, 6000); choir(t + .1, [57, 62, 66, 69], 2.4, .065, .85, .6); [74, 78, 81].forEach((m, i) => metal(t + .6 + i * .1, N(m), 2.2, .035, (i - 1) * .3, .65)); sub(t + .6, 62, 40, 1, .35); },
+    /* 형상 각성: 폭풍처럼 모여드는 기운 → 대지 강타 → 장엄한 화음 */
+    awaken() { if (!ok('aw', 1.5)) return; const t = ac.currentTime; swell(t, 1, .32, 100, 6000); osc(t, 'sawtooth', 30, 110, 1, .1, .9, 0, .5); [0, .25, .5, .7, .85].forEach((d, i) => timp(t + d, 55, .18 + i * .08)); const h = t + 1; sub(h, 66, 18, 2.6, 1.1); nz(h, 2, 'lowpass', 2800, 60, .8, .7, .004, 0, .6); gong(h, 73, 6, .14); choir(h, [50, 57, 62, 66, 69, 74], 3.4, .085, .85, .12); brass(h, [38, 45, 50, 54], 2.4, .035, .6, .02); },
+    /* 보스 등장: 전쟁 뿔피리와 북 */
+    horn() { if (!ok('hn', 2)) return; const t = ac.currentTime; [[38, 0], [45, 5], [50, -5]].forEach(([m, dt], i) => { const o = ac.createOscillator(), fl = ac.createBiquadFilter(), g = out((i - 1) * .3, .6); o.type = 'sawtooth'; o.frequency.setValueAtTime(N(m) * .93, t); o.frequency.exponentialRampToValueAtTime(N(m), t + .35); o.detune.value = dt; fl.type = 'lowpass'; fl.frequency.setValueAtTime(300, t); fl.frequency.exponentialRampToValueAtTime(1400, t + .4); fl.frequency.exponentialRampToValueAtTime(500, t + 2.2); env(g, t, .3, i ? .07 : .1, 2); o.connect(fl); fl.connect(g); o.start(t); o.stop(t + 2.4); }); [0, .4, .8, 1, 1.2].forEach((d, i) => timp(t + d, i < 3 ? 49 : 55, .45 + i * .05)); },
+    /* 형상 파편: 수정이 공명하는 소리 */
+    shard() { if (!ok('sd', .6)) return; const t = ac.currentTime; metal(t, N(86), 1.6, .022, -.3, .7, [[1, 1, 1], [2.01, .5, .7], [3.02, .25, .4]]); metal(t + .08, N(93), 1.4, .018, .3, .7, [[1, 1, 1], [2.01, .5, .7]]); swell(t, .2, .04, 2000, 8000); },
+    /* 보스 처치: 승리의 금관과 성가대 */
+    victory() { if (!ok('vi', 1.5)) return; const t = ac.currentTime + .3; [0, .12, .24, .36].forEach((d, i) => timp(t - .3 + d * .6, 73, .3 + i * .06)); brass(t, [50, 54, 57, 62], 2.2, .032, .6, .03); brass(t, [38, 45, 50], 2.4, .035, .5, .03); choir(t, [62, 66, 69, 74, 78], 2.8, .065, .85, .15); gong(t, 110, 4.5, .08); metal(t + .2, N(74), 2.5, .04, 0, .6); },
+    /* 사냥 실패: 가라앉는 단조 성가와 낮은 징 */
+    defeat() { if (!ok('df', 1.5)) return; const t = ac.currentTime; choir(t, [50, 53, 57], 2.6, .06, .85, .3); brass(t, [38, 41], 2, .025, .5, .2); gong(t, 65, 5, .1); sub(t, 55, 26, 1.6, .7); timp(t + .3, 49, .45); },
   };
 })();
 ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => SFX.init(), { passive: true }));
@@ -1707,7 +1742,7 @@ document.addEventListener('input',e=>{const v=e.target.dataset&&e.target.dataset
 const MUS=(()=>{let ac=null,bus=null,rev=null,T=null,cue='',want=null,organW=null;
  let vol=(()=>{try{const v=localStorage.getItem('bloodmoon-mvol');return v===null?.7:+v}catch(e){return .7}})();
  const N=m=>440*Math.pow(2,(m-69)/12),R=(a,b)=>a+Math.random()*(b-a);
- function ensure(){if(ac)return true;SFX.init();const c=SFX.ctx&&SFX.ctx();if(!c)return false;ac=c;bus=ac.createGain();bus.gain.value=vol*1.5;bus.connect(SFX.masterIn());
+ function ensure(){if(ac)return true;SFX.init();const c=SFX.ctx&&SFX.ctx();if(!c)return false;ac=c;bus=ac.createGain();bus.gain.value=vol*2;bus.connect(SFX.masterIn());
   rev=ac.createConvolver();rev.buffer=ir(3.8);const wg=ac.createGain();wg.gain.value=.55;rev.connect(wg);wg.connect(bus);
   const h=[0,1,.55,.32,.22,0,.12,0,.08],re=new Float32Array(h.length),im=new Float32Array(h);organW=ac.createPeriodicWave(re,im);
   setInterval(tick,60);return true}
@@ -1768,7 +1803,7 @@ const MUS=(()=>{let ac=null,bus=null,rev=null,T=null,cue='',want=null,organW=nul
   const t=ac.currentTime,g=ac.createGain(),r=ac.createGain();for(const x of [g,r]){x.gain.setValueAtTime(.0001,t);x.gain.exponentialRampToValueAtTime(1,t+1.8)}g.connect(bus);r.connect(rev);
   T={n,v,tr:TR[n]||TR.hunt,g,r,b:0,nx:t+.12}}
  function stop(){if(T&&ac)fade(T,.8);T=null}
- return{play,stop,setCue(c){cue=c||''},get vol(){return vol},setVol(x){vol=x;try{localStorage.setItem('bloodmoon-mvol',x)}catch(e){}if(bus)bus.gain.value=vol*1.5},sync(){if(SFX.on&&want)play(want[0],want[1]);else{const w=want;stop();want=w}},get now(){return T&&T.n}};
+ return{play,stop,setCue(c){cue=c||''},get vol(){return vol},setVol(x){vol=x;try{localStorage.setItem('bloodmoon-mvol',x)}catch(e){}if(bus)bus.gain.value=vol*2},sync(){if(SFX.on&&want)play(want[0],want[1]);else{const w=want;stop();want=w}},get now(){return T&&T.n}};
 })();
 function bgmGame(){if(cineOn||TS>=0)return;try{MUS.play(boss?'boss':'hunt',boss?0:chapterOf(S.stage)%4)}catch(e){}}
 
