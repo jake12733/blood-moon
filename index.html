@@ -455,6 +455,8 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
 #cine .ctap{position:absolute;bottom:calc(5vh - 8px);left:0;right:0;z-index:5;text-align:center;font:600 .66rem var(--serif);letter-spacing:.4em;color:rgba(255,255,255,.35);animation:blink 1.8s infinite;pointer-events:none}
 @media(max-width:760px){#cine .cfig.hero{right:-12%;height:54vh}#cine .cfig.mob{height:30vh}#cine .cfig.mob.c{height:36vh;margin-left:-18vh}#cine .cfig.lord{height:62vh}#cine .cfig.heroBig{height:58vh}#cine .ctx{bottom:12vh}}
 #tut .hole{box-shadow:0 0 0 200vmax rgba(4,0,2,.6),0 0 0 2px #cfa86a,0 0 26px 6px rgba(207,168,106,.4)}
+#errT{position:absolute;left:70px;bottom:120px;z-index:9;max-width:60%;padding:6px 10px;background:rgba(40,0,6,.85);border:1px solid #ff3b52;border-radius:6px;font:600 .72rem var(--serif);color:#ffb0b8;pointer-events:none;display:none}
+#title.off{pointer-events:none}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module" src="g3d.js?v=3d5"></script>
@@ -655,7 +657,7 @@ const cam={x:1000,y:1000};
  P.createRadialGradient=function(a,b,r0,c,d,r1){return _rg.call(this,a,b,nn(r0),c,d,nn(r1))};
  P.arc=function(x,y,r,a0,a1,ccw){return _arc.call(this,x,y,nn(r),a0,a1,ccw)};
  P.ellipse=function(x,y,rx,ry,rot,a0,a1,ccw){return _el.call(this,x,y,nn(rx),nn(ry),rot,a0,a1,ccw)}}
-let _errN=0;function loopErr(e){if(_errN++<5)console.warn('[loop] 복구',e);for(const c of [cx,dx])if(c){for(let i=0;i<40;i++)c.restore();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.filter='none';c.shadowBlur=0}}
+let _errN=0;function loopErr(e){try{_errMsg=String(e&&e.message||e).slice(0,140)}catch(_){}if(_errN++<5)console.warn('[loop] 복구',e);for(const c of [cx,dx])if(c){for(let i=0;i<40;i++)c.restore();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.filter='none';c.shadowBlur=0}}
 // 느린 기기: 프레임이 계속 느리면 내부 해상도를 단계적으로 낮춘다 (멈칫거림 완화)
 let DPRCAP=+(localStorage.getItem('bloodmoon-dpr')||1.5),_pf={n:0,s:0,t0:0,bad:0};
 function perfTick(now){if(document.hidden)return;const d=now-(_pf.l||now);_pf.l=now;if(d>250)return;_pf.s+=d;_pf.n++;if(_pf.s<3000)return;const avg=_pf.s/_pf.n;_pf.s=_pf.n=0;
@@ -1386,9 +1388,23 @@ function drawMob(m){const t=MT[m.type],img=IMG[t.img];let x=m.x,y=m.y,rot=0,sy=1
 
 /* ========== 루프 ========== */
 let last=performance.now(),uiT=0,saveT=0;
-function loop(now){requestAnimationFrame(loop);let dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;perfTick(now);try{if(hitStop>0){hitStop-=dt;dt*=hitStop>.2?.07:.015}if(!cineOn){update(dt);render();}}catch(e){loopErr(e);return}
- uiT+=dt;if(uiT>.2){uiT=0;hudSoft();tickSkills();$('#dpsT').textContent=fmt(heroDps()+famDps());$('#hpB').style.width=clamp(hero.hp/hero.max*100,0,100)+'%';$('#hpT').textContent=`${fmt(Math.max(0,Math.round(hero.hp)))}/${fmt(hero.max)}`;if(tab==='up'||tab==='fam')renderList(true);if(Math.random()<.25){checkQuest();titleCheck()}}
- saveT+=dt;if(saveT>5){saveT=0;save()}}
+let _errRun=0,_errMsg='',_vwT=0;
+function loop(now){requestAnimationFrame(loop);let dt=Math.max(0,Math.min(.05,(now-last)/1000));if(!isFinite(dt))dt=.016;last=now;perfTick(now);let bad=0;
+ try{if(hitStop>0){hitStop-=dt;dt*=hitStop>.2?.07:.015}if(!cineOn)update(dt)}catch(e){bad=1;loopErr(e)}
+ try{if(!cineOn)render()}catch(e){bad=1;loopErr(e)}
+ if(bad){if(++_errRun===30||_errRun%300===0)healGame()}else if(_errRun){_errRun=0;errShow('')}
+ _vwT+=dt;if(_vwT>.5){_vwT=0;const r=$('#view').getBoundingClientRect();if(r.width>0&&r.height>0&&(Math.abs(r.width-W)>1||Math.abs(r.height-H)>1||!cv.width||!cv.height))resize()}
+ uiT+=dt;if(uiT>.2){uiT=0;try{$('#hpB').style.width=clamp(hero.hp/hero.max*100,0,100)+'%';$('#hpT').textContent=`${fmt(Math.max(0,Math.round(hero.hp)))}/${fmt(hero.max)}`;$('#dpsT').textContent=fmt(heroDps()+famDps());hudSoft();tickSkills();if(tab==='up'||tab==='fam')renderList(true);if(Math.random()<.25){checkQuest();titleCheck()}}catch(e){loopErr(e)}}
+ saveT+=dt;if(saveT>5){saveT=0;try{save()}catch(e){}}}
+// 화면이 계속 그려지지 않으면 전투 상태를 정리해서 스스로 복구
+function healGame(){try{resize()}catch(e){}
+ if(!isFinite(hero.x)||!isFinite(hero.y)){hero.x=1000;hero.y=1060}if(!isFinite(cam.x)||!isFinite(cam.y)){cam.x=hero.x;cam.y=hero.y}hero.yo=0;hero.act=null;hitStop=0;shake=0;
+ for(const a of [timers,meteors,pillars,arcs,rings,flashes,tracers,clouds,vortexes,spikes,projs,strikes,parts,slashes,waves,bolts,pops,coins,btr])a.length=0;
+ mobs=mobs.filter(m=>isFinite(m.x)&&isFinite(m.y)&&isFinite(m.hp));if(boss&&(!isFinite(boss.hp)||!isFinite(boss.x))){boss=null;$('#boss').classList.remove('on')}
+ if(!isFinite(hero.hp)||!isFinite(hero.max)||hero.max<=0){hero.max=heroMax();hero.hp=hero.max}
+ for(const c of [cx,dx]){try{c.reset&&c.reset()}catch(e){}}
+ setTimeout(()=>{if(_errRun>=30)errShow(_errMsg)},1200)}
+function errShow(m){let el=$('#errT');if(!el){el=document.createElement('div');el.id='errT';$('#view').appendChild(el)}el.textContent=m?'⚠ 화면 오류: '+m+' (이 화면을 캡처해서 알려주세요)':'';el.style.display=m?'block':'none'}
 
 /* ========== 형상 각성 · 무한 의뢰 · 튜토리얼 ========== */
 // 형상: 클래스마다 일반(1) ~ 신화(6). 장착 중인 클래스에 '형상 파편'이 쌓이고, 모이면 다음 형상으로 각성.
@@ -1563,7 +1579,7 @@ function heroLand(){const C=CH();for(const m of mobs){const d=Math.hypot(m.x-her
  impact(hero.x,hero.y-80,C.col,2.2);shake=16;flashScr(`rgba(${C.col},.45)`);hs(.08);
  if(!S.lowfx)for(let i=0;i<44;i++){const a=rand(0,TAU),v=rand(150,440);parts.push({x:hero.x,y:hero.y-10,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.4-rand(60,200),life:rand(.5,1),t:0,r:rand(2,4),k:'ember'})}
  try{SFX.ult()}catch(e){}skBanner('사냥 개시','THE HUNT BEGINS',C.col)}
-function startFlow(){if(!S.prolog){cine(STORY.prologue,()=>{S.prolog=1;save();heroLand();setTimeout(()=>{if(!S.tut)tutStart();else attend()},2200)});return}
+let _flowN=0;function startFlow(){if(_flowN++)return;if(!S.prolog){cine(STORY.prologue,()=>{S.prolog=1;save();heroLand();setTimeout(()=>{if(!S.tut)tutStart();else attend()},2200)});return}
  const ch=chapterOf(S.stage),c=CHAPTERS[ch%4];setTimeout(heroLand,250);setTimeout(()=>showCard(`제 ${ch+1}장`,c.name,c.sub,2200),900);setTimeout(attend,1600)}
 
 /* ---------- 튜토리얼 ---------- */
