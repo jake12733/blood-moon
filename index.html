@@ -931,8 +931,26 @@ function render(){
  for(const s of spikes){if(s.t<0)continue;const p=s.t/s.life,gr=p<.18?p/.18:p>.7?1-(p-.7)/.3:1,hh=s.hh*Math.min(1,gr*1.2);cx.save();cx.translate(s.x,s.y);cx.rotate(s.lean);const g1=cx.createLinearGradient(0,0,0,-hh);g1.addColorStop(0,'rgba(60,0,8,.95)');g1.addColorStop(.6,'rgba(170,10,30,.95)');g1.addColorStop(1,'rgba(255,120,120,.95)');cx.fillStyle=g1;cx.beginPath();cx.moveTo(-s.w/2,0);cx.lineTo(0,-hh);cx.lineTo(s.w/2,0);cx.closePath();cx.fill();cx.restore()}
  cx.globalCompositeOperation='lighter';
  for(const c of clouds){const p=c.t/c.life,a=Math.min(1,c.t*4)*(p>.7?1-(p-.7)/.3:1);for(let k=0;k<3;k++){const ox=Math.cos(T*.8+k*2.1)*c.r*.35,oy=Math.sin(T*.8+k*2.1)*c.r*.18;const gq=cx.createRadialGradient(c.x+ox,c.y+oy-10,0,c.x+ox,c.y+oy-10,c.r*.8);gq.addColorStop(0,k%2?`rgba(90,200,80,${a*.22})`:`rgba(150,60,255,${a*.25})`);gq.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=gq;cx.beginPath();cx.ellipse(c.x+ox,c.y+oy-10,c.r*.8,c.r*.5,0,0,TAU);cx.fill()}}
- for(const v of vortexes){const p=v.t/v.life,a=Math.min(1,v.t*5)*(p>.75?1-(p-.75)/.25:1);cx.save();cx.translate(v.x,v.y);cx.scale(1,.45);cx.lineCap='round';for(let k=0;k<4;k++){const r0=v.r*(.25+k*.22);cx.strokeStyle=k%2?`rgba(255,40,80,${a*.7})`:`rgba(170,80,255,${a*.6})`;cx.lineWidth=10-k*1.5;cx.beginPath();cx.arc(0,0,r0,T*(7-k)+k,T*(7-k)+k+2.4);cx.stroke()}cx.restore();
-  for(let k=0;k<3;k++){const hh2=60+k*50;cx.strokeStyle=`rgba(255,60,100,${a*(.35-k*.08)})`;cx.lineWidth=3;cx.beginPath();cx.ellipse(v.x,v.y-hh2,v.r*(.35+k*.12),v.r*.12,0,T*9+k,T*9+k+4);cx.stroke()}glow(v.x,v.y-40,v.r*1.1,'rgba(200,30,90,A)',a*.35)}
+ for(const v of vortexes){const p=v.t/v.life,a=Math.min(1,v.t*5)*(p>.75?1-(p-.75)/.25:1),R=v.r*(.8+.2*eOut(Math.min(1,v.t*3)));if(!(a>0))continue;
+  /* 1) 바닥: 빨아들이는 어두운 공허 + 마법진 */
+  cx.save();cx.translate(v.x,v.y);cx.scale(1,.45);cx.globalCompositeOperation='source-over';{const g=cx.createRadialGradient(0,0,0,0,0,R);g.addColorStop(0,`rgba(8,0,16,${a*.8})`);g.addColorStop(.55,`rgba(28,0,40,${a*.4})`);g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,R,0,TAU);cx.fill()}
+  /* 2) 안쪽으로 감겨 들어가는 소용돌이 팔 (끝이 가늘어지는 리본) */
+  cx.globalCompositeOperation='lighter';const VN=20;
+  for(let k=0;k<5;k++){const b=k/5*TAU+T*3.2,col=k%2?'255,50,110':'170,80,255';
+   for(const [wk,c,al] of [[2.3,col,.16],[1,col,.7],[.28,'255,238,255',.9]]){cx.beginPath();
+    for(let i=0;i<=VN;i++){const u=i/VN,r=R*(1-u*.88),an=b+u*2.8,w=13*wk*Math.sin(Math.PI*Math.min(1,u*1.15))*(1-u*.45),rr=r+w*.5;i?cx.lineTo(Math.cos(an)*rr,Math.sin(an)*rr):cx.moveTo(Math.cos(an)*rr,Math.sin(an)*rr)}
+    for(let i=VN;i>=0;i--){const u=i/VN,r=R*(1-u*.88),an=b+u*2.8,w=13*wk*Math.sin(Math.PI*Math.min(1,u*1.15))*(1-u*.45),rr=r-w*.5;cx.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}
+    cx.closePath();cx.fillStyle=`rgba(${c},${a*al})`;cx.fill()}}
+  /* 3) 빨려 들어가는 빛 입자 */
+  for(let i=0;i<18;i++){const ph=(T*.7+i/18)%1,r=R*(1-ph)*1.08,an=i*2.39+ph*5.5+T*2,s=(1-ph)*3+1;cx.fillStyle=`rgba(${i%2?'255,120,170':'205,160,255'},${a*Math.sin(Math.PI*ph)})`;cx.beginPath();cx.arc(Math.cos(an)*r,Math.sin(an)*r,s,0,TAU);cx.fill()}
+  cx.restore();
+  /* 4) 솟구치는 나선 기류 (회오리 기둥) */
+  runeCircle(v.x,v.y,R*1.08,'170,80,255',a*.7,T*1.1);
+  cx.save();cx.globalCompositeOperation='lighter';cx.lineCap='round';const VH=R*1.45;
+  for(let k=0;k<3;k++){let px=0,py=0;for(let i=0;i<=18;i++){const u=i/18,rr=R*(.55-.38*u),an=T*(5+k)+k*2.1+u*7,x=v.x+Math.cos(an)*rr,y=v.y-u*VH+Math.sin(an)*rr*.35,front=Math.sin(an)>0?1:.45;if(i){cx.strokeStyle=`rgba(${k%2?'255,60,120':'180,100,255'},${a*Math.sin(Math.PI*u)*.6*front})`;cx.lineWidth=(1-u)*5+1;cx.beginPath();cx.moveTo(px,py);cx.lineTo(x,y);cx.stroke()}px=x;py=y}}
+  /* 5) 중심 발광 */
+  glow(v.x,v.y-10,R*.7,'rgba(150,40,255,A)',a*.32);glow(v.x,v.y-10,R*.2,'rgba(255,225,255,A)',a*.55);
+  cx.restore()}
  for(const s of rings){if(s.t<0)continue;const p=s.t/s.life,e=1-Math.pow(1-p,3),rx=s.r*(.25+e*.9),a=1-p;cx.beginPath();cx.ellipse(s.x,s.y,rx,rx*.42,0,0,TAU);cx.strokeStyle=`rgba(${s.col},${a*.14})`;cx.lineWidth=(s.w*2.4+6)*(1-p*.4);cx.stroke();cx.strokeStyle=`rgba(${s.col},${a*.55})`;cx.lineWidth=s.w*.8*(1-p)+1.2;cx.stroke();cx.strokeStyle=`rgba(255,246,236,${a*a*.9})`;cx.lineWidth=Math.max(.8,s.w*.22*(1-p));cx.stroke()}
  for(const s of tracers){const p=s.t/s.life,a=1-p;cx.lineCap='round';cx.strokeStyle=`rgba(${s.col},${a*.45})`;cx.lineWidth=s.w*1.8*(1-p*.5);cx.beginPath();cx.moveTo(s.x1,s.y1);cx.lineTo(s.x2,s.y2);cx.stroke();cx.strokeStyle=`rgba(255,250,240,${a})`;cx.lineWidth=Math.max(1.2,s.w*.35);cx.beginPath();cx.moveTo(s.x1+(s.x2-s.x1)*p*.6,s.y1+(s.y2-s.y1)*p*.6);cx.lineTo(s.x2,s.y2);cx.stroke()}
  for(const s of arcs)drawArc(s);
