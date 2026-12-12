@@ -402,6 +402,59 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
 .awk .aimg.svg{background:radial-gradient(circle,#2a0a10,#0c0406);border:1px solid var(--gc);border-radius:22px;box-shadow:0 0 30px var(--gc)}
 .awk .aimg.svg svg{width:78px;height:78px}
 @media(max-width:760px){#qwrap{top:64px;right:auto;left:8px;width:150px;gap:4px}#mq{padding:6px 9px}#mq .qt{font-size:.7rem;margin:1px 0 4px}#mq .qh{font-size:.6rem}#mq .qp{font-size:.58rem}}
+/* 시네마틱 */
+#cine{position:fixed;inset:0;z-index:70;display:none;background:#000;overflow:hidden;cursor:pointer;font-family:var(--serif);user-select:none}
+#cine.on{display:block;animation:cin .9s ease both}
+#cine.out{animation:cout .9s ease both;pointer-events:none}
+@keyframes cin{from{opacity:0}}@keyframes cout{to{opacity:0}}
+#cine .cbg{position:absolute;inset:-7%;background:#000 center/cover no-repeat;opacity:0;transition:opacity 1.5s ease}
+#cine .cbg.show{opacity:1}
+#cine .kb-in{animation:kbin 11s linear both}#cine .kb-out{animation:kbout 11s linear both}#cine .kb-up{animation:kbup 11s linear both}#cine .kb-down{animation:kbdown 11s linear both}#cine .kb-left{animation:kbleft 11s linear both}
+@keyframes kbin{from{transform:scale(1)}to{transform:scale(1.13)}}
+@keyframes kbout{from{transform:scale(1.14)}to{transform:scale(1)}}
+@keyframes kbup{from{transform:scale(1.1) translateY(3%)}to{transform:scale(1.1) translateY(-3%)}}
+@keyframes kbdown{from{transform:scale(1.1) translateY(-3%)}to{transform:scale(1.1) translateY(3%)}}
+@keyframes kbleft{from{transform:scale(1.1) translateX(3%)}to{transform:scale(1.1) translateX(-3%)}}
+#cine .ctint{position:absolute;inset:0;transition:background 1.3s}
+#cine .cvig{position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at 50% 42%,transparent 30%,rgba(0,0,0,.88) 100%);pointer-events:none}
+#cine #cfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#cine .lbx{position:absolute;left:0;right:0;height:10vh;background:#000;z-index:3;transform:scaleY(0);animation:barin 1.3s .1s cubic-bezier(.2,.8,.2,1) forwards}
+#cine .lbx.t{top:0;transform-origin:top}#cine .lbx.b{bottom:0;transform-origin:bottom}
+@keyframes barin{to{transform:scaleY(1)}}
+#cine .cfigs{position:absolute;inset:0;pointer-events:none;z-index:1}
+#cine .cfig{position:absolute;bottom:10vh;max-width:none}
+#cine .cfig.mob{height:44vh;opacity:0;animation:mobup 2.6s cubic-bezier(.2,.8,.2,1) forwards;filter:brightness(.5) drop-shadow(0 0 18px rgba(255,20,40,.6))}
+#cine .cfig.mob.l{left:6%;animation-delay:.3s}#cine .cfig.mob.c{left:50%;margin-left:-26vh;height:52vh;animation-delay:.9s}#cine .cfig.mob.r{right:6%;animation-delay:.6s}
+@keyframes mobup{from{opacity:0;transform:translateY(16vh)}to{opacity:1;transform:none}}
+#cine .cfig.lord{left:50%;height:76vh;bottom:7vh;transform:translateX(-50%);opacity:0;animation:lordin 3.4s ease forwards}
+@keyframes lordin{from{opacity:0;transform:translateX(-50%) scale(1.08);filter:brightness(0)}to{opacity:1;transform:translateX(-50%) scale(1);filter:brightness(.95) drop-shadow(0 0 40px rgba(255,0,30,.6))}}
+#cine .cfig.lord.dim{animation-name:lorddim}
+@keyframes lorddim{from{opacity:0;transform:translateX(-50%) scale(1.05)}to{opacity:.6;transform:translateX(-50%);filter:brightness(.22) drop-shadow(0 0 34px rgba(255,0,30,.9))}}
+#cine .cfig.lord.fall{opacity:1;animation:lordfall 4.5s ease forwards}
+@keyframes lordfall{from{opacity:1;transform:translateX(-50%);filter:brightness(.9)}to{opacity:.4;transform:translateX(-50%) translateY(7vh) scale(.95);filter:brightness(.3) grayscale(.5)}}
+#cine .cfig.hero{right:9%;height:64vh;opacity:0;animation:heroin 2.4s cubic-bezier(.2,.8,.2,1) forwards;filter:drop-shadow(0 0 26px rgba(255,20,40,.45)) drop-shadow(0 10px 20px #000)}
+@keyframes heroin{from{opacity:0;transform:translateX(12vw)}to{opacity:1;transform:none}}
+#cine .cfig.heroBig{left:50%;height:70vh;bottom:9vh;transform:translateX(-50%);opacity:0;animation:herobig 3.2s ease forwards}
+@keyframes herobig{0%{opacity:0;transform:translateX(-50%) scale(1.15);filter:brightness(4) blur(8px)}35%{opacity:1;filter:brightness(1.6) blur(0)}100%{opacity:1;transform:translateX(-50%) scale(1);filter:brightness(1) drop-shadow(0 0 30px rgba(255,20,40,.5))}}
+#cine .ctx{position:absolute;left:0;right:0;bottom:13vh;z-index:4;text-align:center;padding:0 24px;pointer-events:none}
+#cine .co{font:700 .8rem var(--serif);letter-spacing:.6em;color:#cfa86a;margin-bottom:14px;opacity:0;animation:cfade 1.2s .1s forwards}
+#cine .cl{font:500 clamp(1rem,2.2vw,1.5rem)/1.7 var(--serif);color:#efe2d6;letter-spacing:.12em;text-shadow:0 0 18px rgba(0,0,0,.95),0 2px 4px #000;margin:4px 0;opacity:0;animation:cline 1.6s ease forwards;word-break:keep-all}
+@keyframes cline{from{opacity:0;transform:translateY(10px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes cfade{to{opacity:1}}
+#cine .cname{margin-top:16px;opacity:0;animation:cline 1.8s ease forwards}
+#cine .cname small{display:block;font:700 .85rem var(--cin);letter-spacing:.6em;color:rgb(var(--c))}
+#cine .cname b{display:block;font:900 clamp(2.4rem,6vw,4.4rem) var(--serif);letter-spacing:.16em;color:#fff;text-shadow:0 0 30px rgba(var(--c),1),0 4px 10px #000}
+#cine .cname i{display:block;font:500 .9rem var(--serif);font-style:normal;color:#c9b8a6;letter-spacing:.3em;margin-top:6px}
+#cine .cchap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:cline 1.6s ease both}
+#cine .cchap .o{font:700 .95rem var(--serif);letter-spacing:.6em;color:#cfa86a}
+#cine .cchap .ln{width:min(420px,70vw);height:1px;background:linear-gradient(90deg,transparent,#cfa86a,transparent);margin:14px 0}
+#cine .cchap h1{font:900 clamp(2.4rem,7vw,5rem) var(--serif);letter-spacing:.16em;margin:0;background:linear-gradient(180deg,#fff 20%,#ff6b7a 65%,#8a0a1c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(255,30,50,.5))}
+#cine .cchap p{font:500 1rem var(--serif);color:#c9b8a6;letter-spacing:.35em}
+#cine .cskip{position:absolute;top:calc(5vh - 15px);right:18px;z-index:5;padding:6px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.18);background:rgba(20,6,8,.6);font:700 .72rem var(--serif);letter-spacing:.14em;color:#b9a69a}
+#cine .cskip:hover{color:#fff;border-color:#cfa86a}
+#cine .ctap{position:absolute;bottom:calc(5vh - 8px);left:0;right:0;z-index:5;text-align:center;font:600 .66rem var(--serif);letter-spacing:.4em;color:rgba(255,255,255,.35);animation:blink 1.8s infinite;pointer-events:none}
+@media(max-width:760px){#cine .cfig.hero{right:-12%;height:54vh}#cine .cfig.mob{height:30vh}#cine .cfig.mob.c{height:36vh;margin-left:-18vh}#cine .cfig.lord{height:62vh}#cine .cfig.heroBig{height:58vh}#cine .ctx{bottom:12vh}}
+#tut .hole{box-shadow:0 0 0 200vmax rgba(4,0,2,.6),0 0 0 2px #cfa86a,0 0 26px 6px rgba(207,168,106,.4)}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module" src="g3d.js?v=3d5"></script>
@@ -434,6 +487,7 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
 <div id="title"><div class="tbg"></div><img class="th" src="td-hero.webp" alt=""><div class="tt"><div class="o">BLOOD MOON HUNTER</div><h1>혈월의 사냥꾼</h1><p>피의 달 아래, 사냥은 끝나지 않는다</p></div><div class="go">화면을 눌러 사냥 시작</div></div>
 <div id="modal"><div id="mbox"></div></div>
 <div id="tut"><div class="hole"></div><div class="tbox"></div></div>
+<div id="cine"><div class="cbg"></div><div class="cbg"></div><div class="ctint"></div><div class="cfigs"></div><canvas id="cfx"></canvas><div class="cvig"></div><div class="lbx t"></div><div class="lbx b"></div><div class="ctx"></div><button class="cskip">건너뛰기 ▸▸</button><div class="ctap">화면을 눌러 계속</div></div>
 
 <script>
 'use strict';
@@ -654,7 +708,7 @@ function kill(m){m.dead=true;m.dt=0;const t=MT[m.type];SFX.death(m.boss);setTime
   else{S.kills++;if(S.kills>=10){S.stage++;S.kills=0;onStage()}}}
  S.maxStage=Math.max(S.maxStage,S.stage);hudSoft()}
 function onStage(){S.clr=(S.clr||0)+1;S.best=Math.max(S.best||1,S.stage);S.maxStage=Math.max(S.maxStage,S.stage);const ch=chapterOf(S.stage),prev=chapterOf(S.stage-1);
- if(ch!==prev){const c=CHAPTERS[ch%4];$('#fade').classList.add('on');setTimeout(()=>{mapIdx=c.map;mobs=[];boss=null;decals.length=0;hero.x=1000;hero.y=1060;cam.x=hero.x;cam.y=hero.y;$('#fade').classList.remove('on');showCard(`제 ${ch+1}장`,c.name,c.sub,3600)},650)}
+ if(ch!==prev){const c=CHAPTERS[ch%4];$('#fade').classList.add('on');setTimeout(()=>{mapIdx=c.map;mobs=[];boss=null;decals.length=0;hero.x=1000;hero.y=1060;cam.x=hero.x;cam.y=hero.y;$('#fade').classList.remove('on');if(ch>0&&ch<4&&!(S.stv||[]).includes(ch)){S.stv=[...(S.stv||[]),ch];save();cine(STORY['ch'+ch],heroLand)}else showCard(`제 ${ch+1}장`,c.name,c.sub,3600)},650)}
  renderHud();renderSkills();save()}
 function addDecal(x,y,s){if(decals.length>70)decals.shift();decals.push({x,y,s,rot:rand(0,TAU),i:Math.floor(rand(0,SPLATS.length)),a:0,t:0})}
 function spawnCoins(m,n){if(S.lowfx)n=Math.min(n,2);const[sx,sy]=toS(m.x,m.y-50);for(let i=0;i<n;i++)coins.push({x:sx,y:sy,vx:rand(-160,160),vy:rand(-260,-120),t:0,d:rand(.35,.6)})}
@@ -854,6 +908,7 @@ function renderList(soft){const el=$('#list');
   <div class="row"><div class="ri">${svg('skull')}</div><div class="rt"><b>사냥 기록</b><small>처치 ${fmt(S.totalKills)} · 레벨 ${heroLv()} · 초당 피해 ${fmt(heroDps()+famDps())}</small></div></div>
   <div class="row"><div class="ri">${svg('flame')}</div><div class="rt"><b>그래픽 효과</b><small>저사양 기기에서는 효과를 줄이면 더 부드러워요</small></div><button class="buy" id="fxToggle">${S.lowfx?'낮음':'높음'}</button></div>
   <div class="row"><div class="ri">${svg('eye')}</div><div class="rt"><b>튜토리얼 다시 보기</b><small>게임 방법과 형상 각성 안내를 다시 봐요</small></div><button class="buy" data-tut>보기</button></div>
+   <div class="row"><div class="ri">${svg('moon')}</div><div class="rt"><b>프롤로그 다시 보기</b><small>혈월의 전설과 사냥꾼의 이야기를 다시 봐요</small></div><button class="buy" data-prolog>보기</button></div>
    <div class="row"><div class="ri">${svg('eye')}</div><div class="rt"><b>저장 데이터 초기화</b><small>처음부터 다시 시작해요 (되돌릴 수 없어요)</small></div><button class="buy" data-reset>초기화</button></div>`}
  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
 function buy(id){const it=(tab==='up'?UPS:FAMS).find(x=>x.id===id),store=tab==='up'?S.up:S.fam;if(!it||(tab==='up'&&!unl('up:'+id)))return;const l=store[id]||0,n=mult==='max'?maxAfford(it,l):mult,c=bulkCost(it,l,n);if(S.gold<c||(it.max&&l>=it.max))return;S.gold-=c;{const ad=it.max?Math.min(n,it.max-l):n;store[id]=l+ad;S.lvUps=(S.lvUps||0)+ad}
@@ -981,6 +1036,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.dataset.grade){const g=+t.dataset.grade;if(!formOwn(S.cls,g)){formLocked(g);return}selectCls(null,g);return}
  if(t.dataset.awk!==undefined){awaken(S.cls);return}
  if(t.id==='tutBtn'||t.dataset.tut!==undefined){tutStart();return}
+ if(t.dataset.prolog!==undefined){cine(STORY.prologue,heroLand);return}
  if(t.dataset.sex){S.sex=t.dataset.sex;selectCls(null,null);return}
  if(t.dataset.sk)return useSkill(t.dataset.sk);
  if(t.dataset.use)return useSkill(t.dataset.use);
@@ -993,7 +1049,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.dataset.reset!==undefined){modal(`<h2>정말 초기화할까요?</h2><p>모든 진행이 사라져요.</p><div style="height:14px"></div><button class="buy" data-resetok>초기화</button><button class="buy" data-close style="background:none;border-color:rgba(255,255,255,.15);margin-top:8px">취소</button>`);return}
  if(t.dataset.resetok!==undefined){localStorage.removeItem('bloodmoon-save');location.reload();return}
  if(t.dataset.close!==undefined){$('#modal').classList.remove('on');return}});
-$('#title').addEventListener('click',()=>{$('#title').classList.add('off');const ch=chapterOf(S.stage),c=CHAPTERS[ch%4];setTimeout(()=>showCard(`제 ${ch+1}장`,c.name,c.sub,3600),500);if(!S.tut)setTimeout(tutStart,1400);else setTimeout(attend,4300)});
+$('#title').addEventListener('click',()=>{$('#title').classList.add('off');startFlow()});
 addEventListener('beforeunload',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else offline()});
 function offline(){const sec=Math.min(8*3600,(Date.now()-(S.saved||Date.now()))/1000);if(sec<60)return;const s=S.stage,kps=(heroDps()+famDps())/monHp(s),g=Math.max(0,kps*goldDrop(s)*sec*.5);if(g<=0)return;S.gold+=g;S.saved=Date.now();save();hudSoft();renderList(true);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);
@@ -1330,7 +1386,7 @@ function drawMob(m){const t=MT[m.type],img=IMG[t.img];let x=m.x,y=m.y,rot=0,sy=1
 
 /* ========== 루프 ========== */
 let last=performance.now(),uiT=0,saveT=0;
-function loop(now){requestAnimationFrame(loop);let dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;perfTick(now);try{if(hitStop>0){hitStop-=dt;dt*=hitStop>.2?.07:.015}update(dt);render();}catch(e){loopErr(e);return}
+function loop(now){requestAnimationFrame(loop);let dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;perfTick(now);try{if(hitStop>0){hitStop-=dt;dt*=hitStop>.2?.07:.015}if(!cineOn){update(dt);render();}}catch(e){loopErr(e);return}
  uiT+=dt;if(uiT>.2){uiT=0;hudSoft();tickSkills();$('#dpsT').textContent=fmt(heroDps()+famDps());$('#hpB').style.width=clamp(hero.hp/hero.max*100,0,100)+'%';$('#hpT').textContent=`${fmt(Math.max(0,Math.round(hero.hp)))}/${fmt(hero.max)}`;if(tab==='up'||tab==='fam')renderList(true);if(Math.random()<.25){checkQuest();titleCheck()}}
  saveT+=dt;if(saveT>5){saveT=0;save()}}
 
@@ -1347,7 +1403,7 @@ const formOwn=(id,g)=>((S.forms&&S.forms[id])||1)>=g;
 const maxForm=()=>Math.max(1,...Object.values(S.forms||{1:1}));
 function formNext(id){const g=S.forms[id]||1;if(g>=6)return null;const need=FORM_COST[g+1],have=S.shards[id]||0;return{g:g+1,need,have,ok:have>=need}}
 function formLeft(id){const g=S.forms[id]||1;let r=0;for(let k=g+1;k<=6;k++)r+=FORM_COST[k];return Math.max(0,r-(S.shards[id]||0))}
-function attend(){dayRoll();if(S.day.att)return;S.day.att=DAY_CAP.att;S.attN=(S.attN||0)+1;gainShard(DAY_CAP.att,'출석',1);setTimeout(()=>showCard(`출 석 · ${S.attN}일째`,'혈월이 다시 떠올랐다',`${clsOf(S.cls).name} 형상 파편 +${DAY_CAP.att}`,2600),300)}
+function attend(){dayRoll();if(S.day.att)return;S.day.att=DAY_CAP.att;S.attN=(S.attN||0)+1;gainShard(DAY_CAP.att,'출석',1);toast(`<i class="shd"></i><b>출석 ${S.attN}일째</b> · ${clsOf(S.cls).name} 형상 파편 <b>+${DAY_CAP.att}</b>`)}
 function huntShard(isBoss){if(dayRoll())attend();const d=S.day;if(d.hunt>=DAY_CAP.hunt)return;let n=0;if(isBoss)n=2;else if(++d.kc>=40){d.kc=0;n=1}if(n){n=Math.min(n,DAY_CAP.hunt-d.hunt);d.hunt+=n;gainShard(n,'사냥')}}
 function gainShard(n,src,quiet){const id=S.cls,c=clsOf(id);S.shards[id]=(S.shards[id]||0)+n;const nx=formNext(id);
  if(!quiet)toast(`<i class="shd"></i>${c.name} 형상 파편 <b>+${n}</b><small>${src}${nx?` · ${fmt(nx.have)}/${fmt(nx.need)}`:''}</small>`,nx&&nx.ok?GR[nx.g].c:null);
@@ -1393,7 +1449,7 @@ function claimQuest(e){if(e&&e.target&&e.target.closest&&e.target.closest('#qX')
  const q=curQ();if(q.v<q.n)return;S.gold+=q.g;
  if(q.inf){if(q.sh>0){S.day.quest+=q.sh;gainShard(q.sh,'의뢰')}if(q.soul){S.soul++;setTimeout(()=>toast(`<b style="color:#ff6b7a">혈정 +1</b><small>의뢰 ${q.k+1}회 달성 보너스</small>`,'#ff6b7a'),500)}}
  S.iq=(S.iq||0)+1;S.cq=null;flashScr('rgba(232,194,122,.25)');const r=$('#quest').getBoundingClientRect(),vr=$('#view').getBoundingClientRect();for(let i=0;i<10;i++)coins.push({x:r.left-vr.left+r.width/2,y:r.top-vr.top+r.height/2,vx:rand(-200,200),vy:rand(-260,-80),t:0,d:rand(.3,.6)});checkQuest();hudSoft();save()}
-const keepP=()=>({mq:S.mq,iq:S.iq,best:S.best,cls:S.cls,grade:S.grade,sex:S.sex,forms:S.forms,shards:S.shards,day:S.day,attN:S.attN,tut:S.tut,cq:S.cq,clr:S.clr,lvUps:S.lvUps,bossK:S.bossK,goldE:S.goldE});
+const keepP=()=>({prolog:S.prolog,stv:S.stv,mq:S.mq,iq:S.iq,best:S.best,cls:S.cls,grade:S.grade,sex:S.sex,forms:S.forms,shards:S.shards,day:S.day,attN:S.attN,tut:S.tut,cq:S.cq,clr:S.clr,lvUps:S.lvUps,bossK:S.bossK,goldE:S.goldE});
 
 /* ---------- 메인 퀘스트: 클리어할 때마다 혈술 습득 · 강화 해금 ---------- */
 // 시작: 강화 「혈검 연마」 「사냥꾼의 보법」만 열림, 혈술 없음
@@ -1435,9 +1491,67 @@ function unlockShow(u){const C=CH();
  else if(u.startsWith('sk:')){const sk=SKILLS.find(s=>s.id===u.slice(3));
   modal(`<div class="awk" style="--gc:#ff3b52"><div class="rays"></div><div class="o">공 용 &nbsp;혈 술</div><div class="aimg sk svg">${svg(sk.icon)}</div><h2>${skName(sk.id)}</h2><p>${sk.desc}<br><small>재사용 ${sk.cd}초</small></p><button class="buy" data-close>받아들이기</button></div>`)}
  else if(u.startsWith('up:')){const it=UPS.find(x=>'up:'+x.id===u);tab='up';renderList();showCard('강 화 해 금',it.name,'강화 탭에서 바로 올릴 수 있어요',2600);setTimeout(()=>{const b=document.querySelector(`[data-buy="${it.id}"]`);const row=b&&b.closest('.row');if(row){row.classList.add('newu');row.scrollIntoView({block:'nearest',behavior:'smooth'})}},60)}
- else showCard('메 인  완 결','혈월의 끝을 보았다','혈정 +5 · 칭호 「혈월의 끝을 본 자」',3400)}
+ else cine(STORY.ending,()=>showCard('메 인  완 결','혈월의 끝을 보았다','혈정 +5 · 칭호 「혈월의 끝을 본 자」',3400))}
 function upLocked(){return UPS.filter(it=>!unl('up:'+it.id)).sort((a,b)=>UNL['up:'+a.id]-UNL['up:'+b.id]).map((it,i)=>`<div class="row ulock ${i===0?'nx':''}"><div class="ri">${svg(it.icon)}</div><div class="rt"><b>${it.name}<em>봉인</em></b><small>${unlWhere('up:'+it.id)} 해금</small></div><button class="buy" disabled>${i===0?'다음 해금':'봉 인'}</button></div>`).join('')}
 document.getElementById('mq').addEventListener('click',claimMain);
+
+/* ========== 시네마틱 · 스토리 ========== */
+const STORY={
+ prologue:[
+  {bg:'bg1',kb:'in',o:'혈 월 의 &nbsp;전 설',l:['백 년에 한 번, 달이 피를 흘리는 밤이 온다.','사람들은 그 밤을 「혈월」이라 불렀다.'],fx:'ember',sfx:'whoosh'},
+  {bg:'bg1',kb:'down',tint:'rgba(60,0,8,.45)',figs:[['td-ghoul','mob l'],['td-brute','mob c'],['td-gargoyle','mob r']],l:['혈월 아래 죽은 자의 피가 끓어오르고,','광기에 삼켜진 마물들이 땅을 찢고 기어 나왔다.'],fx:'ash',sfx:'roar'},
+  {bg:'bg2',kb:'up',tint:'rgba(40,0,6,.35)',figs:[['boss','lord']],l:['그 모든 광기의 중심에 선 자, 「혈월의 군주」.','그는 세상의 피로 영원한 밤을 열려 한다.'],fx:'rain',sfx:'roar'},
+  {bg:'bg2',kb:'left',tint:'rgba(0,0,0,.55)',figs:[['@cls','hero']],l:['피의 계약으로 태어난 사냥꾼들.','인간도 마물도 아닌 자들만이, 그 밤을 끝낼 수 있다.'],fx:'ember',sfx:'whoosh'},
+  {bg:'bg1',kb:'in',tint:'rgba(0,0,0,.62)',figs:[['@cls','heroBig']],l:['그리고 오늘 밤, 또 한 명의 사냥꾼이 눈을 뜬다.'],name:1,fx:'ember',sfx:'ult'},
+  {bg:'map1',kb:'in',tint:'rgba(0,0,0,.55)',chap:0,fx:'ash',sfx:'whoosh'}],
+ ch1:[
+  {bg:'bg2',kb:'up',o:'제 2 장',l:['살구덩이의 광기를 뚫고 나아가자,','핏빛 달 아래 버려진 대성당이 모습을 드러냈다.'],fx:'ember',sfx:'whoosh'},
+  {bg:'bg2',kb:'in',tint:'rgba(50,0,8,.45)',l:['기도가 울리던 성소에서, 이제는 피의 찬송이 흘러나온다.','군주의 사도들이 사냥꾼의 냄새를 맡았다.'],fx:'rain',sfx:'roar'},
+  {bg:'map2',kb:'in',tint:'rgba(0,0,0,.55)',chap:1,fx:'ash'}],
+ ch2:[
+  {bg:'bg1',kb:'down',tint:'rgba(0,0,0,.5)',o:'제 3 장',figs:[['td-ghoul','mob l'],['td-ghoul','mob r']],l:['대성당의 지하, 끝없이 이어진 뼈의 회랑.','잊힌 자들의 비명이 벽마다 스며 있다.'],fx:'ash',sfx:'whoosh'},
+  {bg:'bg1',kb:'in',tint:'rgba(60,0,8,.5)',figs:[['boss','lord dim']],l:['어둠 너머에서 낮은 목소리가 울린다.','"사냥꾼이여… 너의 피도 곧 나의 것이 되리라."'],fx:'rain',sfx:'roar'},
+  {bg:'map1',kb:'in',tint:'rgba(0,0,0,.55)',chap:2,fx:'ash'}],
+ ch3:[
+  {bg:'bg2',kb:'up',tint:'rgba(70,0,10,.5)',o:'제 4 장',l:['진홍의 묘역, 안식을 거부한 망자들이 일어선다.','그 너머에서 혈월의 군주가 기다리고 있다.'],fx:'rain',sfx:'roar'},
+  {bg:'map2',kb:'in',tint:'rgba(0,0,0,.55)',chap:3,fx:'ash'}],
+ ending:[
+  {bg:'bg2',kb:'in',tint:'rgba(60,0,8,.4)',figs:[['boss','lord fall']],o:'혈 월 의 &nbsp;끝',l:['혈월의 군주가 마침내 무릎을 꿇었다.','그러나 하늘의 달은, 여전히 붉다.'],fx:'rain',sfx:'roar'},
+  {bg:'bg1',kb:'out',tint:'rgba(0,0,0,.55)',figs:[['@cls','hero']],l:['피의 계약은 끝나지 않는다.','사냥꾼이여, 다음 혈월을 기다려라.'],fx:'ember',sfx:'ult'}]};
+let cineOn=false,CN=null;
+function cine(list,done){const el=$('#cine');if(CN){CN.tm.forEach(clearTimeout);cancelAnimationFrame(CN.raf)}
+ CN={list,i:-1,done,tm:[],raf:0,fx:'ember',sAt:performance.now()};cineOn=true;$('#modal').classList.remove('on');el.className='on';
+ el.querySelector('.ctx').innerHTML='';el.querySelector('.cfigs').innerHTML='';el.querySelectorAll('.cbg').forEach(b=>{b.className='cbg';b.style.backgroundImage=''});cfxStart();CN.tm.push(setTimeout(cineNext,450))}
+function cineNext(){if(!CN)return;CN.tm.forEach(clearTimeout);CN.tm=[];CN.i++;const sc=CN.list[CN.i];if(!sc)return cineEnd();const el=$('#cine'),C=CH();
+ const bgs=el.querySelectorAll('.cbg'),nb=bgs[CN.i%2],ob=bgs[(CN.i+1)%2];nb.style.backgroundImage=`url(${sc.bg}.webp)`;nb.className='cbg';void nb.offsetWidth;nb.className='cbg kb-'+(sc.kb||'in')+' show';ob.classList.remove('show');
+ el.querySelector('.ctint').style.background=sc.tint||'transparent';
+ el.querySelector('.cfigs').innerHTML=(sc.figs||[]).map(([s,c])=>{const me=s==='@cls',src=me?C.file:s;return`<img class="cfig ${c}" src="${src}.webp" alt="" onerror="this.onerror=null;this.src='${me?C.fb:s}.webp'">`}).join('');
+ const tx=el.querySelector('.ctx'),nl=(sc.l||[]).length;
+ if(sc.chap!==undefined){const c=CHAPTERS[sc.chap];tx.innerHTML=`<div class="cchap"><div class="o">제 ${sc.chap+1} 장</div><div class="ln"></div><h1>${c.name}</h1><div class="ln"></div><p>${c.sub.replace(/,\s*$/,'')}</p></div>`}
+ else tx.innerHTML=(sc.o?`<div class="co">${sc.o}</div>`:'')+(sc.l||[]).map((t,i)=>`<p class="cl" style="animation-delay:${.5+i*1.5}s">${t}</p>`).join('')+(sc.name?`<div class="cname" style="animation-delay:${.6+nl*1.5}s;--c:${C.col}"><small>${C.en}</small><b>${C.name}</b><i>${C.desc}</i></div>`:'');
+ CN.fx=sc.fx||'ember';try{if(sc.sfx==='roar')SFX.roar();else if(sc.sfx==='ult')SFX.ult();else if(sc.sfx)SFX.whoosh(1.4)}catch(e){}
+ const dur=sc.chap!==undefined?3600:1900+nl*1500+(sc.name?2400:0)+1300;CN.sAt=performance.now();CN.tm.push(setTimeout(cineNext,dur))}
+function cineEnd(){if(!CN)return;const d=CN.done,el=$('#cine'),me=CN;me.tm.forEach(clearTimeout);me.tm=[];cineOn=false;el.classList.add('out');
+ setTimeout(()=>{if(CN===me){cancelAnimationFrame(me.raf);CN=null;el.className=''}},900);if(d)setTimeout(d,300)}
+function cfxStart(){const c2=$('#cfx'),x=c2.getContext('2d'),P=[];let lt=performance.now();const fit=()=>{c2.width=innerWidth;c2.height=innerHeight};fit();const me=CN;
+ const step=now=>{if(CN!==me)return;me.raf=requestAnimationFrame(step);const dt=Math.min(.05,(now-lt)/1000);lt=now;if(c2.width!==innerWidth||c2.height!==innerHeight)fit();const W=c2.width,H=c2.height;x.clearRect(0,0,W,H);
+  const k=me.fx,want=k==='rain'?150:70;for(let i=0;i<4&&P.length<want;i++){if(k==='rain')P.push({k,x:rand(0,W*1.25),y:-30,vx:-140,vy:rand(750,1050),l:rand(14,28),a:rand(.2,.55)});else P.push({k,x:rand(0,W),y:H+10,vx:rand(-18,18),vy:-rand(25,85),r:rand(.8,2.6),a:rand(.35,.95),ph:rand(0,6)})}
+  x.globalCompositeOperation='lighter';
+  for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.y<-40||p.y>H+40){P.splice(i,1);continue}
+   if(p.k==='rain'){x.strokeStyle=`rgba(210,20,40,${p.a})`;x.lineWidth=1.3;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.vx*.018,p.y-p.l);x.stroke()}
+   else{p.ph+=dt*2;const fl=.6+.4*Math.sin(p.ph*3),col=p.k==='ash'?'210,190,180':'255,110,60';x.fillStyle=`rgba(${col},${p.a*fl})`;x.beginPath();x.arc(p.x+Math.sin(p.ph)*8,p.y,p.r,0,TAU);x.fill()}}
+  x.globalCompositeOperation='source-over'};
+ me.raf=requestAnimationFrame(step)}
+document.getElementById('cine').addEventListener('click',e=>{if(!CN)return;if(e.target.closest('.cskip'))return cineEnd();if(performance.now()-CN.sAt>900)cineNext()});
+addEventListener('keydown',e=>{if(CN&&e.key==='Escape')cineEnd()});
+// 사냥꾼 강림: 피의 기둥과 충격파로 전장에 내려선다
+function heroLand(){const C=CH();for(const m of mobs){const d=Math.hypot(m.x-hero.x,m.y-hero.y);if(d<380){const a=Math.atan2(m.y-hero.y,m.x-hero.x)||0;m.x+=Math.cos(a)*(380-d)*.6;m.y+=Math.sin(a)*(380-d)*.3}}
+ pillars.push({x:hero.x,y:hero.y,t:0,life:1,col:C.col,w:150});for(let k=0;k<3;k++)rings.push({x:hero.x,y:hero.y,col:C.col,t:-k*.1,life:.75,r:180+k*80,w:12});
+ impact(hero.x,hero.y-80,C.col,2.2);shake=16;flashScr(`rgba(${C.col},.45)`);hs(.08);
+ if(!S.lowfx)for(let i=0;i<44;i++){const a=rand(0,TAU),v=rand(150,440);parts.push({x:hero.x,y:hero.y-10,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.4-rand(60,200),life:rand(.5,1),t:0,r:rand(2,4),k:'ember'})}
+ try{SFX.ult()}catch(e){}skBanner('사냥 개시','THE HUNT BEGINS',C.col)}
+function startFlow(){if(!S.prolog){cine(STORY.prologue,()=>{S.prolog=1;save();heroLand();setTimeout(()=>{if(!S.tut)tutStart();else attend()},2200)});return}
+ const ch=chapterOf(S.stage),c=CHAPTERS[ch%4];setTimeout(heroLand,250);setTimeout(()=>showCard(`제 ${ch+1}장`,c.name,c.sub,2200),900);setTimeout(attend,1600)}
 
 /* ---------- 튜토리얼 ---------- */
 const TUT=[
