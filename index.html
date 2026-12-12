@@ -372,6 +372,7 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
 .fbtn:not([disabled]){border-color:var(--gc);color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--gc) 50%,#2a0a10),#1a0608);box-shadow:0 0 16px color-mix(in srgb,var(--gc) 55%,transparent);animation:fglow 1.4s infinite}
 .fbtn[disabled]{opacity:.55}
 @keyframes fglow{50%{box-shadow:0 0 28px var(--gc)}}
+.fcond{display:grid;gap:6px;margin:12px 0 2px}.fcond>div{display:flex;align-items:center;gap:9px;padding:7px 10px;border:1px solid rgba(255,255,255,.08);border-radius:8px;background:rgba(0,0,0,.35);font-size:.78rem;color:var(--mut)}.fcond i{width:20px;height:20px;flex:none;border-radius:50%;display:grid;place-items:center;font:700 .66rem var(--cin);font-style:normal;border:1px solid rgba(255,255,255,.2)}.fcond span{flex:1}.fcond em{font-style:normal;font:700 .72rem var(--cin);color:#c9b8a6}.fcond .ok{border-color:color-mix(in srgb,var(--gc) 50%,transparent);color:#f0e4da}.fcond .ok i{background:var(--gc);border-color:var(--gc);color:#000}
 .fbar{position:relative;height:16px;margin:12px 0 9px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.1);border-radius:8px;overflow:hidden}
 .fbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,color-mix(in srgb,var(--gc) 35%,#3a0a12),var(--gc));box-shadow:0 0 12px var(--gc);transition:width .5s}
 .fbar span{position:relative;display:block;text-align:center;font:700 .66rem var(--cin);line-height:14px;text-shadow:0 1px 2px #000,0 0 4px #000}
@@ -689,7 +690,7 @@ function cdmgOf(l){return 1.5+l*.12}
 function tapOf(l){return .6+l*.15}
 const buff={frenzy:0,moon:0};
 const dmgMul=()=>soulMul()*(buff.moon>0?3:1);
-const atk=()=>atkOf(L('atk'))*dmgMul()*CH().mul;
+const atk=()=>atkOf(L('atk'))*dmgMul()*CH().mul*resMul();
 const aspd=()=>spdOf(L('spd'))*(buff.frenzy>0?2:1);
 const famDps=()=>FAMS.reduce((s,f)=>s+f.dps*F(f.id)*(1+Math.floor(F(f.id)/25)*.5),0)*dmgMul()*(1+L('fam')*.1);
 const heroDps=()=>atk()*aspd()*(1+critOf(L('crit'))*(cdmgOf(L('cdmg'))-1));
@@ -1567,6 +1568,12 @@ function errShow(m){let el=$('#errT');if(!el){el=document.createElement('div');e
 // 형상: 클래스마다 일반(1) ~ 신화(6). 장착 중인 클래스에 '형상 파편'이 쌓이고, 모이면 다음 형상으로 각성.
 // 하루 최대 32개(출석 4 · 사냥 16 · 의뢰 12). 신화까지 누적 4,740개 ≈ 148일(약 5개월)
 const FORM_COST=[0,0,40,150,450,1200,2900];
+// 형상 각성 조건: 메인 퀘스트로 봉인을 풀고 + 전투력을 채우면 다음 등급 (일반 → 고급 → 희귀 → 영웅 → 전설 → 신화)
+const CP_REQ=[0,0,260,1500,11000,1000000,95000000];
+function cpNow(){const m=buff.moon,f=buff.frenzy;buff.moon=0;buff.frenzy=0;let v=0;try{v=Math.round((heroDps()+famDps())*10)}catch(e){}buff.moon=m;buff.frenzy=f;return v}
+// 형상 파편 = 공명: 장착 클래스 공격력 +0.1%/개 (최대 +100%) → 전투력을 올려 각성에 가까워진다
+function resOf(id){return Math.min(S.shards&&S.shards[id]||0,1000)*.001}
+function resMul(){return 1+resOf(S.cls)}
 const DAY_CAP={att:4,hunt:16,quest:12},DAY_MAX=DAY_CAP.att+DAY_CAP.hunt+DAY_CAP.quest;
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const clsOf=id=>CLASSES.find(c=>c.id===id)||CLASSES[0];
@@ -1574,31 +1581,32 @@ function formInit(){if(!S.forms){S.forms={};S.forms[S.cls||'blood']=clamp(S.grad
 function dayRoll(){const d=dayKey();if(!S.day||S.day.d!==d){const had=!!S.day;S.day={d,att:0,hunt:0,quest:0,kc:0};return had}return false}
 const formOwn=(id,g)=>((S.forms&&S.forms[id])||1)>=g;
 const maxForm=()=>Math.max(1,...Object.values(S.forms||{1:1}));
-function formNext(id){const g=S.forms[id]||1;if(g>=6)return null;const need=FORM_COST[g+1],have=S.shards[id]||0;return{g:g+1,need,have,ok:have>=need}}
-function formLeft(id){const g=S.forms[id]||1;let r=0;for(let k=g+1;k<=6;k++)r+=FORM_COST[k];return Math.max(0,r-(S.shards[id]||0))}
+function formNext(id){const g=S.forms[id]||1;if(g>=6)return null;const n=g+1,at=FG_AT[n],mainOk=at===undefined||(S.mq||0)>at,need=CP_REQ[n],have=cpNow();return{g:n,at,mainOk,need,have,cpOk:have>=need,ok:mainOk&&have>=need}}
+function formLeft(id){return 0}
 function attend(){dayRoll();if(S.day.att)return;S.day.att=DAY_CAP.att;S.attN=(S.attN||0)+1;gainShard(DAY_CAP.att,'출석',1);toast(`<i class="shd"></i><b>출석 ${S.attN}일째</b> · ${clsOf(S.cls).name} 형상 파편 <b>+${DAY_CAP.att}</b>`)}
 function huntShard(isBoss){if(dayRoll())attend();const d=S.day;if(d.hunt>=DAY_CAP.hunt)return;let n=0;if(isBoss)n=2;else if(++d.kc>=40){d.kc=0;n=1}if(n){n=Math.min(n,DAY_CAP.hunt-d.hunt);d.hunt+=n;gainShard(n,'사냥')}}
-function gainShard(n,src,quiet){try{SFX.shard()}catch(e){}const id=S.cls,c=clsOf(id);S.shards[id]=(S.shards[id]||0)+n;const nx=formNext(id);
- if(!quiet)toast(`<i class="shd"></i>${c.name} 형상 파편 <b>+${n}</b><small>${src}${nx?` · ${fmt(nx.have)}/${fmt(nx.need)}`:''}</small>`,nx&&nx.ok?GR[nx.g].c:null);
- if(nx&&nx.ok&&!S.day['n'+nx.g+id]){S.day['n'+nx.g+id]=1;setTimeout(()=>toast(`<b style="color:${GR[nx.g].c}">${GR[nx.g].n} 형상</b> 각성 가능<small>클래스 탭에서 각성하세요</small>`,GR[nx.g].c),1100)}
+function gainShard(n,src,quiet){try{SFX.shard()}catch(e){}const id=S.cls,c=clsOf(id);S.shards[id]=(S.shards[id]||0)+n;
+ if(!quiet)toast(`<i class="shd"></i>${c.name} 형상 파편 <b>+${n}</b><small>${src} · 공명 공격력 +${(resOf(id)*100).toFixed(1)}%</small>`);
  formBadge();if(tab==='char')renderList();save()}
 function formBadge(){const b=$('#tabs [data-t="char"]');if(!b)return;b.classList.toggle('badge',CLASSES.some(c=>{const nx=formNext(c.id);return nx&&nx.ok}))}
-function awaken(id){const nx=formNext(id);if(!nx||!nx.ok)return;try{SFX.awaken()}catch(e){}S.shards[id]-=nx.need;S.forms[id]=nx.g;const c=clsOf(id);save();selectCls(id,nx.g);titleCheck();formBadge();
- const gc=GR[nx.g].c,sk=CSK[id]&&CSK[id][nx.g-1];
- modal(`<div class="awk" style="--gc:${gc}"><div class="rays"></div><div class="o">형 상 &nbsp;각 성</div><div class="aimg"><img src="${apKey(id,S.sex==='f'?'f':'m',nx.g)}.webp" onerror="this.src='${c.file}.webp'"></div><h2>${GR[nx.g].n} · ${c.name}</h2><p>피해 <b>×${GMUL[nx.g]}</b> · 새로운 형상의 모습<br><small>${nx.g<6?`다음 형상 「${GR[nx.g+1].n}」까지 파편 ${fmt(FORM_COST[nx.g+1])}개`:'혈월의 정점, 신화의 형상에 닿았어요'}</small></p><button class="buy" data-close>받아들이기</button></div>`);
- flashScr(`rgba(${GRC[nx.g]},.5)`);shake=Math.max(shake||0,14)}
+function awaken(id,u){const nx=formNext(id);if(!nx)return;if(!nx.ok){formLocked(nx.g);return}S.fgr=Math.max(S.fgr||1,nx.g);formSync();S.forms[id]=Math.max(S.forms[id]||1,nx.g);save();formGift(nx.g,u||null)}
+function fgOpen(g,u){const nx=formNext(S.cls);if(nx&&nx.g===g&&nx.ok){awaken(S.cls,u);return}
+ renderSkills();renderList();checkMain();hudSoft();titleCheck();formBadge();try{SFX.learn()}catch(e){}const gc=GR[g].c,cp=cpNow(),need=CP_REQ[g];
+ modal(`<div class="awk" style="--gc:${gc}"><div class="o">메 인 &nbsp;보 상 &nbsp;· &nbsp;봉 인 &nbsp;해 제</div><h2 style="color:${gc}">${GR[g].n} 형상 봉인 해제</h2><p>마지막 조건은 <b>전투력</b>이에요.<br>전투력 <b style="color:${gc}">${fmt(cp)}</b> / ${fmt(need)}</p><div class="fbar" style="--gc:${gc}"><i style="width:${Math.min(100,cp/need*100).toFixed(1)}%"></i><span>${Math.floor(Math.min(1,cp/need)*100)}%</span></div><p><small>강화 · 권속 · 환생 · 형상 파편(공명)으로 전투력을 올리면 클래스 탭에서 각성할 수 있어요${u?'<br>추가 보상: '+unlShort(u):''}</small></p><button class="buy" data-close>확인</button></div>`)}
+let _fgW=0;setInterval(()=>{try{if(!S.forms)return;const nx=formNext(S.cls);formBadge();if(nx&&nx.ok&&_fgW!==nx.g&&S.fgN!==nx.g){_fgW=nx.g;S.fgN=nx.g;toast(`<b style="color:${GR[nx.g].c}">${GR[nx.g].n} 형상</b> 각성 가능!<small>메인 퀘스트와 전투력 조건을 모두 채웠어요 · 클래스 탭에서 각성하세요</small>`,GR[nx.g].c);try{SFX.shard()}catch(e){}}if(tab==='char'&&nx&&!nx.ok&&nx.mainOk)renderList(true)}catch(e){}},2000);
 function toast(h,c){const w=$('#toasts');if(!w)return;const d=document.createElement('div');d.className='tst';if(c)d.style.setProperty('--tc',c);d.innerHTML=h;w.prepend(d);while(w.children.length>3)w.lastChild.remove();setTimeout(()=>d.classList.add('out'),2600);setTimeout(()=>d.remove(),3200)}
 function charTab(el){const C=CH(),own=S.forms[C.id]||1,nx=formNext(C.id),sh=S.shards[C.id]||0,left=formLeft(C.id),d=S.day||{},td=(d.att||0)+(d.hunt||0)+(d.quest||0);
  const sxBtn=s=>`<button data-sex="${s}" class="${C.sex===s?'on':''}">${s==='m'?'♂ 남':'♀ 여'}</button>`;
  el.innerHTML=`<div class="mult" style="color:var(--mut);font-size:.74rem;align-items:center;flex-wrap:wrap;gap:6px">성별 ${sxBtn('m')}${sxBtn('f')}<span style="margin-left:8px">피해 ×${GMUL[C.g]}</span><a href="skills.html?cls=${C.id}" style="color:var(--gold);margin-left:auto">스킬 도감 →</a><a href="appearance.html" style="color:var(--gold);margin-left:12px">외형 도감 →</a></div>`
- +`<div class="fpan" style="--gc:${nx?GR[nx.g].c:GR[6].c}"><div class="fh"><div><div class="fo">형 상 &nbsp;각 성</div><b>${C.name}</b><span style="color:${GR[own].c}">${GR[own].n} 형상</span></div>${nx?`<button class="buy fbtn" data-awk ${nx.ok?'':'disabled'}>${GR[nx.g].n} ${nx.ok?'각성':'봉인'}<small>파편 ${fmt(nx.need)}</small></button>`:'<span class="fmax">신화 도달</span>'}</div>`
- +(nx?`<div class="fbar"><i style="width:${Math.min(100,sh/nx.need*100).toFixed(1)}%"></i><span>${fmt(sh)} / ${fmt(nx.need)}</span></div>`:'')
- +`<div class="fst"><span>오늘 획득 <b>${td}/${DAY_MAX}</b></span><span>출석 ${d.att||0}/${DAY_CAP.att}</span><span>사냥 ${d.hunt||0}/${DAY_CAP.hunt}</span><span>서브 ${d.quest||0}/${DAY_CAP.quest}</span></div>`
- +`<div class="froad">${[2,3,4,5,6].map(g=>{const dn=(S.mq||0)>FG_AT[g];return`<span class="${dn?'dn':''}" style="--gc:${GR[g].c}"><b>${GR[g].n}</b>메인 ${FG_AT[g]+1}${dn?' ✓':''}</span>`}).join('')}</div><div class="fnote">메인 퀘스트만 진행해도 <b>모든 클래스의 형상이 무료로</b> 열려요${nx&&FG_AT[nx.g]!==undefined?` · 다음 「${GR[nx.g].n}」: ${fgWhere(nx.g)} 클리어`:''}</div>`
- +`<div class="fnote">${nx?`파편으로 더 빨리 열기 · 신화까지 남은 파편 <b>${fmt(left)}</b> · 매일 최대로 모으면 약 <b>${Math.ceil(left/DAY_MAX)}일</b>`:'모든 형상을 각성했어요'} · 파편은 <b>장착 중인 클래스</b>에 쌓여요</div></div>`
- +`<div class="fgrid">`+[1,2,3,4,5,6].map(k=>{const on=C.g===k,ok=own>=k,nxt=nx&&nx.g===k;return`<button data-grade="${k}" class="ftile ${on?'on':''} ${ok?'':'lock'} ${nxt?'nxt':''}" style="--gc:${GR[k].c}" title="${GR[k].n} 형상${ok?'':' · '+fgWhere(k)+' 클리어 시 무료 각성'}"><img src="${apKey(C.id,C.sex,k)}.webp" onerror="this.src='${C.fb}.webp'"><span class="fl">${GR[k].n}</span>${ok?'':`<span class="fk">${nxt?Math.floor(Math.min(1,sh/nx.need)*100)+'%':'메인 '+(FG_AT[k]+1)}</span>`}</button>`}).join('')+'</div>'
- +CLASSES.map(c=>{const on=C.id===c.id,col=`rgb(${c.col})`,g=S.forms[c.id]||1,key=apKey(c.id,C.sex,g),n2=formNext(c.id);return`<div class="row" style="border-color:${on?col:'rgba(255,255,255,.07)'};${on?'box-shadow:0 0 16px rgba('+c.col+',.35)':''}"><div class="ri" style="padding:0;overflow:hidden;border-color:${col};background:radial-gradient(circle,rgba(${c.col},.25),#120608);width:52px;height:52px"><img src="${key}.webp" onerror="this.src='${c.file}.webp'" style="width:100%;height:100%;object-fit:cover;object-position:50% 15%"></div><div class="rt"><b style="color:${col}">${c.name}<i class="gchip" style="--gc:${GR[g].c};margin-left:7px;vertical-align:2px">${GR[g].n}</i><em>${c.en}</em></b><small>${n2?`형상 파편 ${fmt(S.shards[c.id]||0)}/${fmt(n2.need)}`:'신화 형상 각성 완료'}<br>${c.combo}</small></div><button class="buy" data-cls="${c.id}" ${on?'disabled':''}>${on?'사용 중':'선택'}</button></div>`}).join('')}
-function formLocked(g){const nx=formNext(S.cls);if(nx&&nx.g===g)toast(`<b>${GR[g].n} 형상</b> 봉인<small>${fgWhere(g)} 클리어 시 무료 · 또는 파편 ${fmt(nx.have)}/${fmt(nx.need)}</small>`,GR[g].c);else toast(`<b>${GR[g].n} 형상</b> 봉인<small>${fgWhere(g)} 클리어 시 무료 각성</small>`,GR[g].c)}
+ +(()=>{const gc=nx?GR[nx.g].c:GR[6].c,pc=nx?Math.min(1,nx.have/nx.need):1,res=resOf(C.id);
+  return`<div class="fpan" style="--gc:${gc}"><div class="fh"><div><div class="fo">형 상 &nbsp;각 성</div><b>${C.name}</b><span style="color:${GR[own].c}">${GR[own].n} 형상</span></div>${nx?`<button class="buy fbtn" data-awk ${nx.ok?'':'disabled'}>${GR[nx.g].n} ${nx.ok?'각성':'봉인'}<small>${nx.ok?'조건 달성':(nx.mainOk?'전투력 부족':'메인 퀘스트')}</small></button>`:'<span class="fmax">신화 도달</span>'}</div>`
+  +(nx?`<div class="fcond"><div class="${nx.mainOk?'ok':''}"><i>${nx.mainOk?'✓':'1'}</i><span>메인 퀘스트 ${nx.at+1} 「${MAIN[nx.at].t}」 클리어</span><em>${nx.mainOk?'완료':'메인 '+Math.min((S.mq||0)+1,MAIN.length)+'/'+(nx.at+1)}</em></div><div class="${nx.cpOk?'ok':''}"><i>${nx.cpOk?'✓':'2'}</i><span>전투력 ${fmt(nx.need)} 달성</span><em>${fmt(nx.have)}</em></div></div><div class="fbar"><i style="width:${(pc*100).toFixed(1)}%"></i><span>전투력 ${fmt(nx.have)} / ${fmt(nx.need)}</span></div>`:'')
+  +`<div class="froad">${[2,3,4,5,6].map(g=>{const dn=own>=g;return`<span class="${dn?'dn':''}" style="--gc:${GR[g].c}"><b>${GR[g].n}</b>메인 ${FG_AT[g]+1} · ${fmt(CP_REQ[g])}${dn?' ✓':''}</span>`}).join('')}</div>`
+  +`<div class="fnote">모두 <b>일반</b>부터 시작해요. <b>메인 퀘스트</b>로 봉인을 풀고 <b>전투력</b>을 채우면 다음 형상으로 각성하며, 각성은 <b>모든 클래스</b>에 함께 적용돼요.</div>`
+  +`<div class="fnote">형상 파편 <b>${fmt(S.shards[C.id]||0)}</b>개 · 공명 공격력 <b>+${(res*100).toFixed(1)}%</b> (최대 +100%) · 오늘 ${td}/${DAY_MAX} (출석 ${d.att||0} · 사냥 ${d.hunt||0} · 서브 ${d.quest||0})</div></div>`})()
+ +`<div class="fgrid">`+[1,2,3,4,5,6].map(k=>{const on=C.g===k,ok=own>=k,nxt=nx&&nx.g===k;return`<button data-grade="${k}" class="ftile ${on?'on':''} ${ok?'':'lock'} ${nxt?'nxt':''}" style="--gc:${GR[k].c}" title="${GR[k].n} 형상${ok?'':' · '+fgWhere(k)+' 클리어 + 전투력 '+fmt(CP_REQ[k])}"><img src="${apKey(C.id,C.sex,k)}.webp" onerror="this.src='${C.fb}.webp'"><span class="fl">${GR[k].n}</span>${ok?'':`<span class="fk">${nxt&&nx.mainOk?Math.floor(Math.min(1,nx.have/nx.need)*100)+'%':'메인 '+(FG_AT[k]+1)}</span>`}</button>`}).join('')+'</div>'
+ +CLASSES.map(c=>{const on=C.id===c.id,col=`rgb(${c.col})`,g=S.forms[c.id]||1,key=apKey(c.id,C.sex,g),n2=formNext(c.id);return`<div class="row" style="border-color:${on?col:'rgba(255,255,255,.07)'};${on?'box-shadow:0 0 16px rgba('+c.col+',.35)':''}"><div class="ri" style="padding:0;overflow:hidden;border-color:${col};background:radial-gradient(circle,rgba(${c.col},.25),#120608);width:52px;height:52px"><img src="${key}.webp" onerror="this.src='${c.file}.webp'" style="width:100%;height:100%;object-fit:cover;object-position:50% 15%"></div><div class="rt"><b style="color:${col}">${c.name}<i class="gchip" style="--gc:${GR[g].c};margin-left:7px;vertical-align:2px">${GR[g].n}</i><em>${c.en}</em></b><small>${n2?`공명 +${(resOf(c.id)*100).toFixed(1)}% · 파편 ${fmt(S.shards[c.id]||0)}`:'신화 형상 각성 완료'}<br>${c.combo}</small></div><button class="buy" data-cls="${c.id}" ${on?'disabled':''}>${on?'사용 중':'선택'}</button></div>`}).join('')}
+function formLocked(g){const nx=formNext(S.cls),at=FG_AT[g],mOk=at===undefined||(S.mq||0)>at,cp=cpNow();toast(`<b>${GR[g].n} 형상</b> 봉인<small>${mOk?'✓':'·'} ${fgWhere(g)} 클리어<br>${cp>=CP_REQ[g]?'✓':'·'} 전투력 ${fmt(cp)}/${fmt(CP_REQ[g])}${nx&&nx.g<g?'<br>이전 형상부터 차례로 각성해요':''}</small>`,GR[g].c)}
 
 /* ---------- 서브퀘스트: 마을 사람들의 부탁 300개 (메인 진행도에 따라 차례로 열림) ---------- */
 const QT={
@@ -1667,10 +1675,10 @@ const MAIN=[
 // 이전 메인 목록(v1) — 기존 세이브 진행도 옮기기용
 const MAIN_V1=['k1','up:crit','up:gold','k2','up:cdmg','up:tap','up:hp','sk:moon','k3','up:sdmg','k4','up:fam','up:cdr','k5','up:boss','k6','end'];
 const UNL={};MAIN.forEach((m,i)=>UNL[m.u]=i);
-// 형상 무료 각성: 메인 퀘스트 단계마다 모든 클래스의 형상이 한 등급씩 열린다 (파편은 더 빨리 여는 지름길)
+// 형상 각성: 메인 퀘스트 단계가 봉인을 풀고, 전투력 조건까지 채우면 모든 클래스가 함께 한 등급 오른다
 const FG_AT={};MAIN.forEach((m,i)=>{if(m.fg)FG_AT[m.fg]=i});
 const mainFG=()=>{let g=1;MAIN.forEach((m,i)=>{if(m.fg&&(S.mq||0)>i)g=Math.max(g,m.fg)});return g};
-function formSync(){if(!S.forms)return 0;const g=mainFG();let up=0;for(const c of CLASSES)if((S.forms[c.id]||1)<g){S.forms[c.id]=g;up++}return up}
+function formSync(){if(!S.forms)return 0;if(S.fgr===undefined)S.fgr=mainFG();const g=S.fgr||1;let up=0;for(const c of CLASSES)if((S.forms[c.id]||1)<g){S.forms[c.id]=g;up++}return up}
 const fgWhere=g=>FG_AT[g]===undefined?'':`메인 ${FG_AT[g]+1} 「${MAIN[FG_AT[g]].t}」`;
 const bestSt=()=>Math.max(S.best||1,S.maxStage||1);
 function unl(k){const i=UNL[k];return i===undefined||(S.mq||0)>i}
@@ -1683,13 +1691,13 @@ function unlShort(u){if(u==='end')return'레드다이아 +5 · 칭호';if(u.star
 function unlWhere(u){const i=UNL[u];return i===undefined?'':`메인 ${i+1} 「${MAIN[i].t}」 클리어 시`}
 let _mh='';
 function checkMain(){const el=$('#mq');if(!el)return;const m=MAIN[S.mq||0];if(!m){if(el.style.display!=='none')el.style.display='none';return}el.style.display='';const v=clamp(m.f(),0,m.n),done=v>=m.n;
- const hh=`<div class="qh">[메인 ${S.mq+1}/${MAIN.length}] ${done?'클리어! 눌러서 받기':'진행 중'}${m.act?`<small class="qwho">${m.act}</small>`:''}</div><div class="qt">${m.t}</div><div class="qb"><i style="width:${(v/m.n*100).toFixed(1)}%"></i></div><div class="qp"><span>${fmt(v)}/${fmt(m.n)}</span><span class="qu">${m.fg?GR[m.fg].n+' 형상 · ':''}${unlShort(m.u)}</span></div>`;
+ const hh=`<div class="qh">[메인 ${S.mq+1}/${MAIN.length}] ${done?'클리어! 눌러서 받기':'진행 중'}${m.act?`<small class="qwho">${m.act}</small>`:''}</div><div class="qt">${m.t}</div><div class="qb"><i style="width:${(v/m.n*100).toFixed(1)}%"></i></div><div class="qp"><span>${fmt(v)}/${fmt(m.n)}</span><span class="qu">${m.fg?GR[m.fg].n+' 봉인 해제 · ':''}${unlShort(m.u)}</span></div>`;
  if(hh!==_mh){_mh=hh;el.innerHTML=hh}el.classList.toggle('done',done)}
 function claimMain(){const m=MAIN[S.mq||0];if(!m||m.f()<m.n)return;try{SFX.fanfare()}catch(e){}const u=m.u;S.mq=(S.mq||0)+1;S.gold+=Math.max(50,goldDrop(S.maxStage)*20);if(u==='end')S.soul+=5;if(u.startsWith('rd:'))S.soul+=+u.slice(3);
  flashScr('rgba(255,90,110,.28)');const r=$('#mq').getBoundingClientRect(),vr=$('#view').getBoundingClientRect();for(let i=0;i<12;i++)coins.push({x:r.left-vr.left+r.width/2,y:r.top-vr.top+r.height/2,vx:rand(-220,220),vy:rand(-280,-80),t:0,d:rand(.3,.6)});
- if(m.fg){formSync();save();formGift(m.fg,u)}else{save();renderSkills();renderList();checkMain();hudSoft();titleCheck();unlockShow(u)}}
+ if(m.fg){save();fgOpen(m.fg,u)}else{save();renderSkills();renderList();checkMain();hudSoft();titleCheck();unlockShow(u)}}
 function formGift(g,u){const c=CH(),id=c.id;selectCls(id,g);renderSkills();checkMain();hudSoft();titleCheck();formBadge();try{SFX.awaken()}catch(e){}
- const gc=GR[g].c;modal(`<div class="awk" style="--gc:${gc}"><div class="rays"></div><div class="o">메 인 &nbsp;보 상 &nbsp;· &nbsp;형 상 &nbsp;각 성</div><div class="aimg"><img src="${apKey(id,S.sex==='f'?'f':'m',g)}.webp" onerror="this.src='${clsOf(id).file}.webp'"></div><h2>${GR[g].n} 형상</h2><p>모든 클래스가 <b style="color:${gc}">${GR[g].n} 형상</b>으로 각성했어요 · 피해 <b>×${GMUL[g]}</b><br><small>추가 보상: ${unlShort(u)}${g<6?` · 다음 「${GR[g+1].n}」 형상은 ${fgWhere(g+1)} 클리어 시 무료`:' · 혈월의 정점, 신화의 형상에 닿았어요'}</small></p><button class="buy" data-close>받아들이기</button></div>`);
+ const gc=GR[g].c;modal(`<div class="awk" style="--gc:${gc}"><div class="rays"></div><div class="o">형 상 &nbsp;각 성</div><div class="aimg"><img src="${apKey(id,S.sex==='f'?'f':'m',g)}.webp" onerror="this.src='${clsOf(id).file}.webp'"></div><h2>${GR[g].n} 형상</h2><p>모든 클래스가 <b style="color:${gc}">${GR[g].n} 형상</b>으로 각성했어요 · 피해 <b>×${GMUL[g]}</b><br><small>${u?'추가 보상: '+unlShort(u)+' · ':''}${g<6?`다음 「${GR[g+1].n}」: ${fgWhere(g+1)} 클리어 + 전투력 ${fmt(CP_REQ[g+1])}`:'혈월의 정점, 신화의 형상에 닿았어요'}</small></p><button class="buy" data-close>받아들이기</button></div>`);
  flashScr(`rgba(${GRC[g]},.5)`);shake=Math.max(shake||0,14)}
 function unlockShow(u){const C=CH();try{SFX.learn()}catch(e){}
  if(u.startsWith('rd:')){const m=MAIN[(S.mq||1)-1]||{},nx=MAIN[S.mq||0];showCard(m.act||'메 인 보 상',`레드다이아 +${u.slice(3)}`,nx?`다음: ${nx.t}`:'모든 메인 퀘스트를 마쳤어요',2600);return}
@@ -1879,24 +1887,32 @@ const CLOUD=(()=>{let F=null,auth=null,db=null,user=null,lastJs='',lastAt=0,clou
   au.onAuthStateChanged(auth,u=>{const was=user;user=u;authRes();if(u&&(!was||was.uid!==u.uid))onLogin(u);ui()});return F})();loading.catch(e=>{loading=null;err='연결 실패: '+(e&&e.message||e);authRes();ui()});return loading}
  // 로그인 화면이 떠 있으면 연동이 끝난 뒤 다음 단계(캐릭터 생성)로 넘긴다
  function done(){if(!gateCb)return;const cb=gateCb;gateCb=null;const g=$('#gate');if(g){g.classList.remove('on');setTimeout(()=>{$('#gbox').innerHTML=''},400)}cb()}
- const fresh=()=>!S.made&&!S.prolog&&(S.maxStage||1)<=1&&!(S.totalKills>0);
+
  const ref=()=>F.fs.doc(db,'players',user.uid);
  const summary=s=>s?`최고 ${s.maxStage||1}단계 · 메인 ${Math.min(s.mq||0,MAIN.length)}/${MAIN.length} · 레드다이아 ${fmt(s.soul||0)}`:'-';
  const when=t=>t?new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
+ // 계정 저장은 게스트 저장과 분리: 연동한 계정은 일반 등급·처음부터 새로 시작하고, 게스트 진행은 이 기기에 따로 보관한다
+ const GKEY='bloodmoon-save-guest';
+ function stashGuest(){if(S.uid)return;const js=JSON.stringify(S);try{localStorage.setItem(GKEY,js)}catch(e){}AVDB.set('guest',js).catch(()=>{})}
+ async function guestSave(){let js=null;try{js=localStorage.getItem(GKEY)}catch(e){}if(!js)js=await AVDB.get('guest').catch(()=>null);try{return js?JSON.parse(js):null}catch(e){return null}}
+ function swapTo(obj,msg){S=obj;try{localStorage.setItem('bloodmoon-save',JSON.stringify(S))}catch(e){}save();toast(msg,'#7ab8ff');setTimeout(()=>location.reload(),1100)}
  async function onLogin(u){flag(true);err='';try{const sn=await F.fs.getDoc(ref());
-   if(!sn.exists()){await push(true);toast(`<b>☁ 계정 연동 완료</b><small>${pvName(u)} · 진행 상황을 개인 DB에 저장했어요</small>`,'#7ab8ff');done();return}
-   const c=sn.data();cloudAt=c.updatedAt||0;let cs=null;try{cs=JSON.parse(c.save)}catch(e){}
-   const local=S,lp=(local.maxStage||1)*1000+(local.mq||0),cp=cs?(cs.maxStage||1)*1000+(cs.mq||0):-1;
-   // 이 기기가 처음이면 묻지 않고 개인 DB 기록으로 이어간다
-   if(cs&&fresh()&&(cs.made||cs.prolog||(cs.maxStage||1)>1)){window.__cloudPend={c,cs};pull();return}
-   if(cs&&JSON.stringify(cs)!==JSON.stringify(local)&&(cp>lp||(cp===lp&&cloudAt>(local.saved||0)+60000))){mode='conflict';ask(c,cs);return}
-   await push(true);toast(`<b>☁ 계정 연동됨</b><small>${pvName(u)} · 이 기기의 진행을 개인 DB에 올렸어요</small>`,'#7ab8ff');done()}catch(e){err='불러오기 실패: '+(e.code||e.message);ui();done()}}
+   let c=sn.exists()?sn.data():null,cs=null;if(c){cloudAt=c.updatedAt||0;try{cs=JSON.parse(c.save)}catch(e){}}
+   // 새 계정(또는 예전 방식으로 게스트 진행이 복사된 계정) → 일반 등급부터 새로 시작
+   if(!cs||cs.uid!==u.uid){if(S.uid===u.uid){await push(true);done();return}
+    stashGuest();const n={...structuredClone(DEF),uid:u.uid,fgr:1,saved:Date.now()};S=n;try{formInit();mainInit()}catch(e){}save();await push(true);
+    swapTo(n,`<b>☁ ${pvName(u)} 계정 연동 완료</b><small>새 사냥꾼으로 일반 등급부터 시작해요 · 게스트 진행은 이 기기에 보관돼요</small>`);return}
+   // 다른 기기·게스트 진행이 화면에 있으면 → 계정 기록으로 전환
+   if(S.uid!==u.uid){stashGuest();window.__cloudPend={c,cs};pull();return}
+   const lp=(S.maxStage||1)*1000+(S.mq||0),cp=(cs.maxStage||1)*1000+(cs.mq||0);
+   if(JSON.stringify(cs)!==JSON.stringify(S)&&(cp>lp||(cp===lp&&cloudAt>(S.saved||0)+60000))){mode='conflict';ask(c,cs);return}
+   await push(true);done()}catch(e){err='불러오기 실패: '+(e.code||e.message);ui();done()}}
  function ask(c,cs){const gt=$('#gate');if(gt)gt.classList.remove('on');modal(`<div class="cld"><div class="o">개 인 &nbsp;저 장 소</div><h2>어느 진행으로 이어갈까요?</h2><p>이 계정의 개인 DB에 다른 진행 기록이 있어요.</p>
   <div class="cpick"><button class="buy" data-cl="pull"><b>☁ 개인 DB 기록</b><small>${summary(cs)}</small><small>${when(c.updatedAt)} 저장</small></button><button class="buy ghost" data-cl="keep"><b>이 기기 기록</b><small>${summary(S)}</small><small>${when(S.saved)} 저장</small></button></div>
   <p class="cnote">고르지 않은 쪽 기록은 덮어써져요.</p></div>`);window.__cloudPend={c,cs}}
- async function push(force){if(!user||!F)return;try{S.saved=S.saved||Date.now();const js=JSON.stringify(S);if(!force&&js===lastJs)return;const now=Date.now();
+ async function push(force){if(!user||!F||S.uid!==user.uid)return;try{S.saved=S.saved||Date.now();const js=JSON.stringify(S);if(!force&&js===lastJs)return;const now=Date.now();
    await F.fs.setDoc(ref(),{save:js,avatar:(AVU&&AVU.length<140000)?AVU:null,updatedAt:now,v:1,name:String(S.nick||CH().name).slice(0,20),provider:pvName(user),device:(navigator.userAgent||'').slice(0,80)});lastJs=js;lastAt=now;cloudAt=now;err='';ui()}catch(e){err='저장 실패: '+(e.code||e.message);ui()}}
- function pull(){const p=window.__cloudPend;if(!p)return;const cs=p.cs;S={...DEF,...cs,up:{...cs.up},fam:{...cs.fam},cds:{}};S.saved=Date.now();if(p.c.avatar){AVU=p.c.avatar;AVDB.set('avatar',AVU).catch(()=>{})}
+ function pull(){const p=window.__cloudPend;if(!p)return;const cs=p.cs;S={...DEF,...cs,up:{...cs.up},fam:{...cs.fam},cds:{}};S.uid=user?user.uid:cs.uid;S.saved=Date.now();if(p.c.avatar){AVU=p.c.avatar;AVDB.set('avatar',AVU).catch(()=>{})}
   try{formInit();mainInit();formSync()}catch(e){}save();let okLS=false;try{okLS=localStorage.getItem('bloodmoon-save')===JSON.stringify(S)}catch(e){}
   window.__cloudPend=null;mode='';lastJs='';if(okLS){toast('<b>☁ 개인 DB 기록을 불러왔어요</b><small>잠시 후 다시 시작해요</small>','#7ab8ff');setTimeout(()=>location.reload(),900);return}
   mobs=[];boss=null;bossFail=false;hero.max=heroMax();hero.hp=hero.max;renderHud();renderList();renderSkills();portUpd();$('#modal').classList.remove('on');push(true);done()}
@@ -1922,7 +1938,7 @@ const CLOUD=(()=>{let F=null,auth=null,db=null,user=null,lastJs='',lastAt=0,clou
   else if(mode==='email'||mode==='needmail'){body=`<p>${mode==='needmail'?'로그인 링크를 받은 이메일 주소를 한 번 더 입력해 주세요.':'이메일로 <b>로그인 링크</b>를 보내드려요. 메일의 링크를 누르면 바로 연동돼요. 비밀번호는 필요 없어요.'}</p>
    <div class="pinw"><input class="pin" id="clMail" type="email" placeholder="you@example.com" autocomplete="email" value="${escH(window.__cloudMail||'')}"></div><div class="crow"><button class="buy" data-cl="${mode==='needmail'?'mailfin':'send'}">${mode==='needmail'?'연동 완료하기':'로그인 링크 받기'}</button><button class="buy ghost" data-cl="back">뒤로</button></div>`}
   else if(mode==='sent'){body=`<p><b>${escH(window.__cloudMail||'')}</b>로 로그인 링크를 보냈어요.<br>메일함에서 「혈월의 사냥꾼 로그인」 메일의 링크를 누르면 연동이 끝나요.</p><p class="cnote">메일이 안 보이면 스팸함도 확인해 주세요.</p><div class="crow"><button class="buy ghost" data-cl="back">뒤로</button></div>`}
-  else{const soon=mode.startsWith('soon-')?mode.slice(5):'';body=`<p>연동하면 진행 상황이 <b>나만의 개인 DB</b>에 안전하게 저장돼요.<br>기기를 바꾸거나 브라우저 데이터를 지워도 그대로 이어서 할 수 있어요.</p>
+  else{const soon=mode.startsWith('soon-')?mode.slice(5):'';body=`<p>연동하면 진행 상황이 <b>나만의 개인 DB</b>에 안전하게 저장돼요.<br>기기를 바꾸거나 브라우저 데이터를 지워도 그대로 이어서 할 수 있어요.</p><p class="cnote">처음 연동한 계정은 <b>일반 등급</b>의 새 사냥꾼으로 시작해 메인 퀘스트와 전투력으로 한 단계씩 각성해요. 지금 게스트 진행은 이 기기에 그대로 보관돼요.</p>
    <div class="cbtns"><button class="cbtn g" data-cl="google">${G}<span>Google로 1초 연동</span></button><button class="cbtn k" data-cl="kakao">${K}<span>카카오톡으로 연동</span></button><button class="cbtn n" data-cl="naver">${NV}<span>네이버로 연동</span></button><button class="cbtn m" data-cl="email">${M}<span>이메일로 연동</span></button></div>
    ${soon?`<p class="cnote" style="color:#e8c27a">${soon==='kakao'?'카카오':'네이버'} 연동은 서버 연결 작업이 끝나면 바로 열려요. 지금은 Google이나 이메일로 연동해 주세요.</p>`:''}`}
   const foot=gate?(cur?'':`<button class="glink" data-gguest>게스트로 시작하기 ›</button><p class="cnote">게스트는 이 기기에만 저장돼요. 나중에 ☁ 버튼으로 언제든 연동할 수 있어요.</p>`):`<div class="crow" style="justify-content:center;margin-top:10px"><button class="buy ghost" data-close>닫 기</button></div>`;
@@ -1939,9 +1955,9 @@ const CLOUD=(()=>{let F=null,auth=null,db=null,user=null,lastJs='',lastAt=0,clou
   if(a==='send')return emailSend($('#clMail')&&$('#clMail').value);if(a==='mailfin'){const v=$('#clMail')&&$('#clMail').value;try{localStorage.setItem('bm-email',v)}catch(_){}await AVDB.set('email',v).catch(()=>{});mode='';return emailFinish()}
   if(a==='sync'){await push(true);if(!err)toast('<b>☁ 저장 완료</b><small>개인 DB에 저장했어요</small>','#7ab8ff');return}
   if(a==='reload'){if(!user)return;const sn=await F.fs.getDoc(ref());if(sn.exists()){const c=sn.data();let cs=null;try{cs=JSON.parse(c.save)}catch(_){}if(cs){mode='conflict';ask(c,cs)}}return}
-  if(a==='out'){await F.au.signOut(auth);flag(false);mode='';lastJs='';toast('<b>로그아웃했어요</b><small>이 기기에는 진행이 그대로 남아 있어요</small>');return ui()}
+  if(a==='out'){await push(true);await F.au.signOut(auth);flag(false);mode='';lastJs='';const g=await guestSave();swapTo(g?{...DEF,...g}:structuredClone(DEF),'<b>로그아웃했어요</b><small>계정 진행은 개인 DB에 안전하게 있어요 · 게스트 진행으로 돌아가요</small>');return}
   if(a==='pull')return pull();if(a==='keep'){window.__cloudPend=null;mode='';await push(true);$('#modal').classList.remove('on');toast('<b>☁ 이 기기 기록으로 저장했어요</b>','#7ab8ff');done()}});
- document.addEventListener('click',e=>{if(!e.target.closest('[data-gguest]'))return;S.guest=1;save();done()});
+ document.addEventListener('click',async e=>{if(!e.target.closest('[data-gguest]'))return;if(S.uid){const g=await guestSave();const n=g?{...DEF,...g}:structuredClone(DEF);n.guest=1;swapTo(n,'<b>게스트로 시작해요</b>');return}S.guest=1;save();done()});
  setInterval(()=>{if(user)push(false)},60000);
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&user)push(false)});
  return{boot,open,push,gate,get user(){return user},get on(){return!!user}};
