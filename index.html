@@ -900,7 +900,7 @@ function renderList(soft){const el=$('#list');
  if(tab==='up'||tab==='fam'){const arr=tab==='up'?UPS:FAMS,store=tab==='up'?S.up:S.fam;
   if(soft&&el.dataset.tab===tab){arr.forEach(it=>{const l=store[it.id]||0,n=mult==='max'?maxAfford(it,l):mult,c=bulkCost(it,l,n),b=el.querySelector(`[data-buy="${it.id}"]`);if(!b)return;const mx=it.max&&l>=it.max;b.disabled=mx||S.gold<c;b.innerHTML=mx?'MAX':`${fmt(c)}<small>골드${n>1?' ×'+n:''}</small>`});return}
   el.dataset.tab=tab;
-  el.innerHTML=`<div class="mult">${[1,10,50,'max'].map(m=>`<button data-mult="${m}" class="${mult===m?'on':''}">${m==='max'?'최대':'×'+m}</button>`).join('')}</div>`+arr.filter(it=>tab!=='up'||unl('up:'+it.id)).map(it=>{const l=store[it.id]||0;return`<div class="row"><div class="ri">${svg(it.icon)}</div><div class="rt"><b>${it.name}<em>Lv.${l}</em></b><small>${tab==='up'?it.desc(l):`${it.desc} · 초당 피해 ${fmt(it.dps*Math.max(1,l)*(1+Math.floor(l/25)*.5)*dmgMul())}${l?'':' (소환 시)'}`}</small></div><button class="buy" data-buy="${it.id}"></button></div>`}).join('')+(tab==='up'?upLocked():'');renderList(true)}
+  el.innerHTML=`<div class="mult">${[1,10,50,'max'].map(m=>`<button data-mult="${m}" class="${mult===m?'on':''}">${m==='max'?'최대':'×'+m}</button>`).join('')}</div>`+arr.filter(it=>unl((tab==='up'?'up:':'fam:')+it.id)).map(it=>{const l=store[it.id]||0;return`<div class="row"><div class="ri">${svg(it.icon)}</div><div class="rt"><b>${it.name}<em>Lv.${l}</em></b><small>${tab==='up'?it.desc(l):`${it.desc} · 초당 피해 ${fmt(it.dps*Math.max(1,l)*(1+Math.floor(l/25)*.5)*dmgMul())}${l?'':' (소환 시)'}`}</small></div><button class="buy" data-buy="${it.id}"></button></div>`}).join('')+upLocked();renderList(true)}
  else if(tab==='char'){el.dataset.tab=tab;charTab(el)}
   else if(tab==='skill'){el.dataset.tab=tab;const C0=CH();el.innerHTML=CSK[C0.id].map((sk,i)=>{const n=i+1,lock=!kOk(n);return`<div class="row" style="--gc:${GRC[n]};${lock?'opacity:.55':''}"><div class="kic" style="background-image:url(ic-${C0.id}-${n}.webp)"></div><div class="rt"><b><span class="gtag">${GNM[n]}</span>${sk.n}<em>재사용 ${sk.cd}초</em></b><small>${sk.d}${lock?` · <b style="color:rgb(${GRC[n]})">${unlWhere('k'+n)} 습득</b>`:''}</small></div><button class="buy" data-use="k${n}" ${lock?'disabled':''}>시전</button></div>`}).join('')+`<div class="row"><div class="rt"><small>뱀피르 ${C0.name||''} 스킬을 바탕으로 등급별 6종을 구성했어요 · <a href="skills.html?cls=${C0.id}" style="color:var(--gold)">스킬 도감 보기 →</a></small></div></div>`+SKILLS.map((sk,si)=>`<div class="row"><div class="ri">${svg(sk.icon)}</div><div class="rt"><b>${skName(sk.id)}<em>재사용 ${sk.cd}초</em></b><small>${sk.desc}${unl('sk:'+sk.id)?'':` · ${unlWhere('sk:'+sk.id)} 습득`}</small></div><button class="buy" data-use="${sk.id}" ${unl('sk:'+sk.id)?'':'disabled'}>시전</button></div>`).join('')+`<div class="row"><div class="ri">${svg('moon')}</div><div class="rt"><b>자동 시전</b><small>재사용 대기가 끝나면 혈술을 자동으로 사용해요</small></div><button class="buy" id="autoToggle">${S.auto?'켜짐':'꺼짐'}</button></div>`}
  else{el.dataset.tab=tab;const g=soulGain();
@@ -911,7 +911,7 @@ function renderList(soft){const el=$('#list');
    <div class="row"><div class="ri">${svg('moon')}</div><div class="rt"><b>프롤로그 다시 보기</b><small>혈월의 전설과 사냥꾼의 이야기를 다시 봐요</small></div><button class="buy" data-prolog>보기</button></div>
    <div class="row"><div class="ri">${svg('eye')}</div><div class="rt"><b>저장 데이터 초기화</b><small>처음부터 다시 시작해요 (되돌릴 수 없어요)</small></div><button class="buy" data-reset>초기화</button></div>`}
  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
-function buy(id){const it=(tab==='up'?UPS:FAMS).find(x=>x.id===id),store=tab==='up'?S.up:S.fam;if(!it||(tab==='up'&&!unl('up:'+id)))return;const l=store[id]||0,n=mult==='max'?maxAfford(it,l):mult,c=bulkCost(it,l,n);if(S.gold<c||(it.max&&l>=it.max))return;S.gold-=c;{const ad=it.max?Math.min(n,it.max-l):n;store[id]=l+ad;S.lvUps=(S.lvUps||0)+ad}
+function buy(id){const it=(tab==='up'?UPS:FAMS).find(x=>x.id===id),store=tab==='up'?S.up:S.fam;if(!it||!unl((tab==='up'?'up:':'fam:')+id))return;const l=store[id]||0,n=mult==='max'?maxAfford(it,l):mult,c=bulkCost(it,l,n);if(S.gold<c||(it.max&&l>=it.max))return;S.gold-=c;{const ad=it.max?Math.min(n,it.max-l):n;store[id]=l+ad;S.lvUps=(S.lvUps||0)+ad}
  if(tab==='up'){hero.max=heroMax();for(let i=0;i<16;i++){const a=rand(0,TAU);parts.push({x:hero.x+Math.cos(a)*40,y:hero.y-10+Math.sin(a)*14,vx:0,vy:rand(-160,-60),life:rand(.5,.9),t:0,r:rand(1.5,3),k:'ember'})}}
  renderList();hudSoft();checkQuest();save()}
 // ---------- 프로필: 닉네임 · 초상 · 칭호 ----------
@@ -1455,28 +1455,38 @@ const keepP=()=>({prolog:S.prolog,stv:S.stv,mq:S.mq,iq:S.iq,best:S.best,cls:S.cl
 // 시작: 강화 「혈검 연마」 「사냥꾼의 보법」만 열림, 혈술 없음
 const MAIN=[
  {t:'몬스터 10마리 처치',f:()=>S.totalKills||0,n:10,u:'k1'},
- {t:'혈검 연마 Lv.5 달성',f:()=>L('atk'),n:5,u:'up:crit'},
+ {t:'혈검 연마 Lv.5 달성',f:()=>L('atk'),n:5,u:'fam:bat'},
+ {t:'권속 「흡혈 박쥐 떼」 소환',f:()=>F('bat'),n:1,u:'up:crit'},
  {t:'혈술 3회 시전',f:()=>S.casts||0,n:3,u:'up:gold'},
  {t:'1-5 보스 처치',f:()=>bestSt()-1,n:5,u:'k2'},
  {t:'사냥꾼의 보법 Lv.5 달성',f:()=>L('spd'),n:5,u:'up:cdmg'},
- {t:'스테이지 1-10 도달',f:()=>bestSt(),n:10,u:'up:tap'},
+ {t:'스테이지 1-10 도달',f:()=>bestSt(),n:10,u:'fam:wraith'},
+ {t:'권속 「망령 기사」 소환',f:()=>F('wraith'),n:1,u:'up:tap'},
  {t:'급소 간파 Lv.10 달성',f:()=>L('crit'),n:10,u:'up:hp'},
  {t:'스테이지 1-15 도달',f:()=>bestSt(),n:15,u:'sk:moon'},
- {t:'몬스터 500마리 처치',f:()=>S.totalKills||0,n:500,u:'k3'},
+ {t:'몬스터 500마리 처치',f:()=>S.totalKills||0,n:500,u:'fam:ghast'},
+ {t:'흡혈 박쥐 떼 Lv.25 달성',f:()=>F('bat'),n:25,u:'k3'},
  {t:'제 1장 돌파 (1-25 보스)',f:()=>bestSt()-1,n:25,u:'up:sdmg'},
  {t:'첫 환생 · 피의 계약',f:()=>S.rebirths||0,n:1,u:'k4'},
- {t:'권속 「망령 기사」 소환',f:()=>F('wraith'),n:1,u:'up:fam'},
+ {t:'권속 「혈귀 무녀」 소환',f:()=>F('ghast'),n:1,u:'up:fam'},
+ {t:'스테이지 2-10 도달',f:()=>bestSt(),n:35,u:'fam:lich'},
  {t:'스테이지 2-15 도달',f:()=>bestSt(),n:40,u:'up:cdr'},
  {t:'제 2장 돌파 (2-25 보스)',f:()=>bestSt()-1,n:50,u:'k5'},
+ {t:'권속 「뼈의 리치」 소환',f:()=>F('lich'),n:1,u:'fam:lord'},
  {t:'환생 3회',f:()=>S.rebirths||0,n:3,u:'up:boss'},
  {t:'제 3장 돌파 (3-25 보스)',f:()=>bestSt()-1,n:75,u:'k6'},
+ {t:'권속 「그림자 군주」 소환',f:()=>F('lord'),n:1,u:'fam:moon'},
  {t:'제 4장 돌파 · 혈월의 끝',f:()=>bestSt()-1,n:100,u:'end'}];
+// 이전 메인 목록(v1) — 기존 세이브 진행도 옮기기용
+const MAIN_V1=['k1','up:crit','up:gold','k2','up:cdmg','up:tap','up:hp','sk:moon','k3','up:sdmg','k4','up:fam','up:cdr','k5','up:boss','k6','end'];
 const UNL={};MAIN.forEach((m,i)=>UNL[m.u]=i);
 const bestSt=()=>Math.max(S.best||1,S.maxStage||1);
 function unl(k){const i=UNL[k];return i===undefined||(S.mq||0)>i}
 const sdMul=()=>1+L('sdmg')*.1,cdrMul=()=>1-Math.min(30,L('cdr'))*.01;
-function mainInit(){if(S.mq===undefined){S.mq=0;S.iq=Math.max(0,(S.q||0)-12);if((S.totalKills||0)>0)while(S.mq<MAIN.length&&MAIN[S.mq].f()>=MAIN[S.mq].n)S.mq++}S.best=bestSt();S.iq=S.iq||0}
-function unlShort(u){if(u==='end')return'혈정 +5 · 칭호';if(u[0]==='k')return'혈술 습득';if(u.startsWith('sk:'))return'혈술 「'+skName(u.slice(3))+'」';const it=UPS.find(x=>'up:'+x.id===u);return'강화 「'+(it?it.name:'')+'」'}
+function mainInit(){if(S.mq===undefined){S.mq=0;S.iq=Math.max(0,(S.q||0)-12);if((S.totalKills||0)>0)while(S.mq<MAIN.length&&MAIN[S.mq].f()>=MAIN[S.mq].n)S.mq++}
+ else if(S.mqv!==2){const had=new Set(MAIN_V1.slice(0,S.mq));let i=0;while(i<MAIN.length&&(MAIN[i].u.startsWith('fam:')||had.has(MAIN[i].u)))i++;S.mq=i;while(S.mq<MAIN.length&&MAIN[S.mq].f()>=MAIN[S.mq].n)S.mq++}
+ S.mqv=2;S.best=bestSt();S.iq=S.iq||0}
+function unlShort(u){if(u==='end')return'혈정 +5 · 칭호';if(u.startsWith('fam:')){const f=FAMS.find(x=>'fam:'+x.id===u);return'권속 「'+(f?f.name:'')+'」'}if(u[0]==='k')return'혈술 습득';if(u.startsWith('sk:'))return'혈술 「'+skName(u.slice(3))+'」';const it=UPS.find(x=>'up:'+x.id===u);return'강화 「'+(it?it.name:'')+'」'}
 function unlWhere(u){const i=UNL[u];return i===undefined?'':`메인 ${i+1} 「${MAIN[i].t}」 클리어 시`}
 let _mh='';
 function checkMain(){const el=$('#mq');if(!el)return;const m=MAIN[S.mq||0];if(!m){if(el.style.display!=='none')el.style.display='none';return}el.style.display='';const v=clamp(m.f(),0,m.n),done=v>=m.n;
@@ -1490,9 +1500,12 @@ function unlockShow(u){const C=CH();
   modal(`<div class="awk" style="--gc:rgb(${GRC[n]})"><div class="rays"></div><div class="o">혈 술 &nbsp;습 득</div><div class="aimg sk"><img src="ic-${C.id}-${n}.webp" alt=""></div><h2>${sk.n}</h2><p>${sk.d}<br><small>재사용 ${sk.cd}초 · 모든 클래스의 ${n}번째 혈술이 열렸어요</small></p><button class="buy" data-close>받아들이기</button></div>`)}
  else if(u.startsWith('sk:')){const sk=SKILLS.find(s=>s.id===u.slice(3));
   modal(`<div class="awk" style="--gc:#ff3b52"><div class="rays"></div><div class="o">공 용 &nbsp;혈 술</div><div class="aimg sk svg">${svg(sk.icon)}</div><h2>${skName(sk.id)}</h2><p>${sk.desc}<br><small>재사용 ${sk.cd}초</small></p><button class="buy" data-close>받아들이기</button></div>`)}
+ else if(u.startsWith('fam:')){const f=FAMS.find(x=>'fam:'+x.id===u);tab='fam';renderList();
+  modal(`<div class="awk" style="--gc:${f.col}"><div class="rays"></div><div class="o">권 속 &nbsp;계 약</div><div class="aimg sk svg">${svg(f.icon)}</div><h2>${f.name}</h2><p>${f.desc}<br><small>권속 탭에서 소환할 수 있어요 · 기본 초당 피해 ${fmt(f.dps)}</small></p><button class="buy" data-close>계약하기</button></div>`);
+  setTimeout(()=>{const b=document.querySelector(`[data-buy="${f.id}"]`);const row=b&&b.closest('.row');if(row){row.classList.add('newu');row.scrollIntoView({block:'nearest',behavior:'smooth'})}},60)}
  else if(u.startsWith('up:')){const it=UPS.find(x=>'up:'+x.id===u);tab='up';renderList();showCard('강 화 해 금',it.name,'강화 탭에서 바로 올릴 수 있어요',2600);setTimeout(()=>{const b=document.querySelector(`[data-buy="${it.id}"]`);const row=b&&b.closest('.row');if(row){row.classList.add('newu');row.scrollIntoView({block:'nearest',behavior:'smooth'})}},60)}
  else cine(STORY.ending,()=>showCard('메 인  완 결','혈월의 끝을 보았다','혈정 +5 · 칭호 「혈월의 끝을 본 자」',3400))}
-function upLocked(){return UPS.filter(it=>!unl('up:'+it.id)).sort((a,b)=>UNL['up:'+a.id]-UNL['up:'+b.id]).map((it,i)=>`<div class="row ulock ${i===0?'nx':''}"><div class="ri">${svg(it.icon)}</div><div class="rt"><b>${it.name}<em>봉인</em></b><small>${unlWhere('up:'+it.id)} 해금</small></div><button class="buy" disabled>${i===0?'다음 해금':'봉 인'}</button></div>`).join('')}
+function upLocked(){const P=tab==='fam'?'fam:':'up:',arr=tab==='fam'?FAMS:UPS;return arr.filter(it=>!unl(P+it.id)).sort((a,b)=>UNL[P+a.id]-UNL[P+b.id]).map((it,i)=>`<div class="row ulock ${i===0?'nx':''}"><div class="ri">${svg(it.icon)}</div><div class="rt"><b>${it.name}<em>봉인</em></b><small>${unlWhere(P+it.id)} ${P==='fam:'?'계약 가능':'해금'}</small></div><button class="buy" disabled>${i===0?'다음 해금':'봉 인'}</button></div>`).join('')}
 document.getElementById('mq').addEventListener('click',claimMain);
 
 /* ========== 시네마틱 · 스토리 ========== */
@@ -1558,7 +1571,7 @@ const TUT=[
  {o:'혈 월 의 &nbsp;사 냥 꾼',h:'어서 오세요, 사냥꾼',p:'피의 달 아래 마물들이 깨어났어요.<br>사냥꾼은 <b>스스로 적을 찾아 싸워요</b>. 화면을 누르면 그 자리의 적을 <b>직접 벨 수도</b> 있어요.'},
  {sel:'#mq',o:'메 인 &nbsp;퀘 스 트',h:'메인 퀘스트',p:'금빛 테두리의 <b>메인 퀘스트</b>가 이야기의 길잡이예요. 클리어할 때마다 <b>새 혈술을 습득</b>하거나 <b>새 강화가 해금</b>돼요.<br>목표를 채우면 창이 붉게 빛나요. <b>눌러서 받으세요</b>.'},
  {sel:'#quest',o:'끝 없 는 &nbsp;의 뢰',h:'무한 의뢰',p:'초록 테두리의 <b>의뢰</b>는 <b>끝없이</b> 이어져요. 의뢰마다 골드와 <b>형상 파편</b>을 줘요.<br>↻ 를 누르면 다른 의뢰로 바꿀 수 있어요.'},
- {sel:'#panel',tab:'up',o:'단 련',h:'강화와 권속',p:'처음엔 <b>혈검 연마</b>와 <b>사냥꾼의 보법</b>만 열려 있어요. 나머지 강화는 봉인돼 있고, <b>메인 퀘스트를 깰 때마다 하나씩</b> 풀려요.<br>권속 탭에서는 함께 싸울 <b>권속</b>을 불러요.'},
+ {sel:'#panel',tab:'up',o:'단 련',h:'강화와 권속',p:'처음엔 <b>혈검 연마</b>와 <b>사냥꾼의 보법</b>만 열려 있어요. 나머지 강화는 봉인돼 있고, <b>메인 퀘스트를 깰 때마다 하나씩</b> 풀려요.<br>함께 싸울 <b>권속</b>도 메인 퀘스트를 깰 때마다 하나씩 <b>계약</b>할 수 있어요.'},
  {sel:'#sk',o:'혈 술',h:'클래스 혈술',p:'혈술은 <b>메인 퀘스트 보상</b>으로 하나씩 습득해요. 클래스마다 6종, 그리고 공용 혈술 「혈월 강림」까지.<br><b>AUTO</b>를 켜면 알아서 시전해요.'},
  {sel:'#panel',tab:'char',o:'형 상 &nbsp;각 성',h:'클래스와 형상',p:'사냥 · 의뢰 · 출석으로 <b>장착 중인 클래스의 형상 파편</b>을 모아요. 충분히 모이면 <b>각성</b>해서<br>일반 → 고급 → 희귀 → 영웅 → 전설 → <b style="color:#ff3b52">신화</b>로 올라가요.<br>하루 최대 32개, 꾸준히 모으면 <b>약 5개월</b>에 신화에 닿아요.'},
  {sel:'#tl',o:'각 인',h:'나의 프로필',p:'초상을 누르면 <b>닉네임 · 초상 · 칭호</b>를 바꿀 수 있어요. 각성한 형상은 초상으로도 쓸 수 있어요.'},
