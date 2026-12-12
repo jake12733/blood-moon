@@ -180,6 +180,7 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
 /* title */
 #title{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;cursor:pointer;transition:opacity 1s}
 #title.off{opacity:0;pointer-events:none}
+.vol{width:118px;accent-color:#ff3b52;cursor:pointer;flex:none}
 #title .tbg{position:absolute;inset:-4%;background:url(map1.webp) center/cover;filter:brightness(.42) saturate(.9) blur(1px);animation:tz 30s linear infinite alternate}
 @keyframes tz{to{transform:scale(1.12) rotate(1deg)}}
 #title .th{position:absolute;bottom:0;left:50%;height:78%;transform:translateX(-50%);filter:drop-shadow(0 0 30px rgba(255,0,30,.45))}
@@ -679,7 +680,7 @@ function freeSpot(minD,maxD){const cxw=hero.x*.6+1000*.4,cyw=hero.y*.6+1060*.4;f
 function spawnMob(){const r=Math.random(),type=r<.45?'ghoul':r<.8?'gargoyle':'brute',t=MT[type],ch=chapterOf(S.stage),[x,y]=freeSpot(380,620);
  const hp=monHp(S.stage)*t.hpM;mobs.push({type,x,y,hp,max:hp,boss:false,face:-1,spawn:0,hitT:0,atkT:rand(.5,1.5),lunge:0,dead:false,dt:0,bob:rand(0,9),name:t.names[ch%4],r:t.h*.24});
  for(let i=0;i<14;i++)parts.push({x:x+rand(-30,30),y:y+rand(-6,6),vx:rand(-20,20),vy:rand(-90,-30),life:rand(.6,1.1),t:0,r:rand(8,18),k:'smoke'})}
-function spawnBoss(){SFX.roar();const ch=chapterOf(S.stage),[x,y]=freeSpot(330,420),hp=monHp(S.stage)*9;
+function spawnBoss(){SFX.roar();try{SFX.horn();setTimeout(bgmGame,0)}catch(e){}const ch=chapterOf(S.stage),[x,y]=freeSpot(330,420),hp=monHp(S.stage)*9;
  boss={type:'boss',x,y,hp,max:hp,boss:true,face:-1,spawn:0,hitT:0,atkT:1.5,lunge:0,dead:false,dt:0,bob:0,name:BOSSES[ch%4],r:70};mobs.push(boss);bossT=30;
  $('#bossN').textContent=boss.name;$('#boss').classList.add('on');
  for(let i=0;i<60;i++)parts.push({x:x+rand(-50,50),y:y+rand(-10,10),vx:rand(-40,40),vy:rand(-260,-60),life:rand(.8,1.6),t:0,r:rand(2,5),k:'blood',g:1});
@@ -705,11 +706,11 @@ function kill(m){m.dead=true;m.dt=0;const t=MT[m.type];SFX.death(m.boss);setTime
  const n=S.lowfx?20:(m.boss?140:46);for(let i=0;i<n;i++)parts.push({x:m.x+rand(-t.h*.25,t.h*.25),y:m.y-rand(0,t.h*.9)-(t.fly?30:0),vx:rand(-50,50),vy:rand(-160,-40),life:rand(.6,1.3),t:0,r:rand(1.5,4.5),k:Math.random()<.55?'ash':'ember'});
  const g=goldDrop(S.stage)*(m.boss?12:1)*(m.type==='brute'?1.4:1);S.gold+=g;S.goldE=(S.goldE||0)+g;spawnCoins(m,m.boss?14:3);
  S.totalKills++;streak++;streakT=3.2;if(S.cq&&S.cq.id==='streak')S.cq.best=Math.max(S.cq.best||0,streak);if(m.boss)S.bossK=(S.bossK||0)+1;huntShard(m.boss);const kc=$('#killc');$('#killN').textContent=streak;if(streak>=2){kc.classList.add('on');kc.classList.remove('pop');void kc.offsetWidth;kc.classList.add('pop')}
- if(m.boss){boss=null;$('#boss').classList.remove('on');S.stage++;S.kills=0;shake=18;flashScr('rgba(255,220,180,.35)');showCard('보스 처치','피의 대가를 치렀다',`+${fmt(g)} 골드`,2200);onStage()}
+ if(m.boss){boss=null;$('#boss').classList.remove('on');try{SFX.victory();bgmGame()}catch(e){}S.stage++;S.kills=0;shake=18;flashScr('rgba(255,220,180,.35)');showCard('보스 처치','피의 대가를 치렀다',`+${fmt(g)} 골드`,2200);onStage()}
  else if(!boss){if(isBossStage(S.stage)){if(!bossFail){S.kills=Math.min(9,S.kills+1);if(S.kills>=9)setTimeout(()=>{if(!boss&&!bossFail&&isBossStage(S.stage))spawnBoss()},700)}}
   else{S.kills++;if(S.kills>=10){S.stage++;S.kills=0;onStage()}}}
  S.maxStage=Math.max(S.maxStage,S.stage);hudSoft()}
-function onStage(){S.clr=(S.clr||0)+1;S.best=Math.max(S.best||1,S.stage);S.maxStage=Math.max(S.maxStage,S.stage);const ch=chapterOf(S.stage),prev=chapterOf(S.stage-1);
+function onStage(){setTimeout(bgmGame,1300);S.clr=(S.clr||0)+1;S.best=Math.max(S.best||1,S.stage);S.maxStage=Math.max(S.maxStage,S.stage);const ch=chapterOf(S.stage),prev=chapterOf(S.stage-1);
  if(ch!==prev){const c=CHAPTERS[ch%4];$('#fade').classList.add('on');setTimeout(()=>{mapIdx=c.map;mobs=[];boss=null;decals.length=0;hero.x=1000;hero.y=1060;cam.x=hero.x;cam.y=hero.y;$('#fade').classList.remove('on');if(ch>0&&ch<4&&!(S.stv||[]).includes(ch)){S.stv=[...(S.stv||[]),ch];save();cine(STORY['ch'+ch],heroLand)}else showCard(`제 ${ch+1}장`,c.name,c.sub,3600)},650)}
  renderHud();renderSkills();save()}
 function addDecal(x,y,s){if(decals.length>70)decals.shift();decals.push({x,y,s,rot:rand(0,TAU),i:Math.floor(rand(0,SPLATS.length)),a:0,t:0})}
@@ -804,7 +805,7 @@ function updAct(dt){const h=hero,a=h.act;a.t+=dt;const p=clamp(a.t/a.dur,0,1);
  if((a.k==='dash'||(a.k==='b'&&a.st===2&&a.t<a.hits[2])||(a.lg>20&&a.t<a.hits[0])||a.k==='hop')&&(h.trailT-=dt)<=0){h.trailT=.025;h.trail.push({x:h.x,y:h.y,f:h.face,a:.55,yo:h.yo||0});if(h.trail.length>9)h.trail.shift()}
  if(a.t>=a.dur){h.act=null;if(a.k==='dash')atkTimer=99}}
 function heroHurt(v){SFX.hurt();hero.hp-=v;hero.hitT=.15;if(hero.hp<=0){hero.hp=hero.max;flashScr('rgba(255,0,30,.5)');if(boss){failBoss()}}}
-function failBoss(){bossFail=true;S.kills=0;if(boss){boss.dead=true;boss.dt=.5;boss=null}$('#boss').classList.remove('on');showCard('사냥 실패','보스가 아직 강하다','강화 후 다시 도전하세요',2400);renderHud()}
+function failBoss(){bossFail=true;S.kills=0;if(boss){boss.dead=true;boss.dt=.5;boss=null}try{SFX.defeat();bgmGame()}catch(e){}$('#boss').classList.remove('on');showCard('사냥 실패','보스가 아직 강하다','강화 후 다시 도전하세요',2400);renderHud()}
 function tap(e){const r=cv.getBoundingClientRect(),[wx,wy]=toW(e.clientX-r.left,e.clientY-r.top);const m=nearest(wx,wy,260)||nearest(hero.x,hero.y);if(!m)return;
  const t=MT[m.type];damage(m,atk()/dmgMul()*tapOf(L('tap'))*dmgMul(),'tap');for(let i=0;i<3;i++)slashes.push({x:m.x+(i-1)*16,y:m.y-t.h*.55-(t.fly?30:0),a:-1.1,dir:1,t:0,life:.16,r:40,claw:1})}
 
@@ -909,11 +910,13 @@ function renderList(soft){const el=$('#list');
   el.innerHTML=`<div class="reb"><div style="flex:1"><h3>환생 · 피의 계약</h3><p>모든 단계, 골드, 강화, 권속을 바치고 <b style="color:#ff6b7a">혈정</b>을 얻어요. 혈정 1개마다 모든 피해와 골드 +10%.<br>최고 단계 <b style="color:var(--txt)">${S.maxStage}</b> · 보유 혈정 <b style="color:var(--txt)">${fmt(S.soul)}</b> (×${soulMul().toFixed(1)}) · 환생 ${S.rebirths}회</p></div><button class="buy" data-reb ${g>0?'':'disabled'}>${g>0?`+${fmt(g)} 혈정<small>환생하기</small>`:'30단계부터<small>환생 가능</small>'}</button></div>
   <div class="row"><div class="ri">${svg('skull')}</div><div class="rt"><b>사냥 기록</b><small>처치 ${fmt(S.totalKills)} · 레벨 ${heroLv()} · 초당 피해 ${fmt(heroDps()+famDps())}</small></div></div>
   <div class="row"><div class="ri">${svg('flame')}</div><div class="rt"><b>그래픽 효과</b><small>저사양 기기에서는 효과를 줄이면 더 부드러워요</small></div><button class="buy" id="fxToggle">${S.lowfx?'낮음':'높음'}</button></div>
+  <div class="row"><div class="ri">${svg('moon')}</div><div class="rt"><b>배경 음악</b><small>사냥·보스·이야기마다 다른 곡이 흘러요</small></div><input type="range" class="vol" min="0" max="100" data-vol="m" value="${Math.round(MUS.vol*100)}"></div>
+  <div class="row"><div class="ri">${svg('moon')}</div><div class="rt"><b>효과음</b><small>베기·스킬·보상 소리 크기</small></div><input type="range" class="vol" min="0" max="100" data-vol="s" value="${Math.round(SFX.svol*100)}"></div>
   <div class="row"><div class="ri">${svg('eye')}</div><div class="rt"><b>튜토리얼 다시 보기</b><small>게임 방법과 형상 각성 안내를 다시 봐요</small></div><button class="buy" data-tut>보기</button></div>
    <div class="row"><div class="ri">${svg('moon')}</div><div class="rt"><b>프롤로그 다시 보기</b><small>혈월의 전설과 사냥꾼의 이야기를 다시 봐요</small></div><button class="buy" data-prolog>보기</button></div>
    <div class="row"><div class="ri">${svg('eye')}</div><div class="rt"><b>저장 데이터 초기화</b><small>처음부터 다시 시작해요 (되돌릴 수 없어요)</small></div><button class="buy" data-reset>초기화</button></div>`}
  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
-function buy(id){const it=(tab==='up'?UPS:FAMS).find(x=>x.id===id),store=tab==='up'?S.up:S.fam;if(!it||!unl((tab==='up'?'up:':'fam:')+id))return;const l=store[id]||0,n=mult==='max'?maxAfford(it,l):mult,c=bulkCost(it,l,n);if(S.gold<c||(it.max&&l>=it.max))return;S.gold-=c;{const ad=it.max?Math.min(n,it.max-l):n;store[id]=l+ad;S.lvUps=(S.lvUps||0)+ad}
+function buy(id){const it=(tab==='up'?UPS:FAMS).find(x=>x.id===id),store=tab==='up'?S.up:S.fam;if(!it||!unl((tab==='up'?'up:':'fam:')+id))return;const l=store[id]||0,n=mult==='max'?maxAfford(it,l):mult,c=bulkCost(it,l,n);if(S.gold<c||(it.max&&l>=it.max))return;try{SFX.buy()}catch(e){}S.gold-=c;{const ad=it.max?Math.min(n,it.max-l):n;store[id]=l+ad;S.lvUps=(S.lvUps||0)+ad}
  if(tab==='up'){hero.max=heroMax();for(let i=0;i<16;i++){const a=rand(0,TAU);parts.push({x:hero.x+Math.cos(a)*40,y:hero.y-10+Math.sin(a)*14,vx:0,vy:rand(-160,-60),life:rand(.5,.9),t:0,r:rand(1.5,3),k:'ember'})}}
  renderList();hudSoft();checkQuest();save()}
 // ---------- 프로필: 닉네임 · 초상 · 칭호 ----------
@@ -986,13 +989,14 @@ function modal(h){$('#mbox').classList.remove('pf');$('#mbox').innerHTML=h;$('#m
 
 /* ========== 사운드 (Web Audio로 직접 합성한 오리지널 효과음) ========== */
 const SFX = (() => {
-  let ac = null, master = null, comp = null, noise = null, on = (() => { try { return localStorage.getItem('bloodmoon-sound') !== 'off'; } catch { return true; } })();
+  let ac = null, master = null, comp = null, noise = null, mbus = null, svol = (() => { try { const v = localStorage.getItem('bloodmoon-svol'); return v === null ? 1 : +v; } catch { return 1; } })(), on = (() => { try { return localStorage.getItem('bloodmoon-sound') !== 'off'; } catch { return true; } })();
   const last = {};
   function init() {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     ac = new C(); comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = .003; comp.release.value = .2;
-    master = ac.createGain(); master.gain.value = on ? .55 : 0; master.connect(comp); comp.connect(ac.destination);
+    master = ac.createGain(); master.gain.value = on ? .55 * svol : 0; master.connect(comp); comp.connect(ac.destination);
+    mbus = ac.createGain(); mbus.gain.value = on ? 1 : 0; const mc = ac.createDynamicsCompressor(); mc.threshold.value = -10; mc.ratio.value = 3; mbus.connect(mc); mc.connect(ac.destination);
     noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
   const ok = (k, gap) => { if (!ac || !on) return false; const t = ac.currentTime; if (last[k] && t - last[k] < gap) return false; last[k] = t; return true; };
@@ -1001,9 +1005,38 @@ const SFX = (() => {
   function nz(t, dur, type, f0, f1, q, peak, a, pan) { const s = ac.createBufferSource(); s.buffer = noise; s.playbackRate.value = rnd(.9, 1.1); const f = ac.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur); const g = out(pan); env(g, t, a, peak, dur); s.connect(f); f.connect(g); s.start(t, rnd(0, 1.5)); s.stop(t + a + dur + .05); }
   function osc(t, type, f0, f1, dur, peak, a, pan) { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur); const g = out(pan); env(g, t, a, peak, dur); o.connect(g); o.start(t); o.stop(t + a + dur + .05); }
   const rnd = (a, b) => a + Math.random() * (b - a);
+  /* 필터를 거친 금관·현 소리 */
+  function br(t, type, f, dur, peak, a, cut, pan, det) { const o = ac.createOscillator(); o.type = type; o.frequency.value = f; if (det) o.detune.value = det; const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(cut * .3, t); fl.frequency.exponentialRampToValueAtTime(cut, t + a + .05); fl.frequency.exponentialRampToValueAtTime(cut * .4, t + a + dur); const g = out(pan); env(g, t, a, peak, dur); o.connect(fl); fl.connect(g); o.start(t); o.stop(t + a + dur + .05); return o; }
+  /* 종소리: 비조화 배음 */
+  function bl(t, f, v, pan = 0, len = 1.6) { osc(t, 'sine', f, 0, len, v, .002, pan); osc(t, 'sine', f * 2.76, 0, len * .4, v * .35, .002, -pan); osc(t, 'sine', f * 5.4, 0, len * .18, v * .15, .002, pan); osc(t, 'sine', f * 2, 0, len * .6, v * .3, .002, 0); }
   return {
     init, get on() { return on; },
-    toggle() { on = !on; try { localStorage.setItem('bloodmoon-sound', on ? 'on' : 'off'); } catch { } if (master) master.gain.value = on ? .55 : 0; if (on) init(); return on; },
+    ctx() { init(); return ac; }, masterIn() { init(); return mbus; }, noiseBuf() { return noise; },
+    get svol() { return svol; }, setSVol(x) { svol = x; try { localStorage.setItem('bloodmoon-svol', x); } catch { } if (master) master.gain.value = on ? .55 * svol : 0; },
+    suspend(h) { if (!ac) return; try { if (h) ac.suspend(); else ac.resume(); } catch { } },
+    toggle() { on = !on; try { localStorage.setItem('bloodmoon-sound', on ? 'on' : 'off'); } catch { } if (master) master.gain.value = on ? .55 * svol : 0; if (mbus) mbus.gain.value = on ? 1 : 0; if (on) init(); return on; },
+    /* UI 클릭: 짧은 뼈 딸깍 */
+    ui() { if (!ok('ui', .05)) return; const t = ac.currentTime; osc(t, 'triangle', 1500, 900, .05, .045, .001, 0); nz(t, .03, 'highpass', 4200, 0, .7, .03, .001, 0); },
+    /* 양피지 넘기는 소리 */
+    page() { if (!ok('pg', .12)) return; const t = ac.currentTime; nz(t, .22, 'bandpass', 2600, 1200, .9, .09, .05, rnd(-.3, .3)); nz(t + .1, .12, 'highpass', 5000, 0, .6, .03, .02, 0); },
+    /* 의뢰 완료: 은방울 세 음 */
+    chime() { if (!ok('ch', .2)) return; const t = ac.currentTime; [1174.7, 1396.9, 1760].forEach((f, i) => bl(t + i * .075, f, .055, (i - 1) * .3, 1.1)); },
+    /* 메인 퀘스트 완료: 단조에서 장조로 풀리는 금관 팡파르 */
+    fanfare() { if (!ok('ff', .6)) return; const t = ac.currentTime; [146.8, 174.6, 220].forEach((f, i) => { br(t, 'sawtooth', f, .18, .06, .02, 1800, i - 1, -6); br(t, 'sawtooth', f, .18, .04, .02, 1800, 1 - i, 6); }); [146.8, 185, 220, 293.7].forEach((f, i) => { br(t + .2, 'sawtooth', f, 1.3, .06, .03, 2400, (i - 1.5) * .4, -7); br(t + .2, 'sawtooth', f, 1.3, .04, .03, 2400, 0, 7); }); osc(t + .2, 'sine', 73, 36, 1, .5, .004, 0); bl(t + .2, 587.3, .06, 0, 2.2); bl(t + .35, 880, .04, .3, 1.8); },
+    /* 강화 구매: 금화 + 망치 */
+    buy() { if (!ok('by', .07)) return; const t = ac.currentTime; osc(t, 'sine', 1318, 0, .07, .045, .001, .2); osc(t + .04, 'sine', 1760, 0, .12, .04, .001, -.2); osc(t, 'sine', 160, 70, .1, .25, .002, 0); nz(t, .05, 'bandpass', 3000, 1500, 2, .08, .001, 0); },
+    /* 혈술 습득: 피어오르는 반짝임 */
+    learn() { if (!ok('le', .8)) return; const t = ac.currentTime; osc(t, 'sine', 440, 1760, .6, .06, .02, 0); nz(t, .6, 'bandpass', 800, 6000, 2, .08, .3, 0); [587.3, 740, 880, 1174.7].forEach((f, i) => bl(t + .5 + i * .06, f, .045, (i - 1.5) * .3, 1.8)); },
+    /* 형상 각성: 모여드는 바람 → 강타 → 성가대 화음 */
+    awaken() { if (!ok('aw', 1.5)) return; const t = ac.currentTime; nz(t, 1, 'bandpass', 150, 5000, 1.4, .3, .9, 0); osc(t, 'sawtooth', 36, 110, 1, .12, .9, 0); const h = t + 1; osc(h, 'sine', 70, 24, 2, 1, .004, 0); nz(h, 1.6, 'lowpass', 2600, 80, .8, .7, .004, 0); [146.8, 220, 293.7, 370, 440].forEach((f, i) => { br(h, 'sawtooth', f, 2.6, .045, .25, 1500, (i - 2) * .3, -9); br(h, 'sawtooth', f, 2.6, .035, .25, 1500, (2 - i) * .3, 9); }); bl(h, 293.7, .09, 0, 3.5); bl(h + .3, 587.3, .05, .3, 3); },
+    /* 보스 등장 뿔피리 */
+    horn() { if (!ok('hn', 2)) return; const t = ac.currentTime; [73.4, 110, 146.8].forEach((f, i) => { const o = br(t, 'sawtooth', f, 1.7, i ? .07 : .1, .25, 900, (i - 1) * .3, i * 5); o.frequency.setValueAtTime(f * .94, t); o.frequency.exponentialRampToValueAtTime(f, t + .3); }); [0, .45, .9].forEach(d => { osc(t + d, 'sine', 100, 40, .4, .55, .002, 0); nz(t + d, .2, 'lowpass', 500, 120, .8, .3, .002, 0); }); },
+    /* 형상 파편 획득: 수정 울림 */
+    shard() { if (!ok('sd', .5)) return; const t = ac.currentTime; bl(t, 2349.3, .035, -.3, .9); bl(t + .06, 3136, .028, .3, .8); },
+    /* 보스 처치 */
+    victory() { if (!ok('vi', 1.5)) return; const t = ac.currentTime + .25; [146.8, 185, 220, 293.7].forEach((f, i) => { br(t, 'sawtooth', f, 1.8, .055, .04, 2200, (i - 1.5) * .4, -6); br(t, 'sawtooth', f, 1.8, .04, .04, 2200, 0, 6); }); bl(t, 587.3, .07, 0, 2.6); bl(t + .12, 740, .05, -.3, 2.2); bl(t + .24, 880, .05, .3, 2.2); },
+    /* 패배: 가라앉는 저음 */
+    defeat() { if (!ok('df', 1.5)) return; const t = ac.currentTime; [146.8, 174.6].forEach((f, i) => { const o = br(t, 'sawtooth', f, 1.5, .07, .02, 1000, i ? .3 : -.3); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f / 2, t + 1.5); }); osc(t, 'sine', 80, 30, 1.3, .5, .004, 0); bl(t + .1, 293.7, .04, 0, 2.4); },
     /* 칼 휘두르는 바람 소리 */
     whoosh(p = 1, delay = 0) { if (!ok('wh', .045)) return; const t = ac.currentTime + delay, pan = rnd(-.3, .3); nz(t, .16 + .1 * p, 'bandpass', 500, 2600 + 600 * p, 1.4, .32 * p, .03, pan); nz(t + .02, .12, 'highpass', 3000, 6000, .7, .08 * p, .01, pan); },
     /* 베기 타격: 살을 가르는 소리 + 묵직한 충격, 치명타는 금속성 울림 */
@@ -1031,6 +1064,7 @@ setTimeout(() => { const b = document.getElementById('sndBtn'); if (b) { b.class
 cv.addEventListener('pointerdown',tap);
 $('#quest').addEventListener('click',claimQuest);
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ try{if(!t.dataset.buy&&!t.dataset.sk&&!t.dataset.use&&t.id!=='bossBtn')SFX.ui()}catch(e){}
  if(t.dataset.t){tab=t.dataset.t;renderList();return}
  if(t.dataset.mult){mult=t.dataset.mult==='max'?'max':+t.dataset.mult;renderList();return}
  if(t.dataset.buy)return buy(t.dataset.buy);
@@ -1044,16 +1078,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.dataset.use)return useSkill(t.dataset.use);
  if(t.id==='autoBtn'||t.id==='autoToggle'){S.auto=!S.auto;renderSkills();if(tab==='skill')renderList();return}
  if(t.id==='bossBtn'){bossFail=false;S.kills=9;spawnBoss();renderHud();return}
- if(t.id==='sndBtn'){const v=SFX.toggle();t.classList.toggle('on',v);t.textContent=v?'♪':'×';return}
+ if(t.id==='sndBtn'){const v=SFX.toggle();try{MUS.sync()}catch(e){}t.classList.toggle('on',v);t.textContent=v?'♪':'×';return}
  if(t.id==='fxBtn'||t.id==='fxToggle'){S.lowfx=!S.lowfx;$('#fxBtn').classList.toggle('on',!S.lowfx);if(tab==='reb')renderList();return}
  if(t.dataset.reb!==undefined){const g=soulGain();if(!g)return;modal(`<div class="o">피 의 &nbsp;계 약</div><h2>환생하시겠어요?</h2><p>최고 단계 ${S.maxStage}까지의 사냥을 바치고<br>혈정을 얻어 더 강해져서 돌아와요.</p><div class="big">+${fmt(g)} 혈정</div><button class="buy" data-rebok>계약하기</button><button class="buy" data-close style="background:none;border-color:rgba(255,255,255,.15);margin-top:8px">취소</button>`);return}
  if(t.dataset.rebok!==undefined){const g=soulGain();S={...structuredClone(DEF),soul:S.soul+g,rebirths:S.rebirths+1,auto:S.auto,lowfx:S.lowfx,totalKills:S.totalKills,q:S.q,casts:S.casts,nick:S.nick,avatar:S.avatar,title:S.title,titles:S.titles,...keepP()};$('#modal').classList.remove('on');mobs=[];boss=null;bossFail=false;mapIdx=0;decals.length=0;hero.max=heroMax();hero.hp=hero.max;$('#boss').classList.remove('on');renderHud();renderList();renderSkills();save();showCard('환생','피의 계약이 맺어졌다',`혈정 ${fmt(S.soul)} · 모든 힘 ×${soulMul().toFixed(1)}`,3200);return}
  if(t.dataset.reset!==undefined){modal(`<h2>정말 초기화할까요?</h2><p>모든 진행이 사라져요.</p><div style="height:14px"></div><button class="buy" data-resetok>초기화</button><button class="buy" data-close style="background:none;border-color:rgba(255,255,255,.15);margin-top:8px">취소</button>`);return}
  if(t.dataset.resetok!==undefined){localStorage.removeItem('bloodmoon-save');location.reload();return}
  if(t.dataset.close!==undefined){$('#modal').classList.remove('on');return}});
-$('#title').addEventListener('click',()=>{$('#title').classList.add('off');startFlow()});
+$('#title').addEventListener('click',()=>{$('#title').classList.add('off');try{SFX.init();SFX.page();if(S.prolog)setTimeout(bgmGame,0)}catch(e){}startFlow()});
 addEventListener('beforeunload',save);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else offline()});
+document.addEventListener('visibilitychange',()=>{try{SFX.suspend(document.hidden)}catch(e){}if(document.hidden)save();else offline()});
 function offline(){const sec=Math.min(8*3600,(Date.now()-(S.saved||Date.now()))/1000);if(sec<60)return;const s=S.stage,kps=(heroDps()+famDps())/monHp(s),g=Math.max(0,kps*goldDrop(s)*sec*.5);if(g<=0)return;S.gold+=g;S.saved=Date.now();save();hudSoft();renderList(true);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);
  modal(`<div class="o">어 둠 &nbsp;속 &nbsp;의 &nbsp;사 냥</div><h2>돌아오셨군요, 사냥꾼</h2><p>자리를 비운 ${h?h+'시간 ':''}${m}분 동안<br>권속들이 사냥을 이어갔어요.</p><div class="big">+${fmt(g)} 골드</div><button class="buy" data-close>받기</button>`)}
 
@@ -1421,12 +1455,12 @@ function formNext(id){const g=S.forms[id]||1;if(g>=6)return null;const need=FORM
 function formLeft(id){const g=S.forms[id]||1;let r=0;for(let k=g+1;k<=6;k++)r+=FORM_COST[k];return Math.max(0,r-(S.shards[id]||0))}
 function attend(){dayRoll();if(S.day.att)return;S.day.att=DAY_CAP.att;S.attN=(S.attN||0)+1;gainShard(DAY_CAP.att,'출석',1);toast(`<i class="shd"></i><b>출석 ${S.attN}일째</b> · ${clsOf(S.cls).name} 형상 파편 <b>+${DAY_CAP.att}</b>`)}
 function huntShard(isBoss){if(dayRoll())attend();const d=S.day;if(d.hunt>=DAY_CAP.hunt)return;let n=0;if(isBoss)n=2;else if(++d.kc>=40){d.kc=0;n=1}if(n){n=Math.min(n,DAY_CAP.hunt-d.hunt);d.hunt+=n;gainShard(n,'사냥')}}
-function gainShard(n,src,quiet){const id=S.cls,c=clsOf(id);S.shards[id]=(S.shards[id]||0)+n;const nx=formNext(id);
+function gainShard(n,src,quiet){try{SFX.shard()}catch(e){}const id=S.cls,c=clsOf(id);S.shards[id]=(S.shards[id]||0)+n;const nx=formNext(id);
  if(!quiet)toast(`<i class="shd"></i>${c.name} 형상 파편 <b>+${n}</b><small>${src}${nx?` · ${fmt(nx.have)}/${fmt(nx.need)}`:''}</small>`,nx&&nx.ok?GR[nx.g].c:null);
  if(nx&&nx.ok&&!S.day['n'+nx.g+id]){S.day['n'+nx.g+id]=1;setTimeout(()=>toast(`<b style="color:${GR[nx.g].c}">${GR[nx.g].n} 형상</b> 각성 가능<small>클래스 탭에서 각성하세요</small>`,GR[nx.g].c),1100)}
  formBadge();if(tab==='char')renderList();save()}
 function formBadge(){const b=$('#tabs [data-t="char"]');if(!b)return;b.classList.toggle('badge',CLASSES.some(c=>{const nx=formNext(c.id);return nx&&nx.ok}))}
-function awaken(id){const nx=formNext(id);if(!nx||!nx.ok)return;S.shards[id]-=nx.need;S.forms[id]=nx.g;const c=clsOf(id);save();selectCls(id,nx.g);titleCheck();formBadge();
+function awaken(id){const nx=formNext(id);if(!nx||!nx.ok)return;try{SFX.awaken()}catch(e){}S.shards[id]-=nx.need;S.forms[id]=nx.g;const c=clsOf(id);save();selectCls(id,nx.g);titleCheck();formBadge();
  const gc=GR[nx.g].c,sk=CSK[id]&&CSK[id][nx.g-1];
  modal(`<div class="awk" style="--gc:${gc}"><div class="rays"></div><div class="o">형 상 &nbsp;각 성</div><div class="aimg"><img src="${apKey(id,S.sex==='f'?'f':'m',nx.g)}.webp" onerror="this.src='${c.file}.webp'"></div><h2>${GR[nx.g].n} · ${c.name}</h2><p>피해 <b>×${GMUL[nx.g]}</b> · 새로운 형상의 모습<br><small>${nx.g<6?`다음 형상 「${GR[nx.g+1].n}」까지 파편 ${fmt(FORM_COST[nx.g+1])}개`:'혈월의 정점, 신화의 형상에 닿았어요'}</small></p><button class="buy" data-close>받아들이기</button></div>`);
  flashScr(`rgba(${GRC[nx.g]},.5)`);shake=Math.max(shake||0,14)}
@@ -1462,7 +1496,7 @@ function checkQuest(){checkMain();const el=$('#quest'),q=curQ(),done=q.v>=q.n;el
  $('#qT').textContent=q.t;$('#qB').style.width=q.v/q.n*100+'%';$('#qP').textContent=`${fmt(q.v)}/${fmt(q.n)}`;
  $('#qR').innerHTML=`${fmt(q.g)} 골드${q.inf?(q.sh>0?` · <span class="qs">파편 ${q.sh}</span>`:' · <span class="qs off">파편 한도</span>'):''}${q.soul?' · <span class="qs">혈정 1</span>':''}`;el.classList.toggle('done',done)}
 function claimQuest(e){if(e&&e.target&&e.target.closest&&e.target.closest('#qX')){S.cq=newQ(S.iq||0,((S.cq&&S.cq.r)||0)+1);checkQuest();save();return}
- const q=curQ();if(q.v<q.n)return;S.gold+=q.g;
+ const q=curQ();if(q.v<q.n)return;try{SFX.chime()}catch(e){}S.gold+=q.g;
  if(q.inf){if(q.sh>0){S.day.quest+=q.sh;gainShard(q.sh,'의뢰')}if(q.soul){S.soul++;setTimeout(()=>toast(`<b style="color:#ff6b7a">혈정 +1</b><small>의뢰 ${q.k+1}회 달성 보너스</small>`,'#ff6b7a'),500)}}
  S.iq=(S.iq||0)+1;S.cq=null;flashScr('rgba(232,194,122,.25)');const r=$('#quest').getBoundingClientRect(),vr=$('#view').getBoundingClientRect();for(let i=0;i<10;i++)coins.push({x:r.left-vr.left+r.width/2,y:r.top-vr.top+r.height/2,vx:rand(-200,200),vy:rand(-260,-80),t:0,d:rand(.3,.6)});checkQuest();hudSoft();save()}
 const keepP=()=>({prolog:S.prolog,stv:S.stv,mq:S.mq,iq:S.iq,best:S.best,cls:S.cls,grade:S.grade,sex:S.sex,forms:S.forms,shards:S.shards,day:S.day,attN:S.attN,tut:S.tut,cq:S.cq,clr:S.clr,lvUps:S.lvUps,bossK:S.bossK,goldE:S.goldE});
@@ -1508,10 +1542,10 @@ let _mh='';
 function checkMain(){const el=$('#mq');if(!el)return;const m=MAIN[S.mq||0];if(!m){if(el.style.display!=='none')el.style.display='none';return}el.style.display='';const v=clamp(m.f(),0,m.n),done=v>=m.n;
  const hh=`<div class="qh">[메인 ${S.mq+1}] ${done?'클리어! 눌러서 받기':'진행 중'}</div><div class="qt">${m.t}</div><div class="qb"><i style="width:${(v/m.n*100).toFixed(1)}%"></i></div><div class="qp"><span>${fmt(v)}/${fmt(m.n)}</span><span class="qu">${unlShort(m.u)}</span></div>`;
  if(hh!==_mh){_mh=hh;el.innerHTML=hh}el.classList.toggle('done',done)}
-function claimMain(){const m=MAIN[S.mq||0];if(!m||m.f()<m.n)return;const u=m.u;S.mq=(S.mq||0)+1;S.gold+=Math.max(50,goldDrop(S.maxStage)*20);if(u==='end')S.soul+=5;
+function claimMain(){const m=MAIN[S.mq||0];if(!m||m.f()<m.n)return;try{SFX.fanfare()}catch(e){}const u=m.u;S.mq=(S.mq||0)+1;S.gold+=Math.max(50,goldDrop(S.maxStage)*20);if(u==='end')S.soul+=5;
  flashScr('rgba(255,90,110,.28)');const r=$('#mq').getBoundingClientRect(),vr=$('#view').getBoundingClientRect();for(let i=0;i<12;i++)coins.push({x:r.left-vr.left+r.width/2,y:r.top-vr.top+r.height/2,vx:rand(-220,220),vy:rand(-280,-80),t:0,d:rand(.3,.6)});
  save();renderSkills();renderList();checkMain();hudSoft();titleCheck();unlockShow(u)}
-function unlockShow(u){const C=CH();
+function unlockShow(u){const C=CH();try{SFX.learn()}catch(e){}
  if(u[0]==='k'){const n=+u[1],sk=CSK[C.id][n-1];SFX.cast&&SFX.cast(n);
   modal(`<div class="awk" style="--gc:rgb(${GRC[n]})"><div class="rays"></div><div class="o">혈 술 &nbsp;습 득</div><div class="aimg sk"><img src="ic-${C.id}-${n}.webp" alt=""></div><h2>${sk.n}</h2><p>${sk.d}<br><small>재사용 ${sk.cd}초 · 모든 클래스의 ${n}번째 혈술이 열렸어요</small></p><button class="buy" data-close>받아들이기</button></div>`)}
  else if(u.startsWith('sk:')){const sk=SKILLS.find(s=>s.id===u.slice(3));
@@ -1549,7 +1583,7 @@ const STORY={
   {bg:'bg1',kb:'out',tint:'rgba(0,0,0,.55)',figs:[['@cls','hero']],l:['피의 계약은 끝나지 않는다.','사냥꾼이여, 다음 혈월을 기다려라.'],fx:'ember',sfx:'ult'}]};
 let cineOn=false,CN=null;
 function cine(list,done){const el=$('#cine');if(CN){CN.tm.forEach(clearTimeout);cancelAnimationFrame(CN.raf)}
- CN={list,i:-1,done,tm:[],raf:0,fx:'ember',sAt:performance.now()};cineOn=true;$('#modal').classList.remove('on');el.className='on';
+ CN={list,i:-1,done,tm:[],raf:0,fx:'ember',sAt:performance.now()};cineOn=true;try{MUS.setCue('');MUS.play(list===STORY.ending?'ending':'story')}catch(e){}$('#modal').classList.remove('on');el.className='on';
  el.querySelector('.ctx').innerHTML='';el.querySelector('.cfigs').innerHTML='';el.querySelectorAll('.cbg').forEach(b=>{b.className='cbg';b.style.backgroundImage=''});cfxStart();CN.tm.push(setTimeout(cineNext,450))}
 function cineNext(){if(!CN)return;CN.tm.forEach(clearTimeout);CN.tm=[];CN.i++;const sc=CN.list[CN.i];if(!sc)return cineEnd();const el=$('#cine'),C=CH();
  const bgs=el.querySelectorAll('.cbg'),nb=bgs[CN.i%2],ob=bgs[(CN.i+1)%2];nb.style.backgroundImage=`url(${sc.bg}.webp)`;nb.className='cbg';void nb.offsetWidth;nb.className='cbg kb-'+(sc.kb||'in')+' show';ob.classList.remove('show');
@@ -1558,9 +1592,9 @@ function cineNext(){if(!CN)return;CN.tm.forEach(clearTimeout);CN.tm=[];CN.i++;co
  const tx=el.querySelector('.ctx'),nl=(sc.l||[]).length;
  if(sc.chap!==undefined){const c=CHAPTERS[sc.chap];tx.innerHTML=`<div class="cchap"><div class="o">제 ${sc.chap+1} 장</div><div class="ln"></div><h1>${c.name}</h1><div class="ln"></div><p>${c.sub.replace(/,\s*$/,'')}</p></div>`}
  else tx.innerHTML=(sc.o?`<div class="co">${sc.o}</div>`:'')+(sc.l||[]).map((t,i)=>`<p class="cl" style="animation-delay:${.5+i*1.5}s">${t}</p>`).join('')+(sc.name?`<div class="cname" style="animation-delay:${.6+nl*1.5}s;--c:${C.col}"><small>${C.en}</small><b>${C.name}</b><i>${C.desc}</i></div>`:'');
- CN.fx=sc.fx||'ember';try{if(sc.sfx==='roar')SFX.roar();else if(sc.sfx==='ult')SFX.ult();else if(sc.sfx)SFX.whoosh(1.4)}catch(e){}
+ CN.fx=sc.fx||'ember';try{if(CN.i)SFX.page();if(sc.sfx==='roar'){SFX.roar();MUS.setCue('dark')}else if(sc.chap!==undefined)MUS.setCue('');else if(sc.sfx==='ult')SFX.ult();else if(sc.sfx)SFX.whoosh(1.4)}catch(e){}
  const dur=sc.chap!==undefined?3600:1900+nl*1500+(sc.name?2400:0)+1300;CN.sAt=performance.now();CN.tm.push(setTimeout(cineNext,dur))}
-function cineEnd(){if(!CN)return;const d=CN.done,el=$('#cine'),me=CN;me.tm.forEach(clearTimeout);me.tm=[];cineOn=false;el.classList.add('out');
+function cineEnd(){if(!CN)return;const d=CN.done,el=$('#cine'),me=CN;me.tm.forEach(clearTimeout);me.tm=[];cineOn=false;try{MUS.setCue('');if(me.list===STORY.ending)setTimeout(bgmGame,14000);else setTimeout(bgmGame,0)}catch(e){}el.classList.add('out');
  const fin=()=>{cancelAnimationFrame(me.raf);if(CN===me){CN=null;el.className=''}};setTimeout(fin,950);el.addEventListener('animationend',function f(ev){if(ev.target!==el)return;el.removeEventListener('animationend',f);fin()});if(d)setTimeout(d,300)}
 function cfxStart(){const c2=$('#cfx'),x=c2.getContext('2d'),P=[];let lt=performance.now();const fit=()=>{c2.width=innerWidth;c2.height=innerHeight};fit();const me=CN;
  const step=now=>{if(CN!==me)return;me.raf=requestAnimationFrame(step);const dt=Math.min(.05,(now-lt)/1000);lt=now;if(c2.width!==innerWidth||c2.height!==innerHeight)fit();const W=c2.width,H=c2.height;x.clearRect(0,0,W,H);
@@ -1594,7 +1628,7 @@ const TUT=[
  {sel:'#panel',tab:'reb',o:'피 의 &nbsp;계 약',h:'환생',p:'더 나아가기 어려우면 <b>환생</b>해서 혈정을 얻고 더 강해져서 돌아와요.<br><b>형상 · 파편 · 의뢰 진행은 환생해도 그대로</b>예요.'},
  {o:'사 냥 &nbsp;개 시',h:'혈월이 당신을 부릅니다',p:'첫 튜토리얼 보상으로 <b>형상 파편 5개</b>를 드려요.<br>매일 접속하면 <b>출석 파편</b>도 받을 수 있어요.',fin:1}];
 let TS=-1;
-function tutStart(){TS=0;$('#modal').classList.remove('on');$('#tut').classList.add('on');tutShow()}
+function tutStart(){TS=0;try{MUS.play('tutorial')}catch(e){}$('#modal').classList.remove('on');$('#tut').classList.add('on');tutShow()}
 function tutShow(){const st=TUT[TS];if(st.tab&&tab!==st.tab){tab=st.tab;renderList()}
  const hole=$('#tut .hole'),box=$('#tut .tbox'),vw=innerWidth,vh=innerHeight;
  box.innerHTML=`<div class="o">${st.o}</div><h3>${st.h}</h3><p>${st.p}</p><div class="tnav"><div class="dots">${TUT.map((_,i)=>`<i class="${i===TS?'on':''}"></i>`).join('')}</div>${st.fin?'':'<button data-tskip>건너뛰기</button>'}${TS>0&&!st.fin?'<button data-tprev>이전</button>':''}<button class="pri" data-tnext>${st.fin?'사냥 시작':'다음'}</button></div>`;
@@ -1604,10 +1638,82 @@ function tutShow(){const st=TUT[TS];if(st.tab&&tab!==st.tab){tab=st.tab;renderLi
   let x=(L+R)/2-bw/2,y;if(B+14+bh<vh)y=B+14;else if(T-14-bh>0)y=T-14-bh;else{y=(T+B)/2-bh/2;x=L>vw-R?L-bw-14:R+14;if(x<8||x+bw>vw-8){x=vw/2-bw/2;y=vh/2-bh/2}}
   box.style.left=clamp(x,8,vw-bw-8)+'px';box.style.top=clamp(y,8,vh-bh-8)+'px'}
  else{Object.assign(hole.style,{left:vw/2+'px',top:vh/2+'px',width:'0px',height:'0px'});box.style.left=(vw-bw)/2+'px';box.style.top=(vh-bh)/2+'px'}}
-function tutEnd(){$('#tut').classList.remove('on');TS=-1;tab='up';renderList();if(!S.tut){S.tut=1;save();gainShard(5,'튜토리얼 보상')}setTimeout(attend,600)}
+function tutEnd(){$('#tut').classList.remove('on');TS=-1;try{SFX.chime();bgmGame()}catch(e){}tab='up';renderList();if(!S.tut){S.tut=1;save();gainShard(5,'튜토리얼 보상')}setTimeout(attend,600)}
 document.getElementById('tut').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||TS<0)return;
- if(b.dataset.tnext!==undefined){if(TUT[TS].fin)return tutEnd();TS++;tutShow()}else if(b.dataset.tprev!==undefined){TS=Math.max(0,TS-1);tutShow()}else if(b.dataset.tskip!==undefined)tutEnd()});
+ try{SFX.page()}catch(e){}if(b.dataset.tnext!==undefined){if(TUT[TS].fin)return tutEnd();TS++;tutShow()}else if(b.dataset.tprev!==undefined){TS=Math.max(0,TS-1);tutShow()}else if(b.dataset.tskip!==undefined)tutEnd()});
 addEventListener('resize',()=>{if(TS>=0)setTimeout(tutShow,60)});
+document.addEventListener('input',e=>{const v=e.target.dataset&&e.target.dataset.vol;if(!v)return;const x=+e.target.value/100;try{if(v==='m')MUS.setVol(x);else{SFX.setSVol(x);SFX.ui()}}catch(er){}});
+
+/* ========== 음악: 직접 작곡한 다크 고딕 스코어 (Web Audio 합성) ==========
+   조성: D 하모닉 마이너 · 악기: 파이프 오르간, 성가대, 현악 패드, 첼로 스피카토, 종, 첼레스타, 하프, 뼈 실로폰, 금관, 타이코
+   곡: story(프롤로그·장 이야기) · ending · tutorial · hunt(장마다 편성이 다름) · boss */
+const MUS=(()=>{let ac=null,bus=null,rev=null,T=null,cue='',want=null,organW=null;
+ let vol=(()=>{try{const v=localStorage.getItem('bloodmoon-mvol');return v===null?.7:+v}catch(e){return .7}})();
+ const N=m=>440*Math.pow(2,(m-69)/12),R=(a,b)=>a+Math.random()*(b-a);
+ function ensure(){if(ac)return true;SFX.init();const c=SFX.ctx&&SFX.ctx();if(!c)return false;ac=c;bus=ac.createGain();bus.gain.value=vol*1.5;bus.connect(SFX.masterIn());
+  rev=ac.createConvolver();rev.buffer=ir(3.8);const wg=ac.createGain();wg.gain.value=.55;rev.connect(wg);wg.connect(bus);
+  const h=[0,1,.55,.32,.22,0,.12,0,.08],re=new Float32Array(h.length),im=new Float32Array(h);organW=ac.createPeriodicWave(re,im);
+  setInterval(tick,60);return true}
+ function ir(sec){const r=ac.sampleRate,len=Math.floor(r*sec),b=ac.createBuffer(2,len,r);for(let c=0;c<2;c++){const d=b.getChannelData(c);let lp=0;for(let i=0;i<len;i++){const k=i/len;lp=lp*.55+(Math.random()*2-1)*.45;d[i]=lp*Math.pow(1-k,2.4)*(i<r*.012?i/(r*.012):1)}}return b}
+ function V(send=.35,pan=0){const g=ac.createGain();g.gain.value=0;let n=g;if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p);n=p}n.connect(T.g);if(send>0){const s=ac.createGain();s.gain.value=send;n.connect(s);s.connect(T.r)}return g}
+ function E(g,t,a,peak,hold,rel){const p=g.gain;p.setValueAtTime(.0001,t);p.linearRampToValueAtTime(peak,t+a);p.setValueAtTime(peak,t+a+hold);p.exponentialRampToValueAtTime(.0001,t+a+hold+rel)}
+ function O(type,f,t,end,dst,det=0){const o=ac.createOscillator();if(type==='organ')o.setPeriodicWave(organW);else o.type=type;o.frequency.value=f;o.detune.value=det;o.connect(dst);o.start(t);o.stop(end);return o}
+ function F(type,f,q=1){const x=ac.createBiquadFilter();x.type=type;x.frequency.value=f;x.Q.value=q;return x}
+ function nzv(t,d,type,f0,f1,q,v,pan=0,a=.002){const nb=SFX.noiseBuf&&SFX.noiseBuf();if(!nb)return;const s=ac.createBufferSource();s.buffer=nb;const f=F(type,f0,q);if(f1!==f0)f.frequency.exponentialRampToValueAtTime(f1,t+a+d);const g=V(.2,pan);s.connect(f);f.connect(g);E(g,t,a,v,0,d);s.start(t,R(0,1.5));s.stop(t+a+d+.1)}
+ const I={
+  organ(t,m,d,v=.05,pan=0){const g=V(.45,pan);for(const dt of [-4,4])O('organ',N(m),t,t+d+1.3,g,dt);E(g,t,.08,v,d,1)},
+  choir(t,ms,d,v=.06){const g=V(.6),lp=F('lowpass',3200),mix=ac.createGain(),f1=F('bandpass',650,4),f2=F('bandpass',1080,5),f3=F('bandpass',2650,7),g3=ac.createGain();g3.gain.value=.4;
+   mix.connect(f1);mix.connect(f2);mix.connect(f3);f1.connect(lp);f2.connect(lp);f3.connect(g3);g3.connect(lp);lp.connect(g);
+   const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=4.6;lg.gain.value=9;lfo.connect(lg);lfo.start(t);lfo.stop(t+d+3);
+   for(const m of ms)for(const dt of [-9,0,9]){const o=O('sawtooth',N(m),t,t+d+3,mix,dt+R(-3,3));lg.connect(o.detune)}
+   E(g,t,Math.min(1.4,d*.4),v,Math.max(0,d-1.4),1.9)},
+  pad(t,ms,d,v=.025){const g=V(.5),lp=F('lowpass',700,.7);lp.connect(g);for(const m of ms)for(const dt of [-7,7])O('sawtooth',N(m),t,t+d+2,lp,dt);E(g,t,.9,v,Math.max(0,d-.9),1.4)},
+  pulse(t,m,d=.2,v=.07,pan=0){const g=V(.12,pan),lp=F('lowpass',1600,4);lp.frequency.setValueAtTime(1600,t);lp.frequency.exponentialRampToValueAtTime(220,t+d);lp.connect(g);O('sawtooth',N(m),t,t+d+.3,lp);E(g,t,.005,v,0,d)},
+  bell(t,m,v=.05,pan=0){const g=V(.7,pan);E(g,t,.002,v,0,3.6);for(const [r,a] of [[1,1],[2,.45],[2.76,.35],[5.4,.18],[8.93,.1]]){const og=ac.createGain();og.gain.setValueAtTime(a,t);og.gain.exponentialRampToValueAtTime(.001,t+3.6/Math.pow(r,.4));og.connect(g);O('sine',N(m)*r,t,t+4,og)}},
+  celesta(t,m,v=.04,pan=0){const g=V(.6,pan);E(g,t,.003,v,0,1.6);for(const [r,a] of [[1,1],[4,.18],[2,.12]]){const og=ac.createGain();og.gain.value=a;og.connect(g);O('sine',N(m)*r,t,t+1.8,og)}},
+  harp(t,m,v=.05,pan=0){const g=V(.45,pan),lp=F('lowpass',3500);lp.frequency.setValueAtTime(3500,t);lp.frequency.exponentialRampToValueAtTime(600,t+.8);lp.connect(g);O('triangle',N(m),t,t+1.4,lp);const g2=ac.createGain();g2.gain.value=.25;g2.connect(lp);O('sawtooth',N(m),t,t+1.4,g2);E(g,t,.003,v,0,1.1)},
+  bone(t,m,v=.06,pan=0){const g=V(.35,pan),o=O('sine',N(m)*1.5,t,t+.4,g);o.frequency.setValueAtTime(N(m)*1.5,t);o.frequency.exponentialRampToValueAtTime(N(m),t+.02);E(g,t,.001,v,0,.28);nzv(t,.03,'bandpass',2500,2500,3,v*.6,pan)},
+  brass(t,ms,d=.35,v=.035){const g=V(.4),lp=F('lowpass',300,2);lp.frequency.setValueAtTime(300,t);lp.frequency.exponentialRampToValueAtTime(2400,t+.06);lp.frequency.exponentialRampToValueAtTime(700,t+.06+d);lp.connect(g);for(const m of ms)for(const dt of [-6,6])O('sawtooth',N(m),t,t+d+.7,lp,dt);E(g,t,.03,v,d*.3,d)},
+  taiko(t,v=.5,pan=0){const g=V(.25,pan),o=O('sine',110,t,t+.6,g);o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(42,t+.3);E(g,t,.002,v,0,.45);nzv(t,.18,'lowpass',400,120,.8,v*.5,pan)},
+  frame(t,v=.12,pan=0){nzv(t,.14,'bandpass',1500,900,1.2,v,pan)},
+  tick(t,v=.03,pan=0){nzv(t,.035,'highpass',7000,7000,.7,v,pan)},
+  boom(t,v=.5){const g=V(.6),o=O('sine',60,t,t+2.2,g);o.frequency.setValueAtTime(60,t);o.frequency.exponentialRampToValueAtTime(26,t+1.6);E(g,t,.004,v,0,1.8);nzv(t,1.4,'lowpass',220,60,.7,v*.5,0)},
+  swell(t,d,v=.08){nzv(t,d*.1,'bandpass',200,3000,1.3,v,0,d*.9)}};
+ const C={Dm:{b:38,n:[62,65,69]},Bb:{b:34,n:[62,65,70]},Gm:{b:43,n:[62,67,70]},A:{b:45,n:[61,64,69]},C:{b:36,n:[60,64,67]},F:{b:41,n:[60,65,69]},Eb:{b:39,n:[63,67,70]},Cd:{b:37,n:[61,64,67]},D:{b:38,n:[62,66,69]}};
+ // 주제 선율 (8마디): 혈월의 테마
+ const MOT=[[[0,74,1],[1,77,.5],[1.5,76,.5],[2,74,1.5]],[[0,72,.5],[.5,74,.5],[1,69,2]],[[0,70,1],[1,74,1],[2,77,1],[3,76,1]],[[0,76,1.5],[1.5,74,.5],[2,72,2]],[[0,74,1],[1,81,1],[2,79,.5],[2.5,77,.5],[3,76,1]],[[0,77,1.5],[1.5,76,.5],[2,74,2]],[[0,70,1],[1,74,1],[2,79,1],[3,77,1]],[[0,76,2],[2,73,2]]];
+ const TR={
+  story:{bpm:58,prog:['Dm','Dm','Bb','Bb','Gm','Gm','A','A','Dm','Dm','F','F','Gm','Gm','A','A'],bar(b,t,s){const c=C[this.prog[b%16]],first=b%2===0;
+   if(first){I.organ(t,c.b,8*s,.045);I.organ(t,c.b+12,8*s,.025);I.choir(t,c.n,8*s,.055);if(b%4===0)I.bell(t,c.n[2]+12,.045,.2)}
+   if(b%16===6||b%16===14)for(let i=0;i<8;i++)I.taiko(t+(2+i*.25)*s,.06+i*.03);
+   if(b%16>=8&&first){const mel=[74,77,79,76,74,77,79,81];I.organ(t+2*s,mel[((b/2)|0)%8],4*s,.022,.1)}
+   if(cue==='dark'){I.taiko(t,.42);I.taiko(t+2*s,.3);if(first)I.brass(t,c.n.map(x=>x-12),2*s,.028)}}},
+  ending:{bpm:56,prog:['Bb','Bb','F','F','Gm','Gm','D','D'],bar(b,t,s){const c=C[this.prog[b%8]];if(b%2===0){I.choir(t,c.n,8*s,.055);I.organ(t,c.b,8*s,.04);I.bell(t,c.n[1]+12,.04,-.2)}for(let i=0;i<4;i++)I.celesta(t+i*s,c.n[i%3]+12,.02,i%2?.3:-.3)}},
+  tutorial:{bpm:70,prog:['Dm','Bb','F','C','Gm','Bb','Dm','A'],bar(b,t,s){const c=C[this.prog[b%8]];I.pad(t,c.n,4*s,.03);I.organ(t,c.b+12,4*s,.024);
+   const ar=[c.n[0]+12,c.n[1]+12,c.n[2]+12,c.n[1]+24,c.n[2]+12,c.n[1]+12,c.n[0]+12,c.n[2]];ar.forEach((m,i)=>I.celesta(t+i*.5*s,m,.042,i%2?.25:-.25));if(b%4===0)I.bell(t,c.n[0]+12,.04)}},
+  hunt:{bpm:96,prog:['Dm','Dm','Bb','C','Dm','Dm','Gm','A'],bar(b,t,s,ch){const c=C[this.prog[b%8]],half=(b%16)>=8;
+   const pat=[0,0,12,0,0,12,0,7];for(let i=0;i<8;i++)I.pulse(t+i*.5*s,c.b+12+pat[i],.22,i%4===0?.07:.045,i%2?.15:-.15);
+   const dv=ch===0?1:ch===3?1.1:.75;I.taiko(t,.4*dv);I.taiko(t+1.5*s,.18*dv);I.taiko(t+2*s,.32*dv);if(b%2)I.taiko(t+3.5*s,.2*dv);I.frame(t+s,.06);I.frame(t+3*s,.07);
+   if(ch>=2)for(let i=0;i<16;i++)I.tick(t+i*.25*s,i%4===0?.028:.014,i%2?.4:-.4);
+   if(ch===1){I.organ(t,c.n[0]-12,4*s,.028);I.organ(t,c.n[2]-12,4*s,.02)}else I.choir(t,c.n.map(x=>x-12),4*s,.04);
+   if(half)for(const [bt,m,d] of MOT[b%8]){const tt=t+bt*s;if(ch===0)I.harp(tt,m,.05);else if(ch===1)I.organ(tt,m,d*s,.028);else if(ch===2)I.bone(tt,m,.06);else I.brass(tt,[m],d*s*.8,.028)}
+   if(b%8===0)I.bell(t,74+(ch===1?12:0),.032);if(b%16===15)I.swell(t+2*s,2*s,.05)}},
+  boss:{bpm:128,prog:['Dm','Dm','Eb','Dm','Bb','A','Dm','Cd'],bar(b,t,s){const c=C[this.prog[b%8]];
+   for(let i=0;i<16;i++)I.pulse(t+i*.25*s,c.b+12+(i%4===2?12:0),.12,i%4===0?.065:.035,i%2?.2:-.2);
+   for(let i=0;i<8;i++)I.taiko(t+i*.5*s,i===0?.48:i===3||i===6?.36:.16);I.frame(t+s,.09);I.frame(t+3*s,.11);
+   for(let i=0;i<16;i++)I.tick(t+i*.25*s,.018,i%2?.4:-.4);
+   I.brass(t,c.n.map(x=>x-12),.8*s,.036);I.brass(t+1.5*s,c.n.map(x=>x-12),.4*s,.026);
+   if(b%2===0)I.choir(t,c.n,8*s,.045);if(b%4===0)I.boom(t,.38);
+   if(b%8>=4)for(const [bt,mm,d] of MOT[(b+2)%8])I.brass(t+bt*s,[mm-12],d*s*.7,.02)}}};
+ function tick(){if(!T||!ac||ac.state!=='running')return;const s=60/T.tr.bpm;let n=0;if(T.nx<ac.currentTime-.1)T.nx=ac.currentTime+.08;while(T.nx<ac.currentTime+.45&&n++<4){try{T.tr.bar(T.b,T.nx,s,T.v)}catch(e){console.warn('[music]',e)}T.nx+=4*s;T.b++}}
+ function fade(o,sec=1.6){const t=ac.currentTime;for(const x of [o.g,o.r]){x.gain.cancelScheduledValues(t);x.gain.setValueAtTime(Math.max(.0001,x.gain.value),t);x.gain.exponentialRampToValueAtTime(.0001,t+sec)}setTimeout(()=>{try{o.g.disconnect();o.r.disconnect()}catch(e){}},sec*1000+3000)}
+ function play(n,v=0){want=[n,v];if(!SFX.on){stop();return}if(!ensure())return;if(ac.state==='suspended')ac.resume();if(T&&T.n===n&&T.v===v)return;if(T)fade(T);
+  const t=ac.currentTime,g=ac.createGain(),r=ac.createGain();for(const x of [g,r]){x.gain.setValueAtTime(.0001,t);x.gain.exponentialRampToValueAtTime(1,t+1.8)}g.connect(bus);r.connect(rev);
+  T={n,v,tr:TR[n]||TR.hunt,g,r,b:0,nx:t+.12}}
+ function stop(){if(T&&ac)fade(T,.8);T=null}
+ return{play,stop,setCue(c){cue=c||''},get vol(){return vol},setVol(x){vol=x;try{localStorage.setItem('bloodmoon-mvol',x)}catch(e){}if(bus)bus.gain.value=vol*1.5},sync(){if(SFX.on&&want)play(want[0],want[1]);else{const w=want;stop();want=w}},get now(){return T&&T.n}};
+})();
+function bgmGame(){if(cineOn||TS>=0)return;try{MUS.play(boss?'boss':'hunt',boss?0:chapterOf(S.stage)%4)}catch(e){}}
 
 /* ========== 시작 ========== */
 // 시작 단계마다 따로 보호: 한 단계가 실패해도 게임 루프는 반드시 돈다
