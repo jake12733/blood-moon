@@ -1561,7 +1561,7 @@ function cineNext(){if(!CN)return;CN.tm.forEach(clearTimeout);CN.tm=[];CN.i++;co
  CN.fx=sc.fx||'ember';try{if(sc.sfx==='roar')SFX.roar();else if(sc.sfx==='ult')SFX.ult();else if(sc.sfx)SFX.whoosh(1.4)}catch(e){}
  const dur=sc.chap!==undefined?3600:1900+nl*1500+(sc.name?2400:0)+1300;CN.sAt=performance.now();CN.tm.push(setTimeout(cineNext,dur))}
 function cineEnd(){if(!CN)return;const d=CN.done,el=$('#cine'),me=CN;me.tm.forEach(clearTimeout);me.tm=[];cineOn=false;el.classList.add('out');
- setTimeout(()=>{if(CN===me){cancelAnimationFrame(me.raf);CN=null;el.className=''}},900);if(d)setTimeout(d,300)}
+ const fin=()=>{cancelAnimationFrame(me.raf);if(CN===me){CN=null;el.className=''}};setTimeout(fin,950);el.addEventListener('animationend',function f(ev){if(ev.target!==el)return;el.removeEventListener('animationend',f);fin()});if(d)setTimeout(d,300)}
 function cfxStart(){const c2=$('#cfx'),x=c2.getContext('2d'),P=[];let lt=performance.now();const fit=()=>{c2.width=innerWidth;c2.height=innerHeight};fit();const me=CN;
  const step=now=>{if(CN!==me)return;me.raf=requestAnimationFrame(step);const dt=Math.min(.05,(now-lt)/1000);lt=now;if(c2.width!==innerWidth||c2.height!==innerHeight)fit();const W=c2.width,H=c2.height;x.clearRect(0,0,W,H);
   const k=me.fx,want=k==='rain'?150:70;for(let i=0;i<4&&P.length<want;i++){if(k==='rain')P.push({k,x:rand(0,W*1.25),y:-30,vx:-140,vy:rand(750,1050),l:rand(14,28),a:rand(.2,.55)});else P.push({k,x:rand(0,W),y:H+10,vx:rand(-18,18),vy:-rand(25,85),r:rand(.8,2.6),a:rand(.35,.95),ph:rand(0,6)})}
