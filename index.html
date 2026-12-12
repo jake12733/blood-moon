@@ -318,6 +318,7 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
 .fbar span{position:relative;display:block;text-align:center;font:700 .66rem var(--cin);line-height:14px;text-shadow:0 1px 2px #000,0 0 4px #000}
 .fst{display:flex;flex-wrap:wrap;gap:4px 14px;font:600 .7rem var(--serif);color:var(--mut)}
 .fst b{color:var(--gold);font-family:var(--cin)}
+.froad{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.froad span{flex:1;min-width:64px;text-align:center;padding:5px 4px;border:1px solid color-mix(in srgb,var(--gc) 45%,transparent);border-radius:6px;font:600 .66rem var(--serif);color:#86706a;background:rgba(0,0,0,.25)}.froad span b{display:block;color:var(--gc);font-size:.74rem}.froad span.dn{background:color-mix(in srgb,var(--gc) 16%,transparent);color:#e8c27a}
 .fnote{margin-top:6px;font-size:.7rem;color:#86706a;line-height:1.5}
 .fnote b{color:#e8c27a}
 .fmax{font:900 .95rem var(--serif);color:#ff3b52;letter-spacing:.2em;text-shadow:0 0 12px rgba(255,59,82,.7)}
@@ -1471,10 +1472,11 @@ function charTab(el){const C=CH(),own=S.forms[C.id]||1,nx=formNext(C.id),sh=S.sh
  +`<div class="fpan" style="--gc:${nx?GR[nx.g].c:GR[6].c}"><div class="fh"><div><div class="fo">형 상 &nbsp;각 성</div><b>${C.name}</b><span style="color:${GR[own].c}">${GR[own].n} 형상</span></div>${nx?`<button class="buy fbtn" data-awk ${nx.ok?'':'disabled'}>${GR[nx.g].n} ${nx.ok?'각성':'봉인'}<small>파편 ${fmt(nx.need)}</small></button>`:'<span class="fmax">신화 도달</span>'}</div>`
  +(nx?`<div class="fbar"><i style="width:${Math.min(100,sh/nx.need*100).toFixed(1)}%"></i><span>${fmt(sh)} / ${fmt(nx.need)}</span></div>`:'')
  +`<div class="fst"><span>오늘 획득 <b>${td}/${DAY_MAX}</b></span><span>출석 ${d.att||0}/${DAY_CAP.att}</span><span>사냥 ${d.hunt||0}/${DAY_CAP.hunt}</span><span>의뢰 ${d.quest||0}/${DAY_CAP.quest}</span></div>`
- +`<div class="fnote">${nx?`신화까지 남은 파편 <b>${fmt(left)}</b> · 매일 최대로 모으면 약 <b>${Math.ceil(left/DAY_MAX)}일</b>`:'모든 형상을 각성했어요'} · 파편은 <b>장착 중인 클래스</b>에 쌓여요</div></div>`
- +`<div class="fgrid">`+[1,2,3,4,5,6].map(k=>{const on=C.g===k,ok=own>=k,nxt=nx&&nx.g===k;return`<button data-grade="${k}" class="ftile ${on?'on':''} ${ok?'':'lock'} ${nxt?'nxt':''}" style="--gc:${GR[k].c}" title="${GR[k].n} 형상${ok?'':' · 봉인'}"><img src="${apKey(C.id,C.sex,k)}.webp" onerror="this.src='${C.fb}.webp'"><span class="fl">${GR[k].n}</span>${ok?'':`<span class="fk">${nxt?Math.floor(Math.min(1,sh/nx.need)*100)+'%':'봉 인'}</span>`}</button>`}).join('')+'</div>'
+ +`<div class="froad">${[2,3,4,5,6].map(g=>{const dn=(S.mq||0)>FG_AT[g];return`<span class="${dn?'dn':''}" style="--gc:${GR[g].c}"><b>${GR[g].n}</b>메인 ${FG_AT[g]+1}${dn?' ✓':''}</span>`}).join('')}</div><div class="fnote">메인 퀘스트만 진행해도 <b>모든 클래스의 형상이 무료로</b> 열려요${nx&&FG_AT[nx.g]!==undefined?` · 다음 「${GR[nx.g].n}」: ${fgWhere(nx.g)} 클리어`:''}</div>`
+ +`<div class="fnote">${nx?`파편으로 더 빨리 열기 · 신화까지 남은 파편 <b>${fmt(left)}</b> · 매일 최대로 모으면 약 <b>${Math.ceil(left/DAY_MAX)}일</b>`:'모든 형상을 각성했어요'} · 파편은 <b>장착 중인 클래스</b>에 쌓여요</div></div>`
+ +`<div class="fgrid">`+[1,2,3,4,5,6].map(k=>{const on=C.g===k,ok=own>=k,nxt=nx&&nx.g===k;return`<button data-grade="${k}" class="ftile ${on?'on':''} ${ok?'':'lock'} ${nxt?'nxt':''}" style="--gc:${GR[k].c}" title="${GR[k].n} 형상${ok?'':' · '+fgWhere(k)+' 클리어 시 무료 각성'}"><img src="${apKey(C.id,C.sex,k)}.webp" onerror="this.src='${C.fb}.webp'"><span class="fl">${GR[k].n}</span>${ok?'':`<span class="fk">${nxt?Math.floor(Math.min(1,sh/nx.need)*100)+'%':'메인 '+(FG_AT[k]+1)}</span>`}</button>`}).join('')+'</div>'
  +CLASSES.map(c=>{const on=C.id===c.id,col=`rgb(${c.col})`,g=S.forms[c.id]||1,key=apKey(c.id,C.sex,g),n2=formNext(c.id);return`<div class="row" style="border-color:${on?col:'rgba(255,255,255,.07)'};${on?'box-shadow:0 0 16px rgba('+c.col+',.35)':''}"><div class="ri" style="padding:0;overflow:hidden;border-color:${col};background:radial-gradient(circle,rgba(${c.col},.25),#120608);width:52px;height:52px"><img src="${key}.webp" onerror="this.src='${c.file}.webp'" style="width:100%;height:100%;object-fit:cover;object-position:50% 15%"></div><div class="rt"><b style="color:${col}">${c.name}<i class="gchip" style="--gc:${GR[g].c};margin-left:7px;vertical-align:2px">${GR[g].n}</i><em>${c.en}</em></b><small>${n2?`형상 파편 ${fmt(S.shards[c.id]||0)}/${fmt(n2.need)}`:'신화 형상 각성 완료'}<br>${c.combo}</small></div><button class="buy" data-cls="${c.id}" ${on?'disabled':''}>${on?'사용 중':'선택'}</button></div>`}).join('')}
-function formLocked(g){const nx=formNext(S.cls);if(nx&&nx.g===g)toast(`<b>${GR[g].n} 형상</b> 봉인<small>파편 ${fmt(nx.have)}/${fmt(nx.need)}</small>`,GR[g].c);else toast(`<b>${GR[g].n} 형상</b> 봉인<small>이전 형상부터 차례로 각성해요</small>`,GR[g].c)}
+function formLocked(g){const nx=formNext(S.cls);if(nx&&nx.g===g)toast(`<b>${GR[g].n} 형상</b> 봉인<small>${fgWhere(g)} 클리어 시 무료 · 또는 파편 ${fmt(nx.have)}/${fmt(nx.need)}</small>`,GR[g].c);else toast(`<b>${GR[g].n} 형상</b> 봉인<small>${fgWhere(g)} 클리어 시 무료 각성</small>`,GR[g].c)}
 
 /* ---------- 무한 의뢰 ---------- */
 const QT={
@@ -1508,28 +1510,33 @@ const MAIN=[
  {t:'혈검 연마 Lv.5 달성',f:()=>L('atk'),n:5,u:'fam:bat'},
  {t:'권속 「흡혈 박쥐 떼」 소환',f:()=>F('bat'),n:1,u:'up:crit'},
  {t:'혈술 3회 시전',f:()=>S.casts||0,n:3,u:'up:gold'},
- {t:'1-5 보스 처치',f:()=>bestSt()-1,n:5,u:'k2'},
+ {t:'1-5 보스 처치',f:()=>bestSt()-1,n:5,u:'k2',fg:2},
  {t:'사냥꾼의 보법 Lv.5 달성',f:()=>L('spd'),n:5,u:'up:cdmg'},
  {t:'스테이지 1-10 도달',f:()=>bestSt(),n:10,u:'fam:wraith'},
  {t:'권속 「망령 기사」 소환',f:()=>F('wraith'),n:1,u:'up:tap'},
  {t:'급소 간파 Lv.10 달성',f:()=>L('crit'),n:10,u:'up:hp'},
- {t:'스테이지 1-15 도달',f:()=>bestSt(),n:15,u:'sk:moon'},
+ {t:'스테이지 1-15 도달',f:()=>bestSt(),n:15,u:'sk:moon',fg:3},
  {t:'몬스터 500마리 처치',f:()=>S.totalKills||0,n:500,u:'fam:ghast'},
  {t:'흡혈 박쥐 떼 Lv.25 달성',f:()=>F('bat'),n:25,u:'k3'},
- {t:'제 1장 돌파 (1-25 보스)',f:()=>bestSt()-1,n:25,u:'up:sdmg'},
+ {t:'제 1장 돌파 (1-25 보스)',f:()=>bestSt()-1,n:25,u:'up:sdmg',fg:4},
  {t:'첫 환생 · 피의 계약',f:()=>S.rebirths||0,n:1,u:'k4'},
  {t:'권속 「혈귀 무녀」 소환',f:()=>F('ghast'),n:1,u:'up:fam'},
  {t:'스테이지 2-10 도달',f:()=>bestSt(),n:35,u:'fam:lich'},
  {t:'스테이지 2-15 도달',f:()=>bestSt(),n:40,u:'up:cdr'},
- {t:'제 2장 돌파 (2-25 보스)',f:()=>bestSt()-1,n:50,u:'k5'},
+ {t:'제 2장 돌파 (2-25 보스)',f:()=>bestSt()-1,n:50,u:'k5',fg:5},
  {t:'권속 「뼈의 리치」 소환',f:()=>F('lich'),n:1,u:'fam:lord'},
  {t:'환생 3회',f:()=>S.rebirths||0,n:3,u:'up:boss'},
- {t:'제 3장 돌파 (3-25 보스)',f:()=>bestSt()-1,n:75,u:'k6'},
+ {t:'제 3장 돌파 (3-25 보스)',f:()=>bestSt()-1,n:75,u:'k6',fg:6},
  {t:'권속 「그림자 군주」 소환',f:()=>F('lord'),n:1,u:'fam:moon'},
  {t:'제 4장 돌파 · 혈월의 끝',f:()=>bestSt()-1,n:100,u:'end'}];
 // 이전 메인 목록(v1) — 기존 세이브 진행도 옮기기용
 const MAIN_V1=['k1','up:crit','up:gold','k2','up:cdmg','up:tap','up:hp','sk:moon','k3','up:sdmg','k4','up:fam','up:cdr','k5','up:boss','k6','end'];
 const UNL={};MAIN.forEach((m,i)=>UNL[m.u]=i);
+// 형상 무료 각성: 메인 퀘스트 단계마다 모든 클래스의 형상이 한 등급씩 열린다 (파편은 더 빨리 여는 지름길)
+const FG_AT={};MAIN.forEach((m,i)=>{if(m.fg)FG_AT[m.fg]=i});
+const mainFG=()=>{let g=1;MAIN.forEach((m,i)=>{if(m.fg&&(S.mq||0)>i)g=Math.max(g,m.fg)});return g};
+function formSync(){if(!S.forms)return 0;const g=mainFG();let up=0;for(const c of CLASSES)if((S.forms[c.id]||1)<g){S.forms[c.id]=g;up++}return up}
+const fgWhere=g=>FG_AT[g]===undefined?'':`메인 ${FG_AT[g]+1} 「${MAIN[FG_AT[g]].t}」`;
 const bestSt=()=>Math.max(S.best||1,S.maxStage||1);
 function unl(k){const i=UNL[k];return i===undefined||(S.mq||0)>i}
 const sdMul=()=>1+L('sdmg')*.1,cdrMul=()=>1-Math.min(30,L('cdr'))*.01;
@@ -1540,11 +1547,14 @@ function unlShort(u){if(u==='end')return'혈정 +5 · 칭호';if(u.startsWith('f
 function unlWhere(u){const i=UNL[u];return i===undefined?'':`메인 ${i+1} 「${MAIN[i].t}」 클리어 시`}
 let _mh='';
 function checkMain(){const el=$('#mq');if(!el)return;const m=MAIN[S.mq||0];if(!m){if(el.style.display!=='none')el.style.display='none';return}el.style.display='';const v=clamp(m.f(),0,m.n),done=v>=m.n;
- const hh=`<div class="qh">[메인 ${S.mq+1}] ${done?'클리어! 눌러서 받기':'진행 중'}</div><div class="qt">${m.t}</div><div class="qb"><i style="width:${(v/m.n*100).toFixed(1)}%"></i></div><div class="qp"><span>${fmt(v)}/${fmt(m.n)}</span><span class="qu">${unlShort(m.u)}</span></div>`;
+ const hh=`<div class="qh">[메인 ${S.mq+1}] ${done?'클리어! 눌러서 받기':'진행 중'}</div><div class="qt">${m.t}</div><div class="qb"><i style="width:${(v/m.n*100).toFixed(1)}%"></i></div><div class="qp"><span>${fmt(v)}/${fmt(m.n)}</span><span class="qu">${m.fg?GR[m.fg].n+' 형상 · ':''}${unlShort(m.u)}</span></div>`;
  if(hh!==_mh){_mh=hh;el.innerHTML=hh}el.classList.toggle('done',done)}
 function claimMain(){const m=MAIN[S.mq||0];if(!m||m.f()<m.n)return;try{SFX.fanfare()}catch(e){}const u=m.u;S.mq=(S.mq||0)+1;S.gold+=Math.max(50,goldDrop(S.maxStage)*20);if(u==='end')S.soul+=5;
  flashScr('rgba(255,90,110,.28)');const r=$('#mq').getBoundingClientRect(),vr=$('#view').getBoundingClientRect();for(let i=0;i<12;i++)coins.push({x:r.left-vr.left+r.width/2,y:r.top-vr.top+r.height/2,vx:rand(-220,220),vy:rand(-280,-80),t:0,d:rand(.3,.6)});
- save();renderSkills();renderList();checkMain();hudSoft();titleCheck();unlockShow(u)}
+ if(m.fg){formSync();save();formGift(m.fg,u)}else{save();renderSkills();renderList();checkMain();hudSoft();titleCheck();unlockShow(u)}}
+function formGift(g,u){const c=CH(),id=c.id;selectCls(id,g);renderSkills();checkMain();hudSoft();titleCheck();formBadge();try{SFX.awaken()}catch(e){}
+ const gc=GR[g].c;modal(`<div class="awk" style="--gc:${gc}"><div class="rays"></div><div class="o">메 인 &nbsp;보 상 &nbsp;· &nbsp;형 상 &nbsp;각 성</div><div class="aimg"><img src="${apKey(id,S.sex==='f'?'f':'m',g)}.webp" onerror="this.src='${clsOf(id).file}.webp'"></div><h2>${GR[g].n} 형상</h2><p>모든 클래스가 <b style="color:${gc}">${GR[g].n} 형상</b>으로 각성했어요 · 피해 <b>×${GMUL[g]}</b><br><small>추가 보상: ${unlShort(u)}${g<6?` · 다음 「${GR[g+1].n}」 형상은 ${fgWhere(g+1)} 클리어 시 무료`:' · 혈월의 정점, 신화의 형상에 닿았어요'}</small></p><button class="buy" data-close>받아들이기</button></div>`);
+ flashScr(`rgba(${GRC[g]},.5)`);shake=Math.max(shake||0,14)}
 function unlockShow(u){const C=CH();try{SFX.learn()}catch(e){}
  if(u[0]==='k'){const n=+u[1],sk=CSK[C.id][n-1];SFX.cast&&SFX.cast(n);
   modal(`<div class="awk" style="--gc:rgb(${GRC[n]})"><div class="rays"></div><div class="o">혈 술 &nbsp;습 득</div><div class="aimg sk"><img src="ic-${C.id}-${n}.webp" alt=""></div><h2>${sk.n}</h2><p>${sk.d}<br><small>재사용 ${sk.cd}초 · 모든 클래스의 ${n}번째 혈술이 열렸어요</small></p><button class="buy" data-close>받아들이기</button></div>`)}
@@ -1719,7 +1729,7 @@ function bgmGame(){if(cineOn||TS>=0)return;try{MUS.play(boss?'boss':'hunt',boss?
 // 시작 단계마다 따로 보호: 한 단계가 실패해도 게임 루프는 반드시 돈다
 const _bootErr=[];function _boot(n,f){try{f()}catch(e){console.error('[boot]',n,e);_bootErr.push(n+': '+(e&&e.message||e))}}
 _boot('설정',()=>{if(!S.cls){S.cls='blood';S.grade={hunter:1,leon:1,kain:2,gregor:3,wolhee:4,azrael:5,neferis:6}[S.char]||1}const qs=new URLSearchParams(location.search),qc=qs.get('cls');if(qc&&CLASSES.some(c=>c.id===qc))S.cls=qc;const qx=qs.get('sex');if(qx==='m'||qx==='f')S.sex=qx});
-_boot('형상',formInit);_boot('메인',mainInit);
+_boot('형상',formInit);_boot('메인',mainInit);_boot('메인형상',()=>{if(formSync())save()});
 _boot('등급',()=>{const qg=+new URLSearchParams(location.search).get('grade');if(qg>=1&&qg<=6&&formOwn(S.cls,qg))S.grade=qg});
 _boot('화면',resize);
 _boot('영웅',()=>{hero.max=heroMax();hero.hp=hero.max;if(!isFinite(hero.max)||hero.max<=0){hero.max=900;hero.hp=900}});
