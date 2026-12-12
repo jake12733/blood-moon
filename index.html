@@ -614,7 +614,7 @@ const QUESTS=[
 const DEF={gold:0,soul:0,stage:1,kills:0,maxStage:1,up:{},fam:{},cds:{},auto:true,lowfx:false,saved:Date.now(),rebirths:0,totalKills:0,q:0,casts:0,char:'hunter',cls:'blood',grade:1,sex:'m'};
 let S=load();
 function load(){try{const d=JSON.parse(localStorage.getItem('bloodmoon-save'));if(d)return{...DEF,...d,up:{...d.up},fam:{...d.fam},cds:{}}}catch(e){}return structuredClone(DEF)}
-function save(){S.saved=Date.now();localStorage.setItem('bloodmoon-save',JSON.stringify(S))}
+let _saveWarn=0;function save(){S.saved=Date.now();const _sj=JSON.stringify(S);try{localStorage.setItem('bloodmoon-save',_sj)}catch(e){try{localStorage.removeItem('bloodmoon-save-3dtest');localStorage.setItem('bloodmoon-save',_sj);return}catch(_){}console.warn('[save]',e);if(!_saveWarn++&&typeof toast==='function')toast('<b>저장 실패</b><small>브라우저 저장 공간이 가득 찼어요</small>','#ff6b7a')}}
 const L=id=>S.up[id]||0,F=id=>S.fam[id]||0;
 const soulMul=()=>1+S.soul*.1;
 function atkOf(l){return(6+l*3)*Math.pow(1.075,l)}
@@ -1610,12 +1610,20 @@ document.getElementById('tut').addEventListener('click',e=>{const b=e.target.clo
 addEventListener('resize',()=>{if(TS>=0)setTimeout(tutShow,60)});
 
 /* ========== 시작 ========== */
-{if(!S.cls){S.cls='blood';S.grade={hunter:1,leon:1,kain:2,gregor:3,wolhee:4,azrael:5,neferis:6}[S.char]||1}const qs=new URLSearchParams(location.search),qc=qs.get('cls'),qg=+qs.get('grade');if(qc&&CLASSES.some(c=>c.id===qc))S.cls=qc;formInit();mainInit();if(qg>=1&&qg<=6&&formOwn(S.cls,qg))S.grade=qg;const qx=qs.get('sex');if(qx==='m'||qx==='f')S.sex=qx}
-resize();hero.max=heroMax();hero.hp=hero.max;mapIdx=CHAPTERS[chapterOf(S.stage)%4].map;
-$('#fxBtn').classList.toggle('on',!S.lowfx);
-renderSkills();renderHud();renderList();offline();portUpd();formBadge();{const C=CH(),ti=document.querySelector('#title .th');if(ti){ti.onerror=()=>{ti.onerror=null;ti.src=C.fb+'.webp'};ti.src=C.file+'.webp'}}
-for(let i=0;i<4;i++)spawnMob();
+// 시작 단계마다 따로 보호: 한 단계가 실패해도 게임 루프는 반드시 돈다
+const _bootErr=[];function _boot(n,f){try{f()}catch(e){console.error('[boot]',n,e);_bootErr.push(n+': '+(e&&e.message||e))}}
+_boot('설정',()=>{if(!S.cls){S.cls='blood';S.grade={hunter:1,leon:1,kain:2,gregor:3,wolhee:4,azrael:5,neferis:6}[S.char]||1}const qs=new URLSearchParams(location.search),qc=qs.get('cls');if(qc&&CLASSES.some(c=>c.id===qc))S.cls=qc;const qx=qs.get('sex');if(qx==='m'||qx==='f')S.sex=qx});
+_boot('형상',formInit);_boot('메인',mainInit);
+_boot('등급',()=>{const qg=+new URLSearchParams(location.search).get('grade');if(qg>=1&&qg<=6&&formOwn(S.cls,qg))S.grade=qg});
+_boot('화면',resize);
+_boot('영웅',()=>{hero.max=heroMax();hero.hp=hero.max;if(!isFinite(hero.max)||hero.max<=0){hero.max=900;hero.hp=900}});
+_boot('맵',()=>{mapIdx=CHAPTERS[chapterOf(S.stage)%4].map});
+_boot('FX',()=>$('#fxBtn').classList.toggle('on',!S.lowfx));
+for(const [n,f] of [['혈술',renderSkills],['HUD',renderHud],['패널',renderList],['프로필',portUpd],['형상 알림',formBadge],['오프라인',offline]])_boot(n,f);
+_boot('타이틀',()=>{const C=CH(),ti=document.querySelector('#title .th');if(ti){ti.onerror=()=>{ti.onerror=null;ti.src=C.fb+'.webp'};ti.src=C.file+'.webp'}});
+_boot('몬스터',()=>{for(let i=0;i<4;i++)spawnMob()});
 requestAnimationFrame(loop);
+if(_bootErr.length){_errMsg='시작 오류 · '+_bootErr.join(' / ');setTimeout(()=>errShow(_errMsg),600);setTimeout(()=>{if(!_errRun)errShow('')},20000)}
 </script>
 </body>
 </html>
