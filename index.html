@@ -225,6 +225,9 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
 .mult button.on{border-color:var(--gold);color:var(--gold);background:rgba(232,194,122,.08)}
 .row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.07);border-radius:8px}
 .ri{width:40px;height:40px;flex:0 0 auto;border-radius:8px;background:radial-gradient(circle at 50% 40%,#3a0d14,#150608);border:1px solid #5a1420;padding:8px}
+.ri.ui{width:46px;height:46px;padding:2px;border-radius:10px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--ic) 32%,#1a0609),#0c0305 72%);border-color:color-mix(in srgb,var(--ic) 55%,#3a0d14);box-shadow:inset 0 0 10px rgba(0,0,0,.6),0 0 8px color-mix(in srgb,var(--ic) 18%,transparent)}
+.ri.ui svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--ic) 65%,transparent))}
+.row.ulock .ri.ui{filter:grayscale(.75) brightness(.7)}.row.ulock.nx .ri.ui{filter:grayscale(.3)}
 .rt{flex:1;min-width:0}
 .rt b{display:block;font:700 .9rem var(--serif)}
 .rt b em{font:700 .72rem var(--cin);color:var(--gold);font-style:normal;margin-left:6px}
@@ -615,6 +618,82 @@ const ICONS={
  slash:'<path d="M4 20C8 9 14 5 21 3c-5 4-9 9-12 17z" fill="#ff4659"/><path d="M7 18c3-6 7-10 12-13" stroke="#ffe0d0" stroke-width="1.2"/>',
  fang:'<path d="M5 5h14l-2 4-2 10-3-8-3 8-2-10z" fill="#e8dccb"/><path d="M9 11l1 6M15 11l-1 6" stroke="#c4142b" stroke-width="1.6"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24">${ICONS[k]||''}</svg>`;
+// 강화 전용 아이콘 (직접 그린 벡터 · 48×48)
+const UPI={
+ atk:{c:'#ff3b52',s:`<defs><linearGradient id="uAtkB" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#9a1022"/><stop offset=".5" stop-color="#d9d2cc"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="uAtkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a8"/><stop offset="1" stop-color="#a77a30"/></linearGradient></defs>
+ <path d="M40.5 4.5 43.5 7.5 20.5 30.5 16 32 17.5 27.5z" fill="url(#uAtkB)" stroke="#2a0508" stroke-width=".9" stroke-linejoin="round"/>
+ <path d="M41 6 19.5 27.5" stroke="#fff" stroke-opacity=".75" stroke-width=".9"/>
+ <path d="M31 13.5 27.5 17c-.5 2.3.6 3.4 1.6 3.9.1-1.5.8-2.4 1.8-2.8 1.1.9 2.2.6 2.6-.4-1.2-.6-1.9-1.8-2.5-4.2z" fill="#d1162f"/>
+ <path d="M11.5 25.5 22.5 36.5" stroke="url(#uAtkG)" stroke-width="3.6" stroke-linecap="round"/>
+ <path d="M16 32 8.5 39.5" stroke="#4a1a0c" stroke-width="3.8" stroke-linecap="round"/><path d="M14.6 33.4l-1.4 1.4m-1.4 1.4-1.4 1.4" stroke="#a77a30" stroke-width="1.2"/>
+ <circle cx="7" cy="41" r="2.8" fill="url(#uAtkG)" stroke="#5a3a12" stroke-width=".8"/><circle cx="17" cy="31" r="1.7" fill="#ff2a40" stroke="#ffd0d0" stroke-width=".5"/>
+ <path d="M26 33c1.3 2 1.9 3.1 1.9 3.9a1.9 1.9 0 0 1-3.8 0c0-.8.6-1.9 1.9-3.9z" fill="#ff2a40"/>
+ <path d="M44 14.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="#ffd27a"/><path d="M36.5 2l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="#fff4cf"/>`},
+ spd:{c:'#ff6a3d',s:`<defs><linearGradient id="uSpdB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a1420"/><stop offset="1" stop-color="#2a0508"/></linearGradient><linearGradient id="uSpdW" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#f3e6d2"/><stop offset="1" stop-color="#a8968a" stop-opacity=".2"/></linearGradient></defs>
+ <path d="M17 13C9 11.5 4.5 8 2.5 3.5 7 6.5 11.5 8 17 8.5z" fill="url(#uSpdW)"/><path d="M17 19C9 19.5 4 16.5 1.5 12.5 6.5 15 11.5 15 17 14z" fill="url(#uSpdW)"/><path d="M16.5 25C10 26.5 5.5 25 3 22 7.5 23 12 22 16.5 20z" fill="url(#uSpdW)"/>
+ <path d="M16 6h10v18c0 2 1.2 3.3 3.2 4.1l9.6 3.8c2.2.9 3.2 2.3 3.2 4.3V39H16.5c-1.4 0-2.5-1-2.5-2.4V28c2-2.3 2-5.5 2-8z" fill="url(#uSpdB)" stroke="#ff4659" stroke-width="1.1" stroke-linejoin="round"/>
+ <path d="M14 39h28v3.2c0 .9-.7 1.6-1.6 1.6H15.6c-.9 0-1.6-.7-1.6-1.6z" fill="#d8b46a"/><path d="M16 10h10M16 14h10" stroke="#d8b46a" stroke-width="1.3"/><path d="M29.5 29.5l2.2-2.6M33 31l2.2-2.6" stroke="#ff4659" stroke-width="1.2" stroke-linecap="round"/>
+ <path d="M30 6h14M34 11h11M38 16h7" stroke="#ff8a6a" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>`},
+ crit:{c:'#ffb340',s:`<defs><radialGradient id="uCrI" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe08a"/><stop offset=".45" stop-color="#ff7a2a"/><stop offset="1" stop-color="#8a0a18"/></radialGradient><radialGradient id="uCrE" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#3a0a10"/><stop offset="1" stop-color="#0d0204"/></radialGradient></defs>
+ <circle cx="24" cy="24" r="18" fill="none" stroke="#d8b46a" stroke-width="1.4" stroke-dasharray="7 4" opacity=".9"/>
+ <path d="M24 2v8M24 38v8M2 24h8M38 24h8" stroke="#d8b46a" stroke-width="2.2" stroke-linecap="round"/>
+ <path d="M8.5 24Q24 10 39.5 24 24 38 8.5 24z" fill="url(#uCrE)" stroke="#ff4659" stroke-width="1.4"/>
+ <circle cx="24" cy="24" r="7" fill="url(#uCrI)"/><ellipse cx="24" cy="24" rx="1.7" ry="5.6" fill="#140205"/>
+ <circle cx="26.3" cy="21.3" r="1.4" fill="#fff" opacity=".9"/><path d="M8.5 24Q24 10 39.5 24" fill="none" stroke="#ffd0b0" stroke-width=".6" opacity=".5"/>`},
+ cdmg:{c:'#e8dccb',s:`<defs><linearGradient id="uCdA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f0ea"/><stop offset=".6" stop-color="#9c9490"/><stop offset="1" stop-color="#4a4442"/></linearGradient><radialGradient id="uCdS" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#fff6e8"/><stop offset="1" stop-color="#b7a68f"/></radialGradient></defs>
+ <path d="M13.5 23.5a9.5 9.5 0 0 0-9.5 9.5c0 3.4 1.7 5.3 3.4 6.2V43h12.2v-3.8c1.7-.9 3.4-2.8 3.4-6.2a9.5 9.5 0 0 0-9.5-9.5z" fill="url(#uCdS)" stroke="#3a2a20" stroke-width=".8"/>
+ <ellipse cx="10.2" cy="33" rx="2.4" ry="2.7" fill="#5a0812"/><ellipse cx="16.8" cy="33" rx="2.4" ry="2.7" fill="#5a0812"/><circle cx="10.2" cy="33" r=".9" fill="#ff3b52"/><circle cx="16.8" cy="33" r=".9" fill="#ff3b52"/>
+ <path d="M13.5 36.5l-1.2 2.2h2.4z" fill="#3a2a20"/><path d="M10 41.5v1.5M12.5 41.5v1.5M15 41.5v1.5M17.5 41.5v1.5" stroke="#3a2a20" stroke-width=".8"/>
+ <path d="M37 45 22.5 8" stroke="#4a1a0c" stroke-width="3.2" stroke-linecap="round"/><path d="M33.4 35.8l2.6-1M31.6 31.2l2.6-1" stroke="#a77a30" stroke-width="1.2"/>
+ <path d="M21 4.5C31 2.5 41.5 8 44 19.5 38 16.8 31.5 16.6 26 18.8z" fill="url(#uCdA)" stroke="#1a0a08" stroke-width=".9" stroke-linejoin="round"/>
+ <path d="M21 4.5C31 2.5 41.5 8 44 19.5" fill="none" stroke="#d1162f" stroke-width="2.2" stroke-linecap="round"/><path d="M43.4 20.5c.9 1.6 1.2 2.6 1.2 3.2a1.3 1.3 0 0 1-2.6 0c0-.6.4-1.6 1.4-3.2z" fill="#ff2a40"/>`},
+ gold:{c:'#ffc94a',s:`<defs><linearGradient id="uGdC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset="1" stop-color="#b07a20"/></linearGradient><radialGradient id="uGdF" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff2c0"/><stop offset=".6" stop-color="#e0a83a"/><stop offset="1" stop-color="#8a5a14"/></radialGradient></defs>
+ <ellipse cx="17" cy="40" rx="11" ry="3.8" fill="url(#uGdC)" stroke="#6a4410" stroke-width=".8"/><ellipse cx="17" cy="35.5" rx="11" ry="3.8" fill="url(#uGdC)" stroke="#6a4410" stroke-width=".8"/><ellipse cx="17" cy="31" rx="11" ry="3.8" fill="url(#uGdC)" stroke="#6a4410" stroke-width=".8"/><ellipse cx="17" cy="26.5" rx="11" ry="3.8" fill="url(#uGdC)" stroke="#6a4410" stroke-width=".8"/>
+ <circle cx="33" cy="28" r="11" fill="url(#uGdF)" stroke="#6a4410" stroke-width="1"/><circle cx="33" cy="28" r="7.6" fill="none" stroke="#8a5a14" stroke-width="1.2"/>
+ <path d="M33 21.5c2.6 3.8 3.8 5.8 3.8 7.4a3.8 3.8 0 0 1-7.6 0c0-1.6 1.2-3.6 3.8-7.4z" fill="#c4142b" stroke="#6a0610" stroke-width=".6"/><circle cx="31.8" cy="28.6" r="1" fill="#ff9aa6"/>
+ <path d="M14 6c-1 4 .6 8 4 10.5M20 4c0 4 1.4 7.5 4.6 9.6M26 6.5c.6 3.2 2 5.4 4.4 6.6" stroke="#ff4659" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+ <path d="M42.5 12l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="#fff4cf"/><path d="M7 15l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="#ffd27a"/>`},
+ tap:{c:'#ff4659',s:`<defs><linearGradient id="uTpH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e8da"/><stop offset="1" stop-color="#b8968a"/></linearGradient><radialGradient id="uTpR" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff2a40" stop-opacity=".55"/><stop offset="1" stop-color="#ff2a40" stop-opacity="0"/></radialGradient></defs>
+ <circle cx="25" cy="26" r="21" fill="url(#uTpR)"/><circle cx="25" cy="26" r="19.5" fill="none" stroke="#ff4659" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>
+ <path d="M17 27V9.5a2 2 0 0 1 4 0V20h.6V6.5a2 2 0 0 1 4 0V20h.6V8a2 2 0 0 1 4 0v13h.6v-9a2 2 0 0 1 4 0v16c0 7-4.5 12-10.5 12-4.5 0-7.5-2.5-9.5-6.5l-4-7.5c-.8-1.5-.2-3 1.2-3.6 1.3-.5 2.6 0 3.3 1.3z" fill="url(#uTpH)" stroke="#3a1a14" stroke-width=".9" stroke-linejoin="round"/>
+ <path d="M19 7.6l2-1M23.6 4.6l2-1M28.2 6.1l2-1M32.8 10.1l2-1" stroke="#c4142b" stroke-width="1.6" stroke-linecap="round"/>
+ <path d="M25.8 23.5c2.4 3.4 3.5 5.3 3.5 6.7a3.5 3.5 0 0 1-7 0c0-1.4 1.1-3.3 3.5-6.7z" fill="#c4142b" stroke="#6a0610" stroke-width=".5"/><circle cx="24.7" cy="30.6" r=".9" fill="#ff9aa6"/>
+ <path d="M23.6 33.8a6 6 0 0 0 4.4 0" stroke="#c4142b" stroke-width=".8" fill="none" opacity=".7"/>
+ <path d="M21 40.5c1 1.6 1.5 2.5 1.5 3.1a1.5 1.5 0 0 1-3 0c0-.6.5-1.5 1.5-3.1z" fill="#ff2a40"/>`},
+ hp:{c:'#ff2a40',s:`<defs><linearGradient id="uHpS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5058"/><stop offset="1" stop-color="#1a1418"/></linearGradient><radialGradient id="uHpH" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ff9aa6"/><stop offset=".5" stop-color="#e8142e"/><stop offset="1" stop-color="#6a0610"/></radialGradient></defs>
+ <path d="M24 3 41 9.5V22c0 11.5-7.5 18.5-17 22.5C14.5 40.5 7 33.5 7 22V9.5z" fill="url(#uHpS)" stroke="#d8b46a" stroke-width="1.6" stroke-linejoin="round"/>
+ <path d="M24 6.5 38 12v10c0 9.5-6 15.5-14 19-8-3.5-14-9.5-14-19V12z" fill="none" stroke="#d8b46a" stroke-width=".7" opacity=".5"/>
+ <path d="M24 35C13.5 28 13 20.5 18 18.2c2.8-1.3 5 .1 6 2.2 1-2.1 3.2-3.5 6-2.2 5 2.3 4.5 9.8-6 16.8z" fill="url(#uHpH)" stroke="#2a0306" stroke-width=".8"/>
+ <path d="M12 26.5h6l2-3.5 3 7 2.5-5 1.5 1.5h9" fill="none" stroke="#ffe0e4" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/><circle cx="19.8" cy="21" r="1.4" fill="#fff" opacity=".7"/>`},
+ sdmg:{c:'#ff7a2a',s:`<defs><linearGradient id="uSdF" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c4142b"/><stop offset=".6" stop-color="#ff6a2a"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs>
+ <circle cx="24" cy="25" r="19" fill="none" stroke="#ff4659" stroke-width="1.2" stroke-dasharray="2 2.5" opacity=".8"/><circle cx="24" cy="25" r="15.5" fill="none" stroke="#d8b46a" stroke-width=".9" opacity=".7"/>
+ <path d="M24 10.5 36.6 32.3H11.4zM24 39.5 11.4 17.7h25.2z" fill="none" stroke="#ff4659" stroke-width="1" opacity=".55"/>
+ <path d="M24 8c2.2 6 8.5 8.5 8.5 17.5a8.5 8.5 0 0 1-17 0c0-4.8 2.6-7.3 4-10 .5 3 1.6 4.4 3 5C21.5 16.5 21.5 12.5 24 8z" fill="url(#uSdF)" stroke="#5a0610" stroke-width=".7"/>
+ <path d="M24 20c1.2 3 4 4.6 4 8.2a4 4 0 0 1-8 0c0-2.4 1.6-3.7 2.2-5 .5 1.2 1 1.6 1.7 1.8-.6-1.8-.4-3.4.1-5z" fill="#ffe7a0"/>
+ <circle cx="24" cy="6" r="1.4" fill="#ffd27a"/><circle cx="43" cy="25" r="1.4" fill="#ffd27a"/><circle cx="5" cy="25" r="1.4" fill="#ffd27a"/><circle cx="24" cy="44" r="1.4" fill="#ffd27a"/>`},
+ fam:{c:'#c58aff',s:`<defs><radialGradient id="uFmM" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#ff5a6a"/><stop offset=".7" stop-color="#8a0a1c"/><stop offset="1" stop-color="#3a0510" stop-opacity="0"/></radialGradient></defs>
+ <circle cx="24" cy="21" r="15" fill="url(#uFmM)"/>
+ <path d="M21 23C16 16.5 9 15.5 2.5 17.5c3 2 4.3 5 4.3 8.4 2-2.2 5-2.4 6.5-.2 1.3-2.3 4.3-2.3 5.6.8 1-2.2 1.9-2.4 2.6-1.7zM27 23c5-6.5 12-7.5 18.5-5.5-3 2-4.3 5-4.3 8.4-2-2.2-5-2.4-6.5-.2-1.3-2.3-4.3-2.3-5.6.8-1-2.2-1.9-2.4-2.6-1.7z" fill="#160306" stroke="#c58aff" stroke-width=".9" stroke-linejoin="round"/>
+ <path d="M24 33c-3.4-2-4.4-6.4-3.2-10.2L18.6 18l3.6 2c1.2-.6 2.4-.6 3.6 0l3.6-2-2.2 4.8c1.2 3.8.2 8.2-3.2 10.2z" fill="#160306" stroke="#c58aff" stroke-width=".9" stroke-linejoin="round"/>
+ <circle cx="22.6" cy="24" r=".95" fill="#ffd27a"/><circle cx="25.4" cy="24" r=".95" fill="#ffd27a"/>
+ <path d="M8 38c1.2-.8 2.2-.8 3 .2.8-1 1.8-1 3-.2-.6 1.6-1.7 2.4-3 2.4S8.6 39.6 8 38zM34 38c1.2-.8 2.2-.8 3 .2.8-1 1.8-1 3-.2-.6 1.6-1.7 2.4-3 2.4s-2.4-.8-3-2.4zM21 42c1.2-.8 2.2-.8 3 .2.8-1 1.8-1 3-.2-.6 1.6-1.7 2.4-3 2.4s-2.4-.8-3-2.4z" fill="#c58aff" opacity=".85"/>`},
+ cdr:{c:'#7ab8ff',s:`<defs><linearGradient id="uCrG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".05"/><stop offset="1" stop-color="#ffffff" stop-opacity=".18"/></linearGradient><linearGradient id="uCrF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset="1" stop-color="#a77a30"/></linearGradient></defs>
+ <path d="M38 9.5A19 19 0 0 1 41.5 33" fill="none" stroke="#7ab8ff" stroke-width="1.8" stroke-linecap="round"/><path d="M43.8 30.2 41.4 34.6l-4.4-2.3" fill="none" stroke="#7ab8ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M10 38.5A19 19 0 0 1 6.5 15" fill="none" stroke="#7ab8ff" stroke-width="1.8" stroke-linecap="round" opacity=".6"/>
+ <path d="M15 9h18c0 8-7 12-7 15s7 7 7 15H15c0-8 7-12 7-15s-7-7-7-15z" fill="url(#uCrG)" stroke="#e8dccb" stroke-width="1.1" stroke-linejoin="round"/>
+ <path d="M17.6 12.5h12.8c-1 4-4.8 6.8-6.4 9.5-1.6-2.7-5.4-5.5-6.4-9.5z" fill="#c4142b"/><path d="M24 22v12.5" stroke="#ff3b52" stroke-width="1.1" stroke-dasharray="1.6 1.2"/>
+ <path d="M16.6 38c1.6-4.4 4.6-6.6 7.4-6.6s5.8 2.2 7.4 6.6z" fill="#c4142b"/>
+ <rect x="11.5" y="5" width="25" height="4" rx="1.6" fill="url(#uCrF)" stroke="#5a3a12" stroke-width=".6"/><rect x="11.5" y="39" width="25" height="4" rx="1.6" fill="url(#uCrF)" stroke="#5a3a12" stroke-width=".6"/>
+ <path d="M13.2 9v30M34.8 9v30" stroke="#a77a30" stroke-width="1.5"/>`},
+ boss:{c:'#ffb340',s:`<defs><linearGradient id="uBsC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset=".6" stop-color="#d89a30"/><stop offset="1" stop-color="#7a4a10"/></linearGradient><linearGradient id="uBsD" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#b8b0ac"/><stop offset="1" stop-color="#6a6260"/></linearGradient></defs>
+ <path d="M7 35 5 15.5l9.5 8L24 10l9.5 13.5 9.5-8L41 35z" fill="url(#uBsC)" stroke="#5a3a12" stroke-width="1" stroke-linejoin="round"/>
+ <rect x="6.5" y="35" width="35" height="6" rx="1.5" fill="url(#uBsC)" stroke="#5a3a12" stroke-width="1"/>
+ <circle cx="5" cy="15" r="2" fill="#ffe7a0"/><circle cx="24" cy="9.5" r="2.2" fill="#ffe7a0"/><circle cx="43" cy="15" r="2" fill="#ffe7a0"/>
+ <circle cx="15" cy="38" r="1.7" fill="#4aa8ff"/><circle cx="24" cy="38" r="2" fill="#ff2a40"/><circle cx="33" cy="38" r="1.7" fill="#4aa8ff"/><path d="M24 22.5l3 4.5-3 4.5-3-4.5z" fill="#c4142b" stroke="#ffd0d0" stroke-width=".5"/>
+ <path d="M44.5 2.5 46 4 25 27.5l-3.6 1.2 1.2-3.6z" fill="url(#uBsD)" stroke="#1a0a08" stroke-width=".8" stroke-linejoin="round"/>
+ <path d="M18.6 21.6l7.8 7.8" stroke="#2a0a0c" stroke-width="2.8" stroke-linecap="round"/><path d="M22 28.5 15.5 35" stroke="#4a1a0c" stroke-width="3" stroke-linecap="round"/><circle cx="14.4" cy="36.2" r="2" fill="#d8b46a" stroke="#5a3a12" stroke-width=".6"/>
+ <path d="M27.5 30c1.3 2 1.9 3.1 1.9 3.9a1.9 1.9 0 0 1-3.8 0c0-.8.6-1.9 1.9-3.9z" fill="#ff2a40"/>`}};
+const upIcon=id=>{const u=UPI[id];return u?`<div class="ri ui" style="--ic:${u.c}"><svg viewBox="0 0 48 48">${u.s}</svg></div>`:''};
 const GR=[{n:'기본',c:'#c9b8a6'},{n:'일반',c:'#9aa0a6'},{n:'고급',c:'#4fd17a'},{n:'희귀',c:'#4aa8ff'},{n:'영웅',c:'#b46bff'},{n:'전설',c:'#ffb340'},{n:'신화',c:'#ff3b52'}];
 const GMUL=[1,1,1.4,2,3,5,8];
 const CLASSES=[
@@ -968,7 +1047,7 @@ function renderList(soft){const el=$('#list');
  if(tab==='up'||tab==='fam'){const arr=tab==='up'?UPS:FAMS,store=tab==='up'?S.up:S.fam;
   if(soft&&el.dataset.tab===tab){arr.forEach(it=>{const l=store[it.id]||0,n=mult==='max'?maxAfford(it,l):mult,c=bulkCost(it,l,n),b=el.querySelector(`[data-buy="${it.id}"]`);if(!b)return;const mx=it.max&&l>=it.max;b.disabled=mx||S.gold<c;b.innerHTML=mx?'MAX':`<i class="cur cg"></i>${fmt(c)}<small>골드${n>1?' ×'+n:''}</small>`});return}
   el.dataset.tab=tab;
-  el.innerHTML=`<div class="mult">${[1,10,50,'max'].map(m=>`<button data-mult="${m}" class="${mult===m?'on':''}">${m==='max'?'최대':'×'+m}</button>`).join('')}</div>`+arr.filter(it=>unl((tab==='up'?'up:':'fam:')+it.id)).map(it=>{const l=store[it.id]||0;return`<div class="row"><div class="ri">${svg(it.icon)}</div><div class="rt"><b>${it.name}<em>Lv.${l}</em></b><small>${tab==='up'?it.desc(l):`${it.desc} · 초당 피해 ${fmt(it.dps*Math.max(1,l)*(1+Math.floor(l/25)*.5)*dmgMul())}${l?'':' (소환 시)'}`}</small></div><button class="buy" data-buy="${it.id}"></button></div>`}).join('')+upLocked();renderList(true)}
+  el.innerHTML=`<div class="mult">${[1,10,50,'max'].map(m=>`<button data-mult="${m}" class="${mult===m?'on':''}">${m==='max'?'최대':'×'+m}</button>`).join('')}</div>`+arr.filter(it=>unl((tab==='up'?'up:':'fam:')+it.id)).map(it=>{const l=store[it.id]||0;return`<div class="row">${tab==='up'&&UPI[it.id]?upIcon(it.id):`<div class="ri">${svg(it.icon)}</div>`}<div class="rt"><b>${it.name}<em>Lv.${l}</em></b><small>${tab==='up'?it.desc(l):`${it.desc} · 초당 피해 ${fmt(it.dps*Math.max(1,l)*(1+Math.floor(l/25)*.5)*dmgMul())}${l?'':' (소환 시)'}`}</small></div><button class="buy" data-buy="${it.id}"></button></div>`}).join('')+upLocked();renderList(true)}
  else if(tab==='char'){el.dataset.tab=tab;charTab(el)}
   else if(tab==='skill'){el.dataset.tab=tab;const C0=CH();el.innerHTML=CSK[C0.id].map((sk,i)=>{const n=i+1,lock=!kOk(n);return`<div class="row" style="--gc:${GRC[n]};${lock?'opacity:.55':''}"><div class="kic" style="background-image:url(ic-${C0.id}-${n}.webp)"></div><div class="rt"><b><span class="gtag">${GNM[n]}</span>${sk.n}<em>재사용 ${sk.cd}초</em></b><small>${sk.d}${lock?` · <b style="color:rgb(${GRC[n]})">${unlWhere('k'+n)} 습득</b>`:''}</small></div><button class="buy" data-use="k${n}" ${lock?'disabled':''}>시전</button></div>`}).join('')+`<div class="row"><div class="rt"><small>뱀피르 ${C0.name||''} 스킬을 바탕으로 등급별 6종을 구성했어요 · <a href="skills.html?cls=${C0.id}" style="color:var(--gold)">스킬 도감 보기 →</a></small></div></div>`+SKILLS.map((sk,si)=>`<div class="row"><div class="ri">${svg(sk.icon)}</div><div class="rt"><b>${skName(sk.id)}<em>재사용 ${sk.cd}초</em></b><small>${sk.desc}${unl('sk:'+sk.id)?'':` · ${unlWhere('sk:'+sk.id)} 습득`}</small></div><button class="buy" data-use="${sk.id}" ${unl('sk:'+sk.id)?'':'disabled'}>시전</button></div>`).join('')+`<div class="row"><div class="ri">${svg('moon')}</div><div class="rt"><b>자동 시전</b><small>재사용 대기가 끝나면 혈술을 자동으로 사용해요</small></div><button class="buy" id="autoToggle">${S.auto?'켜짐':'꺼짐'}</button></div>`}
  else{el.dataset.tab=tab;const g=soulGain();
@@ -1710,7 +1789,7 @@ function unlockShow(u){const C=CH();try{SFX.learn()}catch(e){}
   setTimeout(()=>{const b=document.querySelector(`[data-buy="${f.id}"]`);const row=b&&b.closest('.row');if(row){row.classList.add('newu');row.scrollIntoView({block:'nearest',behavior:'smooth'})}},60)}
  else if(u.startsWith('up:')){const it=UPS.find(x=>'up:'+x.id===u);tab='up';renderList();showCard('강 화 해 금',it.name,'강화 탭에서 바로 올릴 수 있어요',2600);setTimeout(()=>{const b=document.querySelector(`[data-buy="${it.id}"]`);const row=b&&b.closest('.row');if(row){row.classList.add('newu');row.scrollIntoView({block:'nearest',behavior:'smooth'})}},60)}
  else cine(STORY.ending,()=>showCard('메 인  완 결','혈월의 끝을 보았다','레드다이아 +5 · 칭호 「혈월의 끝을 본 자」',3400))}
-function upLocked(){const P=tab==='fam'?'fam:':'up:',arr=tab==='fam'?FAMS:UPS;return arr.filter(it=>!unl(P+it.id)).sort((a,b)=>UNL[P+a.id]-UNL[P+b.id]).map((it,i)=>`<div class="row ulock ${i===0?'nx':''}"><div class="ri">${svg(it.icon)}</div><div class="rt"><b>${it.name}<em>봉인</em></b><small>${unlWhere(P+it.id)} ${P==='fam:'?'계약 가능':'해금'}</small></div><button class="buy" disabled>${i===0?'다음 해금':'봉 인'}</button></div>`).join('')}
+function upLocked(){const P=tab==='fam'?'fam:':'up:',arr=tab==='fam'?FAMS:UPS;return arr.filter(it=>!unl(P+it.id)).sort((a,b)=>UNL[P+a.id]-UNL[P+b.id]).map((it,i)=>`<div class="row ulock ${i===0?'nx':''}">${P==='up:'&&UPI[it.id]?upIcon(it.id):`<div class="ri">${svg(it.icon)}</div>`}<div class="rt"><b>${it.name}<em>봉인</em></b><small>${unlWhere(P+it.id)} ${P==='fam:'?'계약 가능':'해금'}</small></div><button class="buy" disabled>${i===0?'다음 해금':'봉 인'}</button></div>`).join('')}
 document.getElementById('mq').addEventListener('click',claimMain);
 
 /* ========== 시네마틱 · 스토리 ========== */
