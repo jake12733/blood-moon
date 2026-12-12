@@ -1061,7 +1061,7 @@ function drawMob(m){const t=MT[m.type],img=IMG[t.img];let x=m.x,y=m.y,rot=0,sy=1
 
 /* ========== 루프 ========== */
 let last=performance.now(),uiT=0,saveT=0;
-function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/1000);last=now;perfTick(now);try{if(hitStop>0){hitStop-=dt;dt*=hitStop>.2?.07:.015}update(dt);render();}catch(e){loopErr(e);return}
+function loop(now){requestAnimationFrame(loop);let dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;perfTick(now);try{if(hitStop>0){hitStop-=dt;dt*=hitStop>.2?.07:.015}update(dt);render();}catch(e){loopErr(e);return}
  uiT+=dt;if(uiT>.2){uiT=0;hudSoft();tickSkills();$('#dpsT').textContent=fmt(heroDps()+famDps());$('#hpB').style.width=clamp(hero.hp/hero.max*100,0,100)+'%';$('#hpT').textContent=`${fmt(Math.max(0,Math.round(hero.hp)))}/${fmt(hero.max)}`;if(tab==='up'||tab==='fam')renderList(true);if(Math.random()<.25)checkQuest()}
  saveT+=dt;if(saveT>5){saveT=0;save()}}
 
