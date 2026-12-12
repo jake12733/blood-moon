@@ -237,6 +237,31 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
 .shopH{background:radial-gradient(ellipse at 0 50%,rgba(255,107,122,.18),transparent 60%)}
 .buy.dbuy:not([disabled]){border-color:#c4142b;background:linear-gradient(180deg,#4a0a14,#22050a)}
 #bufs{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}#bufs .bf{display:flex;align-items:center;gap:3px;padding:2px 8px 2px 3px;border-radius:12px;background:rgba(0,0,0,.6);font:700 .7rem var(--cin);border:1px solid}#bufs .bf.r{color:#ff8a98;border-color:rgba(255,59,82,.5)}#bufs .bf.g{color:#ffd27a;border-color:rgba(255,201,74,.5)}#bufs .si{width:18px;height:18px}
+#menu{left:14px;top:86px;display:flex;flex-direction:column;gap:10px;pointer-events:auto;z-index:6}
+.mb{position:relative;width:52px;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;cursor:pointer;color:#f0e4da;font:700 .64rem var(--serif);letter-spacing:.1em;padding:0}
+.mb .si{width:46px;height:46px;padding:4px;border-radius:13px;background:radial-gradient(circle at 50% 38%,rgba(110,16,30,.95),rgba(14,4,6,.95));border:1px solid rgba(232,194,122,.4);box-shadow:0 3px 10px rgba(0,0,0,.7),inset 0 0 10px rgba(0,0,0,.5);transition:transform .15s}
+.mb:hover .si{transform:translateY(-2px)}.mb span{text-shadow:0 1px 3px #000,0 0 6px #000}
+.mb.rd::after{content:'';position:absolute;top:-2px;right:1px;width:11px;height:11px;border-radius:50%;background:#ff3b52;border:2px solid #1a0508;box-shadow:0 0 8px #ff3b52;animation:blink 1.2s infinite}
+.mb.lock .si{filter:grayscale(.85) brightness(.6)}
+#mbox .mlist .buy{width:auto;min-width:84px;padding:8px 10px;flex:none}#mbox .mlist .dgb .buy{min-width:74px;padding:6px 8px}#mbox .buy.ghost{background:none;border-color:rgba(255,255,255,.14);color:#a89088}.mwin .shd{--tc:#ff6b7a;display:inline-block}.mwin .mlist .ri{flex:none}
+#mbox.wide{width:min(660px,100%);max-height:90vh;overflow-y:auto;padding:24px 18px}
+.mwin p{margin:6px 0}.mtabs{display:flex;gap:6px;margin:12px 0 4px}.mtabs button{flex:1;position:relative;padding:9px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.4);color:var(--mut);font:700 .86rem var(--serif);letter-spacing:.2em;cursor:pointer}
+.mtabs button.on{color:#fff;border-color:#c4142b;background:linear-gradient(180deg,#4a0a14,#22050a)}.mtabs i{position:absolute;top:-6px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff3b52;color:#fff;font:800 .66rem/18px var(--cin);font-style:normal;letter-spacing:0}
+.mhint{font-size:.72rem;color:var(--mut);text-align:right}
+.mlist{display:grid;gap:8px;text-align:left;margin-top:8px}
+.mlist .row{margin:0}.msr.dn{opacity:.5}.mbar{position:relative;height:13px;margin:5px 0 3px;border-radius:7px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.08);overflow:hidden}
+.mbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#7a0a1c,#ff4659);box-shadow:0 0 8px #ff4659}.mbar span{position:relative;display:block;text-align:center;font:700 .6rem/12px var(--cin);text-shadow:0 1px 2px #000}
+.rw{display:flex;flex-wrap:wrap;gap:8px;font:700 .7rem var(--cin);color:#e8dccb;align-items:center}.rw span{display:inline-flex;align-items:center;gap:3px}.rw .si{width:16px;height:16px}.rw .cur{transform:scale(.85)}
+.mfoot{display:flex;gap:8px;margin-top:14px}.mfoot .buy{flex:1;width:auto!important}
+.atg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 4px}
+.atc{position:relative;padding:10px 6px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,#1a0a0d,#0c0406);min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.atc.a7{grid-column:span 2;border-color:rgba(255,107,122,.5);background:radial-gradient(ellipse at 50% 0,rgba(196,20,43,.3),transparent 70%),#12060a}
+.atd{font:700 .7rem var(--serif);letter-spacing:.2em;color:#cfa86a}.atr{display:flex;flex-direction:column;align-items:center;gap:3px;font:700 .72rem var(--cin)}.atr span{display:inline-flex;align-items:center;gap:3px}.atr .si{width:16px;height:16px}
+.atc.now{border-color:#ffd27a;box-shadow:0 0 16px rgba(255,210,122,.45);animation:fglow 1.4s infinite;--gc:#ffd27a}.atc.got{opacity:.55}.ats{position:absolute;inset:0;display:grid;place-items:center;font-size:2rem;color:#ff3b52;text-shadow:0 0 10px #ff3b52;transform:rotate(-12deg)}
+.dgr .rt small{display:block}.dgb{display:flex;flex-direction:column;gap:6px}.dgb .buy{min-width:74px;padding:6px 8px}
+.dgv{display:flex;justify-content:center;margin:14px 0}.dgv .ri{width:84px;height:84px;padding:6px}.dgbar{height:12px;border-radius:6px;background:rgba(0,0,0,.6);overflow:hidden;border:1px solid rgba(255,255,255,.1)}.dgbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7a0a1c,#ff4659,#ffd27a);animation:dgfill 1.4s ease-out forwards}@keyframes dgfill{to{width:100%}}
+.dgfight .dgv .ri{animation:dgshake .18s infinite alternate}@keyframes dgshake{to{transform:translate(2px,-2px) rotate(2deg)}}
+@media(max-width:760px){#menu{left:auto;right:8px;top:118px;gap:8px}.mb{width:44px}.mb .si{width:40px;height:40px}.atg{grid-template-columns:repeat(3,1fr)}.atc.a7{grid-column:span 3}}
 .ri.ui{width:46px;height:46px;padding:2px;border-radius:10px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--ic) 32%,#1a0609),#0c0305 72%);border-color:color-mix(in srgb,var(--ic) 55%,#3a0d14);box-shadow:inset 0 0 10px rgba(0,0,0,.6),0 0 8px color-mix(in srgb,var(--ic) 18%,transparent)}
 .ri.ui svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--ic) 65%,transparent))}
 .row.ulock .ri.ui{filter:grayscale(.75) brightness(.7)}.row.ulock.nx .ri.ui{filter:grayscale(.3)}
@@ -553,6 +578,7 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
     <button class="hud" id="bossBtn">⚔ 보스 재도전</button>
     <div class="hud" id="bot"><div class="bar hp"><i id="hpB"></i><span id="hpT">HP</span></div><div class="orb"><i id="orbB"></i><span id="orbT">0%<small>WAVE</small></span></div><div class="bar ex"><i id="exB"></i><span id="exT">EXP</span></div></div>
     <div class="hud" id="sk"></div>
+    <div class="hud" id="menu"><button class="mb" data-menu="att"><span>출석</span></button><button class="mb" data-menu="mis"><span>미션</span></button><button class="mb" data-menu="dg"><span>던전</span></button></div>
     <div class="hud" id="fx"><button class="mini on" id="sndBtn" title="사운드 켜기/끄기"></button><button class="mini" id="fxBtn" title="그래픽 효과"></button><button class="mini" id="tutBtn" title="튜토리얼 다시 보기"></button><button class="mini" id="cloudBtn" title="계정 연동 · 개인 DB 저장"></button></div>
     <div id="card"><div class="o" id="cardO"></div><div class="ln"></div><h2 id="cardH"></h2><div class="ln"></div><p id="cardS"></p></div>
     <div id="fade"></div>
@@ -890,6 +916,7 @@ const SHOP=[
  {id:'recharge',n:'혈술 재충전',up:'cdr',d:()=>'모든 혈술의 재사용 대기를 즉시 초기화',c:()=>1,go:()=>{for(const k in S.cds)S.cds[k]=0;renderSkills();return'혈술 재충전 완료'}},
  {id:'rage',n:'광란의 물약',ic:'potR',d:()=>`30분 동안 모든 피해 ×2${bufOn('atk')?` · 남은 시간 ${bufLeft('atk')}분 (사면 연장)`:''}`,c:()=>6,go:()=>{bufAdd('atk');return'30분 동안 피해 ×2'}},
  {id:'midas',n:'황금의 물약',ic:'potG',d:()=>`30분 동안 골드 획득 ×2${bufOn('gold')?` · 남은 시간 ${bufLeft('gold')}분 (사면 연장)`:''}`,c:()=>6,go:()=>{bufAdd('gold');return'30분 동안 골드 ×2'}},
+ {id:'ticket',n:'던전 입장권',ic:'m_dg',req:()=>dgOpen(),rq:'메인 5 클리어 후 던전과 함께 열려요',d:()=>'모든 던전 입장권 +1장 (오늘만)',c:()=>3,go:()=>{dgRoll();DGS.forEach(x=>S.dg.t[x.id]++);return'던전 입장권 +1장씩'}},
  {id:'bless',perm:1,max:50,n:'혈월의 축복',ic:'bless',d:l=>`모든 피해 +${l*10}% → +${(l+1)*10}%`,c:l=>Math.round(15*Math.pow(1.45,l))},
  {id:'offT',perm:1,max:4,n:'사냥꾼의 직감',ic:'offclock',d:l=>`오프라인 보상 최대 ${8+l*2}시간 → ${8+(l+1)*2}시간`,c:l=>20*Math.pow(2,l)},
  {id:'offE',perm:1,max:5,n:'약탈 본능',up:'gold',d:l=>`오프라인 보상 효율 ${50+l*10}% → ${50+(l+1)*10}%`,c:l=>Math.round(15*Math.pow(1.8,l))},
@@ -902,12 +929,88 @@ function shopTab(el){if(dayRoll())attend();const d=S.day||{};
  el.innerHTML=`<div class="reb shopH">${siIcon('t_shop').replace('ri ui','ri ui rbi')}<div style="flex:1"><h3>혈월의 상점</h3><p>사냥 중 가끔 떨어지는 <b style="color:#ff6b7a">레드다이아</b>로 모든 물건을 살 수 있어요. 레드다이아는 써도 <b>환생 보너스(피해·골드)</b>는 줄지 않아요.<br>보유 <b style="color:var(--txt)">${fmt(S.soul)}</b> · 오늘 사냥 획득 <b style="color:var(--txt)">${d.dia||0}/${DIA_CAP}</b> · 그 밖에 보스 처치, 메인·서브 퀘스트, 환생으로도 얻어요</p></div></div>
  <div class="shsec">소 모 품</div>${SHOP.filter(x=>!x.perm).map(shopRow).join('')}<div class="shsec">영 구 &nbsp;강 화 <small>환생해도 유지</small></div>${SHOP.filter(x=>x.perm).map(shopRow).join('')}`}
 function shopBuy(id){const it=SHOP.find(x=>x.id===id);if(!it)return;const l=SH(id);if(it.req&&!it.req())return;if(it.perm&&l>=it.max)return;const c=it.perm?it.c(l):it.c();if(S.soul<c){toast(`<b>레드다이아가 부족해요</b><small>${fmt(c-S.soul)}개 더 필요해요 · 사냥과 보스에서 얻을 수 있어요</small>`);return}
- S.soul-=c;let msg='';if(it.perm){S.shop=S.shop||{};S.shop[id]=l+1;msg=it.d(l).split('→')[1]?.trim()||'강화 완료';if(id==='bossT'&&boss)bossT+=5}else msg=it.go();
+ S.soul-=c;S.shopN=(S.shopN||0)+1;let msg='';if(it.perm){S.shop=S.shop||{};S.shop[id]=l+1;msg=it.d(l).split('→')[1]?.trim()||'강화 완료';if(id==='bossT'&&boss)bossT+=5}else msg=it.go();
  try{SFX.buy()}catch(e){}save();hudSoft();renderList();bufHud();
  toast(`${'<i class="cur cd"></i>'}<b>${it.n}</b><small>${msg} · 레드다이아 -${fmt(c)}</small>`,'#ff6b7a')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-shop]');if(b&&!b.disabled)shopBuy(b.dataset.shop)});
 function bufHud(){const el=$('#bufs');if(!el)return;const a=[];if(bufOn('atk'))a.push(`<span class="bf r" title="광란의 물약">${siSvg('potR')}${bufLeft('atk')}분</span>`);if(bufOn('gold'))a.push(`<span class="bf g" title="황금의 물약">${siSvg('potG')}${bufLeft('gold')}분</span>`);el.innerHTML=a.join('')}
 setInterval(()=>{try{bufHud();if(tab==='shop'&&$('#list').dataset.tab==='shop'){$$('#list [data-shop]').forEach(b=>{const it=SHOP.find(x=>x.id===b.dataset.shop);const l=SH(it.id),c=it.perm?it.c(l):it.c();if(!(it.perm&&l>=it.max)&&!(it.req&&!it.req()))b.disabled=S.soul<c})}}catch(e){}},1000);
+/* ---------- 방치형 공통 구조: 출석부 · 미션(일일/주간/업적) · 던전 ---------- */
+Object.assign(SI,{
+ m_att:{c:'#ff6b7a',s:`<defs><linearGradient id="sAtP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e3c8"/><stop offset="1" stop-color="#c8a882"/></linearGradient></defs>
+ <rect x="6" y="9" width="36" height="34" rx="4" fill="url(#sAtP)" stroke="#5a3a20" stroke-width="1"/><path d="M6 13a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v6H6z" fill="#8a0a1c" stroke="#5a3a20" stroke-width="1"/>
+ <rect x="13" y="4" width="4" height="9" rx="2" fill="#d8b46a" stroke="#5a3a12" stroke-width=".7"/><rect x="31" y="4" width="4" height="9" rx="2" fill="#d8b46a" stroke="#5a3a12" stroke-width=".7"/>
+ <g fill="#a08060"><rect x="11" y="23" width="5" height="4" rx="1"/><rect x="19" y="23" width="5" height="4" rx="1"/><rect x="11" y="30" width="5" height="4" rx="1"/><rect x="19" y="30" width="5" height="4" rx="1"/><rect x="11" y="37" width="5" height="3" rx="1"/></g>
+ <circle cx="33" cy="32" r="7.5" fill="none" stroke="#c4142b" stroke-width="2.2"/><path d="M29.4 32l2.6 2.6 5-5.2" fill="none" stroke="#c4142b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`},
+ m_mis:{c:'#ffd27a',s:`<defs><linearGradient id="sMiP" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c8a882"/><stop offset=".5" stop-color="#f3e3c8"/><stop offset="1" stop-color="#c8a882"/></linearGradient></defs>
+ <rect x="10" y="8" width="28" height="34" rx="1" fill="url(#sMiP)" stroke="#5a3a20" stroke-width=".9"/><rect x="7" y="5" width="34" height="5" rx="2.5" fill="#a07a50" stroke="#5a3a20" stroke-width=".8"/><rect x="7" y="40" width="34" height="5" rx="2.5" fill="#a07a50" stroke="#5a3a20" stroke-width=".8"/>
+ <path d="M14 17l2 2 3.6-3.8M14 25l2 2 3.6-3.8" fill="none" stroke="#2a8a3a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="14" y="30.5" width="5" height="5" rx="1" fill="none" stroke="#8a6a4a" stroke-width="1.2"/>
+ <path d="M22 17.5h12M22 25.5h12M22 33.5h10" stroke="#8a6a4a" stroke-width="1.3"/><circle cx="37" cy="37" r="6" fill="#c4142b" stroke="#ffd0d0" stroke-width=".8"/><path d="M37 33.6l1 2.2 2.3.2-1.8 1.5.6 2.3-2.1-1.2-2.1 1.2.6-2.3-1.8-1.5 2.3-.2z" fill="#ffe7a0"/>`},
+ m_dg:{c:'#ff4659',s:`<defs><linearGradient id="sDgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8078"/><stop offset="1" stop-color="#2a2420"/></linearGradient><radialGradient id="sDgP" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#ff6a3a"/><stop offset=".5" stop-color="#a00a1c"/><stop offset="1" stop-color="#140204"/></radialGradient></defs>
+ <path d="M4 44V18L10 12h28l6 6v26z" fill="url(#sDgS)" stroke="#120a08" stroke-width=".9"/><path d="M4 18h40M10 12v6M38 12v6M16 12v6M24 12v6M32 12v6" stroke="#120a08" stroke-width=".8" opacity=".7"/>
+ <path d="M12 44V30a12 12 0 0 1 24 0v14z" fill="url(#sDgP)" stroke="#120a08" stroke-width="1"/><path d="M16 44V31M20 44V29M24 44V28M28 44V29M32 44V31" stroke="#2a0a08" stroke-width="1.4"/>
+ <path d="M24 3.5c-3.4 0-5.6 2.4-5.6 5.4 0 1.8.9 3 1.9 3.6V14h7.4v-1.5c1-.6 1.9-1.8 1.9-3.6 0-3-2.2-5.4-5.6-5.4z" fill="#e8dccb" stroke="#2a1a10" stroke-width=".6"/><circle cx="22" cy="8.6" r="1.2" fill="#c4142b"/><circle cx="26" cy="8.6" r="1.2" fill="#c4142b"/>
+ <path d="M7 24c0-2 1-3 1-5M41 24c0-2-1-3-1-5" stroke="#ff9a3c" stroke-width="2" stroke-linecap="round"/>`}});
+const wkKey=()=>{const m=new Date();m.setHours(0,0,0,0);m.setDate(m.getDate()-((m.getDay()+6)%7));return m.getFullYear()+'-'+(m.getMonth()+1)+'-'+m.getDate()};
+const CNT={k:()=>Math.floor(S.totalKills||0),b:()=>S.bossK||0,l:()=>S.lvUps||0,c:()=>S.casts||0,g:()=>S.dgN||0,s:()=>S.shopN||0,r:()=>S.rebirths||0};
+const snap=()=>Object.fromEntries(Object.entries(CNT).map(([k,f])=>[k,f()]));
+function misRoll(){S.ms=S.ms||{};const d=dayKey(),w=wkKey();if(!S.ms.d||S.ms.d.k!==d)S.ms.d={k:d,b:snap(),cl:{}};if(!S.ms.w||S.ms.w.k!==w)S.ms.w={k:w,b:snap(),cl:{},days:0};S.ms.a=S.ms.a||{}}
+// 보상: g=사냥 N마리분 골드 · d=레드다이아 · sh=형상 파편 · pot=물약
+function grant(r){const out=[];if(r.g){const g=shopGold(r.g);S.gold+=g;out.push(`골드 +${fmt(g)}`)}if(r.d){gainDia(r.d,'',1);out.push(`레드다이아 +${r.d}`)}if(r.sh){S.shards=S.shards||{};S.shards[S.cls]=(S.shards[S.cls]||0)+r.sh;out.push(`형상 파편 +${r.sh}`)}if(r.pot){bufAdd(r.pot);out.push(r.pot==='atk'?'광란의 물약 30분':'황금의 물약 30분')}return out.join(' · ')}
+const rwTxt=r=>[r.g?`<span><i class="cur cg"></i>${fmt(shopGold(r.g))}</span>`:'',r.d?`<span><i class="cur cd"></i>${r.d}</span>`:'',r.sh?`<span>${siSvg('shards')}${r.sh}</span>`:'',r.pot?`<span>${siSvg(r.pot==='atk'?'potR':'potG')}30분</span>`:''].join('');
+/* 미션 */
+const DM=[{id:'login',ic:'m_att',t:'오늘 접속하기',v:()=>1,n:1,r:{d:1,g:100}},{id:'kill',up:'atk',t:'몬스터 300마리 처치',k:'k',n:300,r:{d:1,g:200}},{id:'boss',up:'boss',t:'보스 3마리 처치',k:'b',n:3,r:{d:1,g:300}},{id:'lv',ic:'t_up',t:'강화·권속 레벨업 20회',k:'l',n:20,r:{d:1,g:200}},{id:'cast',ic:'t_skill',t:'혈술 30회 시전',k:'c',n:30,r:{d:1,sh:5}},{id:'dg',ic:'m_dg',t:'던전 2회 입장 (소탕 포함)',k:'g',n:2,r:{d:2}},{id:'all',ic:'m_mis',t:'일일 미션 모두 완료',all:1,n:6,r:{d:5,pot:'gold'}}];
+const WM=[{id:'kill',up:'atk',t:'몬스터 5,000마리 처치',k:'k',n:5000,r:{d:5,g:1500}},{id:'boss',up:'boss',t:'보스 40마리 처치',k:'b',n:40,r:{d:5}},{id:'lv',ic:'t_up',t:'강화·권속 레벨업 250회',k:'l',n:250,r:{d:5,sh:20}},{id:'dg',ic:'m_dg',t:'던전 12회 입장',k:'g',n:12,r:{d:8}},{id:'reb',ic:'t_reb',t:'환생 1회',k:'r',n:1,r:{d:5}},{id:'days',ic:'m_mis',t:'일일 미션 모두 완료 5일',days:1,n:5,r:{d:15,pot:'atk'}}];
+const AC=[{id:'kill',up:'atk',t:'누적 처치',f:()=>S.totalKills||0,tv:[1e3,1e4,5e4,2e5,1e6,5e6]},{id:'stage',ic:'bless',t:'최고 단계',f:()=>bestSt(),tv:[25,50,100,150,200,300]},{id:'reb',ic:'t_reb',t:'환생',f:()=>S.rebirths||0,tv:[1,5,10,25,50,100]},{id:'lv',ic:'t_up',t:'강화·권속 레벨업',f:()=>S.lvUps||0,tv:[100,1e3,5e3,2e4,5e4,1e5]},{id:'cast',ic:'t_skill',t:'혈술 시전',f:()=>S.casts||0,tv:[100,1e3,5e3,2e4,5e4]},{id:'boss',up:'boss',t:'보스 처치',f:()=>S.bossK||0,tv:[10,100,500,2e3,5e3]},{id:'dg',ic:'m_dg',t:'던전 입장',f:()=>S.dgN||0,tv:[10,50,200,500,1e3]},{id:'att',ic:'m_att',t:'누적 출석',f:()=>S.attN||0,tv:[7,30,60,100,150]},{id:'form',ic:'shards',t:'형상 각성',f:()=>S.fgr||1,tv:[2,3,4,5,6]}];
+const acRw=i=>({d:[3,5,10,15,20,30][i]||30});
+function misVal(m,w){const P=w?S.ms.w:S.ms.d;if(m.v)return m.v();if(m.all)return DM.filter(x=>!x.all&&P.cl[x.id]).length;if(m.days)return S.ms.w.days||0;return Math.max(0,CNT[m.k]()-(P.b[m.k]||0))}
+function misCan(){misRoll();const P=S.ms.d,W=S.ms.w;return DM.some(m=>!P.cl[m.id]&&misVal(m)>=m.n)||WM.some(m=>!W.cl[m.id]&&misVal(m,1)>=m.n)||AC.some(a=>{const i=S.ms.a[a.id]||0;return i<a.tv.length&&a.f()>=a.tv[i]})}
+let MV='d';
+const icOf=x=>x.up?upIcon(x.up):siIcon(x.ic);
+function misRow(m,w){const P=w?S.ms.w:S.ms.d,v=Math.min(misVal(m,w),m.n),done=P.cl[m.id],ok=v>=m.n;return`<div class="row msr${done?' dn':''}">${icOf(m)}<div class="rt"><b>${m.t}</b><div class="mbar"><i style="width:${(v/m.n*100).toFixed(1)}%"></i><span>${fmt(v)}/${fmt(m.n)}</span></div><div class="rw">${rwTxt(m.r)}</div></div><button class="buy" data-mc="${w?'w':'d'}:${m.id}" ${done||!ok?'disabled':''}>${done?'완료':ok?'받기':'진행 중'}</button></div>`}
+function acRow(a){const i=S.ms.a[a.id]||0,mx=i>=a.tv.length,n=mx?a.tv[a.tv.length-1]:a.tv[i],v=a.f(),ok=!mx&&v>=n;return`<div class="row msr${mx?' dn':''}">${icOf(a)}<div class="rt"><b>${a.t} ${fmt(n)}<em>${Math.min(i+1,a.tv.length)}/${a.tv.length}단계</em></b><div class="mbar"><i style="width:${Math.min(100,v/n*100).toFixed(1)}%"></i><span>${fmt(Math.min(v,n))}/${fmt(n)}</span></div><div class="rw">${mx?'모든 단계 달성':rwTxt(acRw(i))}</div></div><button class="buy" data-mc="a:${a.id}" ${!ok?'disabled':''}>${mx?'완료':ok?'받기':'진행 중'}</button></div>`}
+function openMis(v){if(v)MV=v;misRoll();const tabs=[['d','일일'],['w','주간'],['a','업적']];const cnt=k=>k==='d'?DM.filter(m=>!S.ms.d.cl[m.id]&&misVal(m)>=m.n).length:k==='w'?WM.filter(m=>!S.ms.w.cl[m.id]&&misVal(m,1)>=m.n).length:AC.filter(a=>{const i=S.ms.a[a.id]||0;return i<a.tv.length&&a.f()>=a.tv[i]}).length;
+ const list=MV==='d'?DM.map(m=>misRow(m)).join(''):MV==='w'?WM.map(m=>misRow(m,1)).join(''):AC.map(acRow).join('');
+ const reset=MV==='d'?'매일 자정에 초기화':MV==='w'?'매주 월요일에 초기화':'단계별 영구 보상';
+ modal(`<div class="mwin"><div class="o">미 션</div><h2>사냥꾼의 의뢰서</h2><div class="mtabs">${tabs.map(([k,n])=>`<button data-mv="${k}" class="${MV===k?'on':''}">${n}${cnt(k)?`<i>${cnt(k)}</i>`:''}</button>`).join('')}</div><div class="mhint">${reset}</div><div class="mlist">${list}</div><div class="mfoot"><button class="buy" data-mall ${cnt(MV)?'':'disabled'}>모두 받기</button><button class="buy ghost" data-close>닫 기</button></div></div>`);$('#mbox').classList.add('wide')}
+function misClaim(key,quiet){misRoll();const [w,id]=key.split(':');let r=null,t='';
+ if(w==='a'){const a=AC.find(x=>x.id===id),i=S.ms.a[id]||0;if(!a||i>=a.tv.length||a.f()<a.tv[i])return'';r=acRw(i);S.ms.a[id]=i+1;t=`업적 · ${a.t} ${fmt(a.tv[i])}`}
+ else{const L0=w==='w'?WM:DM,P=w==='w'?S.ms.w:S.ms.d,m=L0.find(x=>x.id===id);if(!m||P.cl[id]||misVal(m,w==='w')<m.n)return'';P.cl[id]=1;r=m.r;t=(w==='w'?'주간 · ':'일일 · ')+m.t;if(w==='d'&&m.all)S.ms.w.days=(S.ms.w.days||0)+1}
+ const g=grant(r);if(!quiet){try{SFX.chime()}catch(e){}toast(`<b>${t}</b><small>${g}</small>`,'#ffd27a')}return g}
+/* 출석부: 7일 주기 누적 출석 보상 */
+const ATB=[{g:300},{d:3},{sh:15},{pot:'gold'},{d:5},{sh:30,g:600},{d:15}];
+const atbCan=()=>{const a=S.atb||{};return a.d!==dayKey()};
+function openAtt(){const a=S.atb||{i:0},can=atbCan(),i=(a.i||0)%7,gi=!can&&i===0?7:i;
+ modal(`<div class="mwin"><div class="o">출 석 부</div><h2>혈월의 출석부</h2><p>매일 접속해 보상을 받으세요. 7일마다 다시 시작해요 · 누적 출석 <b style="color:var(--txt)">${S.attN||0}일</b></p><div class="atg">${ATB.map((r,k)=>`<div class="atc ${k<gi?'got':''} ${k===i&&can?'now':''} ${k===6?'a7':''}"><div class="atd">${k+1}일</div><div class="atr">${rwTxt(r)}</div>${k<gi?'<div class="ats">✓</div>':''}</div>`).join('')}</div><div class="mfoot"><button class="buy" data-atb ${can?'':'disabled'}>${can?'오늘 보상 받기':'내일 다시 만나요'}</button><button class="buy ghost" data-close>닫 기</button></div></div>`);$('#mbox').classList.add('wide')}
+function atbClaim(){if(!atbCan())return;const a=S.atb||{i:0};const i=(a.i||0)%7,g=grant(ATB[i]);S.atb={d:dayKey(),i:(i+1)%7,c:(a.c||0)+(i===6?1:0)};save();try{SFX.fanfare()}catch(e){}toast(`<b>${i+1}일차 출석 보상</b><small>${g}</small>`,'#ff6b7a');openAtt();menuMarks()}
+/* 던전: 하루 입장권 2장 · 도전으로 단계 올리기 · 소탕으로 바로 받기 */
+const DGS=[{id:'gold',n:'황금 납골당',ic:'chest',d:'골드',k:1,rw:l=>({g:500+150*l})},{id:'shard',n:'형상의 제단',ic:'shards',d:'형상 파편',k:1.3,rw:l=>({sh:8+3*l})},{id:'arena',n:'혈월의 투기장',up:'boss',d:'레드다이아',k:1.7,rw:l=>({d:2+Math.min(8,Math.floor(l/3))})}];
+const DG_T=2,DG_AT=4;
+const dgOpen=()=>(S.mq||0)>DG_AT;
+function dgRoll(){const d=dayKey();if(!S.dg||S.dg.d!==d)S.dg={d,t:Object.fromEntries(DGS.map(x=>[x.id,DG_T]))};S.dgl=S.dgl||{}}
+const dgReq=(x,n)=>Math.round(7*monHp(4*n+2)*x.k);
+const dgCan=()=>{if(!dgOpen())return false;dgRoll();return DGS.some(x=>S.dg.t[x.id]>0&&((S.dgl[x.id]||0)>0||cpNow()>=dgReq(x,1)))};
+function openDg(){if(!dgOpen()){toast(`<b>던전 봉인</b><small>메인 ${DG_AT+1} 「${MAIN[DG_AT].t}」 클리어 시 열려요</small>`);return}dgRoll();const cp=cpNow();
+ modal(`<div class="mwin"><div class="o">던 전</div><h2>혈월의 던전</h2><p>매일 던전마다 입장권 <b style="color:var(--txt)">${DG_T}장</b> · 지금 전투력 <b style="color:var(--txt)">${fmt(cp)}</b></p><div class="mlist">${DGS.map(x=>{const l=S.dgl[x.id]||0,t=S.dg.t[x.id],req=dgReq(x,l+1),ok=cp>=req;return`<div class="row dgr">${icOf(x)}<div class="rt"><b>${x.n}<em>${l?l+'단계 클리어':'처음 도전'}</em></b><small>보상: ${x.d} · 입장권 ${t}/${DG_T}</small><div class="rw">다음 ${l+1}단계 ${rwTxt(x.rw(l+1))} · 필요 전투력 <b style="color:${ok?'#7be08a':'#ff8a98'}">${fmt(req)}</b></div></div><div class="dgb"><button class="buy" data-dgc="${x.id}" ${t>0?'':'disabled'}>도전</button><button class="buy ghost" data-dgs="${x.id}" ${t>0&&l>0?'':'disabled'}>소탕</button></div></div>`}).join('')}</div><p class="cnote">도전에 실패하면 입장권은 줄지 않아요 · 상점에서 입장권을 더 살 수 있어요</p><div class="mfoot"><button class="buy ghost" data-close>닫 기</button></div></div>`);$('#mbox').classList.add('wide')}
+function dgRun(id,sweep){dgRoll();const x=DGS.find(z=>z.id===id);if(!x||S.dg.t[id]<=0)return;const l=S.dgl[id]||0;if(sweep&&!l)return;
+ const cp=cpNow();let n=sweep?l:l+1;if(!sweep)while(n<999&&dgReq(x,n+1)<=cp)n++;const req=dgReq(x,n),win=sweep||cp>=req;
+ if(sweep){S.dg.t[id]--;S.dgN=(S.dgN||0)+1;const g=grant(x.rw(n));save();try{SFX.coin()}catch(e){}toast(`<b>${x.n} ${n}단계 소탕</b><small>${g}</small>`,'#ffd27a');openDg();menuMarks();return}
+ modal(`<div class="mwin dgfight"><div class="o">${x.n}</div><h2>${n}단계 도전</h2><div class="dgv">${icOf(x)}</div><div class="dgbar"><i></i></div><p>전투력 ${fmt(cp)} vs ${fmt(req)}</p></div>`);$('#mbox').classList.add('wide');try{SFX.roar()}catch(e){}
+ setTimeout(()=>{if(win){S.dg.t[id]--;S.dgl[id]=n;S.dgN=(S.dgN||0)+1;const g=grant(x.rw(n));save();try{SFX.fanfare()}catch(e){}
+   modal(`<div class="mwin"><div class="o">${x.n}</div><h2 style="color:#ffd27a">${n>l+1?`${l+1}~${n}단계 돌파!`:`${n}단계 클리어!`}</h2><div class="dgv">${icOf(x)}</div><p>${g}</p><div class="mfoot"><button class="buy" data-dgback>던전 목록</button><button class="buy ghost" data-close>닫 기</button></div></div>`)}
+  else{try{SFX.deny&&SFX.deny()}catch(e){}modal(`<div class="mwin"><div class="o">${x.n}</div><h2 style="color:#ff8a98">도전 실패</h2><p>전투력 <b>${fmt(req)}</b>이 필요해요 (지금 ${fmt(cp)})<br><small>입장권은 그대로예요 · 강화·권속·형상 각성으로 전투력을 올려 보세요</small></p><div class="mfoot"><button class="buy" data-dgback>던전 목록</button><button class="buy ghost" data-close>닫 기</button></div></div>`)}
+  $('#mbox').classList.add('wide');menuMarks()},1500)}
+/* 사이드 메뉴 · 알림 점 */
+function menuMarks(){const m=$('#menu');if(!m)return;try{m.querySelector('[data-menu="att"]').classList.toggle('rd',atbCan());m.querySelector('[data-menu="mis"]').classList.toggle('rd',misCan());const d=m.querySelector('[data-menu="dg"]');d.classList.toggle('lock',!dgOpen());d.classList.toggle('rd',dgCan())}catch(e){}}
+setInterval(menuMarks,3000);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-menu],[data-mv],[data-mc],[data-mall],[data-atb],[data-dgc],[data-dgs],[data-dgback]');if(!t||t.disabled)return;
+ if(t.dataset.menu){try{SFX.page()}catch(_){}({att:openAtt,mis:()=>openMis(),dg:openDg})[t.dataset.menu]();return}
+ if(t.dataset.mv){openMis(t.dataset.mv);return}
+ if(t.dataset.mc){misClaim(t.dataset.mc);save();openMis();menuMarks();return}
+ if(t.dataset.mall!==undefined){const keys=MV==='a'?AC.map(a=>'a:'+a.id):(MV==='w'?WM:DM).map(m=>MV+':'+m.id);const got=[];let guard=0;for(let p=0;p<3;p++)for(const k of keys){while(guard++<200){const g=misClaim(k,1);if(!g)break;got.push(g);if(!k.startsWith('a:'))break}}if(got.length){try{SFX.fanfare()}catch(_){}toast(`<b>미션 보상 ${got.length}개 받기</b><small>${got.slice(0,3).join(' · ')}${got.length>3?' …':''}</small>`,'#ffd27a')}save();openMis();menuMarks();return}
+ if(t.dataset.atb!==undefined){atbClaim();return}
+ if(t.dataset.dgc){dgRun(t.dataset.dgc);return}if(t.dataset.dgs){dgRun(t.dataset.dgs,1);return}if(t.dataset.dgback!==undefined){openDg();return}});
+
 
 const GR=[{n:'기본',c:'#c9b8a6'},{n:'일반',c:'#9aa0a6'},{n:'고급',c:'#4fd17a'},{n:'희귀',c:'#4aa8ff'},{n:'영웅',c:'#b46bff'},{n:'전설',c:'#ffb340'},{n:'신화',c:'#ff3b52'}];
 const GMUL=[1,1,1.4,2,3,5,8];
@@ -1369,7 +1472,7 @@ document.getElementById('mbox').addEventListener('click',e=>{if(!PF||!$('#mbox')
 document.getElementById('tl').addEventListener('click',openProfile);
 function selectCls(id,gr){if(id){S.cls=id;S.grade=(S.forms&&S.forms[id])||1}if(gr&&formOwn(S.cls,gr))S.grade=gr;const C=CH();hero.trail.length=0;hero.act=null;hero.combo=0;renderList();renderSkills();hudSoft();save();portUpd();
  for(let i=0;i<50;i++){const a=rand(0,TAU),v=rand(60,260);parts.push({x:hero.x+Math.cos(a)*20,y:hero.y-80+Math.sin(a)*20,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,life:rand(.5,1),t:0,r:rand(2,4),k:'ember'})}impact(hero.x,hero.y-70,C.col,1.6);flashScr(`rgba(${C.col},.3)`);showCard(`${GR[C.g].n} · ${C.en}`,C.name,C.combo,2200)}
-function modal(h){$('#mbox').classList.remove('pf');$('#mbox').innerHTML=h;$('#modal').classList.add('on')}
+function modal(h){$('#mbox').classList.remove('pf','wide');$('#mbox').innerHTML=h;$('#modal').classList.add('on')}
 
 
 /* ========== 사운드 (Web Audio로 직접 합성한 오리지널 효과음) ========== */
@@ -1933,7 +2036,7 @@ function checkQuest(){checkMain();const el=$('#quest'),q=curQ(),done=!q.lock&&!q
 function claimQuest(){const q=curQ();if(!q.sub||q.v<q.n)return;try{SFX.chime()}catch(e){}S.gold+=q.g;
  if(q.sh>0){S.day.quest+=q.sh;gainShard(q.sh,'서브퀘스트')}if(q.rd){gainDia(q.rd,'',1);setTimeout(()=>toast(`<i class="cur cd"></i><b style="color:#ff6b7a">레드다이아 +${q.rd}</b><small>서브퀘스트 ${q.k+1}개 달성 보너스</small>`,'#ff6b7a'),500)}
  S.sq=(S.sq||0)+1;S.sc=null;flashScr('rgba(232,194,122,.25)');const r=$('#quest').getBoundingClientRect(),vr=$('#view').getBoundingClientRect();for(let i=0;i<10;i++)coins.push({x:r.left-vr.left+r.width/2,y:r.top-vr.top+r.height/2,vx:rand(-200,200),vy:rand(-260,-80),t:0,d:rand(.3,.6)});checkQuest();hudSoft();titleCheck();save()}
-const keepP=()=>({shop:S.shop,buf:S.buf,newT:S.newT,shopV:S.shopV,made:S.made,uid:S.uid,guest:S.guest,fgr:S.fgr,fgN:S.fgN,prolog:S.prolog,stv:S.stv,mq:S.mq,iq:S.iq,best:S.best,cls:S.cls,grade:S.grade,sex:S.sex,forms:S.forms,shards:S.shards,day:S.day,attN:S.attN,tut:S.tut,sq:S.sq,sc:S.sc,clr:S.clr,lvUps:S.lvUps,bossK:S.bossK,goldE:S.goldE});
+const keepP=()=>({ms:S.ms,dgN:S.dgN,shopN:S.shopN,atb:S.atb,dg:S.dg,dgl:S.dgl,shop:S.shop,buf:S.buf,newT:S.newT,shopV:S.shopV,made:S.made,uid:S.uid,guest:S.guest,fgr:S.fgr,fgN:S.fgN,prolog:S.prolog,stv:S.stv,mq:S.mq,iq:S.iq,best:S.best,cls:S.cls,grade:S.grade,sex:S.sex,forms:S.forms,shards:S.shards,day:S.day,attN:S.attN,tut:S.tut,sq:S.sq,sc:S.sc,clr:S.clr,lvUps:S.lvUps,bossK:S.bossK,goldE:S.goldE});
 
 /* ---------- 메인 퀘스트: 클리어할 때마다 혈술 습득 · 강화 해금 ---------- */
 // 시작: 강화 「혈검 연마」 「사냥꾼의 보법」만 열림, 혈술 없음
@@ -1991,7 +2094,7 @@ function checkMain(){const el=$('#mq');if(!el)return;const m=MAIN[S.mq||0];if(!m
  if(hh!==_mh){_mh=hh;el.innerHTML=hh}el.classList.toggle('done',done)}
 function claimMain(){const m=MAIN[S.mq||0];if(!m)return;if(m.f()<m.n){mqGo(m);return}try{SFX.fanfare()}catch(e){}const u=m.u;S.mq=(S.mq||0)+1;S.gold+=Math.max(50,goldDrop(S.maxStage)*20);if(u==='end')gainDia(5,'',1);if(u.startsWith('rd:'))gainDia(+u.slice(3),'',1);
  flashScr('rgba(255,90,110,.28)');const r=$('#mq').getBoundingClientRect(),vr=$('#view').getBoundingClientRect();for(let i=0;i<12;i++)coins.push({x:r.left-vr.left+r.width/2,y:r.top-vr.top+r.height/2,vx:rand(-220,220),vy:rand(-280,-80),t:0,d:rand(.3,.6)});
- tabNew(unlTab(u));if(m.fg){save();fgOpen(m.fg,u)}else{save();renderSkills();renderList();checkMain();hudSoft();titleCheck();unlockShow(u)}}
+ tabNew(unlTab(u));if(S.mq===DG_AT+1)setTimeout(()=>{toast('<b>던전이 열렸어요</b><small>화면 옆 메뉴의 던전에서 골드·형상 파편·레드다이아를 얻을 수 있어요</small>','#ff4659');menuMarks()},2600);if(m.fg){save();fgOpen(m.fg,u)}else{save();renderSkills();renderList();checkMain();hudSoft();titleCheck();unlockShow(u)}}
 function formGift(g,u){const c=CH(),id=c.id;selectCls(id,g);renderSkills();checkMain();hudSoft();titleCheck();formBadge();try{SFX.awaken()}catch(e){}
  const gc=GR[g].c;modal(`<div class="awk" style="--gc:${gc}"><div class="rays"></div><div class="o">형 상 &nbsp;각 성</div><div class="aimg"><img src="${apKey(id,S.sex==='f'?'f':'m',g)}.webp" onerror="this.src='${clsOf(id).file}.webp'"></div><h2>${GR[g].n} 형상</h2><p>모든 클래스가 <b style="color:${gc}">${GR[g].n} 형상</b>으로 각성했어요 · 피해 <b>×${GMUL[g]}</b><br><small>${u?'추가 보상: '+unlShort(u)+' · ':''}${g<6?`다음 「${GR[g+1].n}」: ${fgWhere(g+1)} 클리어 + 전투력 ${fmt(CP_REQ[g+1])}`:'혈월의 정점, 신화의 형상에 닿았어요'}</small></p><button class="buy" data-close>받아들이기</button></div>`);
  flashScr(`rgba(${GRC[g]},.5)`);shake=Math.max(shake||0,14)}
@@ -2065,7 +2168,7 @@ function heroLand(){const C=CH();for(const m of mobs){const d=Math.hypot(m.x-her
  if(!S.lowfx)for(let i=0;i<44;i++){const a=rand(0,TAU),v=rand(150,440);parts.push({x:hero.x,y:hero.y-10,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.4-rand(60,200),life:rand(.5,1),t:0,r:rand(2,4),k:'ember'})}
  try{SFX.ult()}catch(e){}skBanner('사냥 개시','THE HUNT BEGINS',C.col)}
 let _flowN=0;function startFlow(){if(_flowN++)return;if(!S.prolog){cine(STORY.prologue,()=>{S.prolog=1;save();heroLand();setTimeout(()=>{if(!S.tut)tutStart();else attend()},2200)});return}
- const ch=chapterOf(S.stage),c=CHAPTERS[ch%4];setTimeout(heroLand,250);setTimeout(()=>showCard(`제 ${ch+1}장`,c.name,c.sub,2200),900);setTimeout(attend,1600);setTimeout(()=>{if(!$('#modal').classList.contains('on'))offline(_lastSeen)},3200)}
+ const ch=chapterOf(S.stage),c=CHAPTERS[ch%4];setTimeout(heroLand,250);setTimeout(()=>showCard(`제 ${ch+1}장`,c.name,c.sub,2200),900);setTimeout(attend,1600);setTimeout(()=>{if(!$('#modal').classList.contains('on'))offline(_lastSeen)},3200);const _atbT=setInterval(()=>{if(!atbCan()){clearInterval(_atbT);return}if(!$('#modal').classList.contains('on')&&!$('#tut').classList.contains('on')){clearInterval(_atbT);openAtt()}},1500)}
 
 /* ---------- 튜토리얼 ---------- */
 const TUT=[
@@ -2316,6 +2419,7 @@ const _bootErr=[];function _boot(n,f){try{f()}catch(e){console.error('[boot]',n,
 _boot('설정',()=>{if(!S.cls){S.cls='blood';S.grade={hunter:1,leon:1,kain:2,gregor:3,wolhee:4,azrael:5,neferis:6}[S.char]||1}const qs=new URLSearchParams(location.search),qc=qs.get('cls');if(qc&&CLASSES.some(c=>c.id===qc))S.cls=qc;const qx=qs.get('sex');if(qx==='m'||qx==='f')S.sex=qx});
 _boot('각인',()=>{if(!S.made&&S.nick)S.made=1});
 _boot('아이콘',()=>{$$('#tabs button').forEach(b=>{if(!b.querySelector('.si'))b.insertAdjacentHTML('afterbegin',siSvg('t_'+b.dataset.t))});[['sndBtn','bgm'],['fxBtn','fx'],['tutBtn','tut'],['cloudBtn','cloud']].forEach(([id,k])=>{const b=document.getElementById(id);if(b&&!b.querySelector('.si'))b.insertAdjacentHTML('afterbegin',siSvg(k))})});
+_boot('메뉴',()=>{document.querySelectorAll('#menu .mb').forEach(b=>{if(!b.querySelector('.si'))b.insertAdjacentHTML('afterbegin',siSvg({att:'m_att',mis:'m_mis',dg:'m_dg'}[b.dataset.menu]))});misRoll();dgRoll();menuMarks()});
 _boot('상점',()=>{if(S.soulE===undefined)S.soulE=S.soul||0;if(!S.shopV){S.shopV=1;S.newT=S.newT||{};S.newT.shop=1}bufHud()});
 _boot('내사진',avLoad);_boot('형상',formInit);_boot('메인',mainInit);_boot('메인형상',()=>{if(formSync())save()});
 _boot('등급',()=>{const qg=+new URLSearchParams(location.search).get('grade');if(qg>=1&&qg<=6&&formOwn(S.cls,qg))S.grade=qg});
