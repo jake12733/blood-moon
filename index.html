@@ -233,6 +233,10 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
 #sndBtn.mute .si{opacity:.35}#sndBtn.mute::after{content:'';position:absolute;width:26px;height:2px;background:#ff3b52;transform:rotate(-45deg);box-shadow:0 0 4px #ff3b52}#sndBtn{position:relative}
 .reb .rbi{width:64px;height:64px;padding:4px;margin-right:14px;flex:none}
 .row.hl,.reb.hl{animation:rowhl 1.6s ease 2}@keyframes rowhl{0%,100%{box-shadow:none}40%{box-shadow:0 0 0 2px #ffd27a,0 0 24px rgba(255,210,122,.6)}}
+.shsec{grid-column:1/-1;font:700 .72rem var(--serif);letter-spacing:.3em;color:#cfa86a;margin:6px 2px 0;display:flex;align-items:center;gap:10px}.shsec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(207,168,106,.4),transparent)}.shsec small{letter-spacing:.05em;color:var(--mut);font-size:.68rem}
+.shopH{background:radial-gradient(ellipse at 0 50%,rgba(255,107,122,.18),transparent 60%)}
+.buy.dbuy:not([disabled]){border-color:#c4142b;background:linear-gradient(180deg,#4a0a14,#22050a)}
+#bufs{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}#bufs .bf{display:flex;align-items:center;gap:3px;padding:2px 8px 2px 3px;border-radius:12px;background:rgba(0,0,0,.6);font:700 .7rem var(--cin);border:1px solid}#bufs .bf.r{color:#ff8a98;border-color:rgba(255,59,82,.5)}#bufs .bf.g{color:#ffd27a;border-color:rgba(255,201,74,.5)}#bufs .si{width:18px;height:18px}
 .ri.ui{width:46px;height:46px;padding:2px;border-radius:10px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--ic) 32%,#1a0609),#0c0305 72%);border-color:color-mix(in srgb,var(--ic) 55%,#3a0d14);box-shadow:inset 0 0 10px rgba(0,0,0,.6),0 0 8px color-mix(in srgb,var(--ic) 18%,transparent)}
 .ri.ui svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--ic) 65%,transparent))}
 .row.ulock .ri.ui{filter:grayscale(.75) brightness(.7)}.row.ulock.nx .ri.ui{filter:grayscale(.3)}
@@ -542,7 +546,7 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
     <canvas id="cv"></canvas>
     <div class="hud" id="tl"><div class="port"><b id="lvT">Lv.1</b></div><div class="pinfo"><span class="ttl" id="ttlT" style="display:none"></span><span class="nm">혈월의 사냥꾼</span><span class="pw">전투력 <b id="powT">0</b></span></div></div>
     <div class="hud" id="tc"><div class="ch" id="chT">제 1장 · 광기의 살구덩이</div><div class="st" id="stT">1 - 1</div><div class="wave"><i id="waveB"></i><span id="waveT">웨이브 처리 0/10</span></div></div>
-    <div class="hud" id="tr"><div class="res"><div class="chip" id="goldC"><span class="ic g"></span><span id="goldT">0</span></div><div class="chip"><span class="ic s"></span><span id="soulT">0</span></div></div><div class="dps">초당 피해 <b id="dpsT">0</b></div></div>
+    <div class="hud" id="tr"><div class="res"><div class="chip" id="goldC"><span class="ic g"></span><span id="goldT">0</span></div><div class="chip"><span class="ic s"></span><span id="soulT">0</span></div></div><div class="dps">초당 피해 <b id="dpsT">0</b></div><div id="bufs"></div></div>
     <div class="hud" id="qwrap"><div id="mq"></div><div id="quest"><div class="qh" id="qH">[서브 1]</div><div class="qt" id="qT">-</div><div class="qb"><i id="qB"></i></div><div class="qp"><span id="qP">0/0</span><span id="qR">보상</span></div></div></div>
     <div class="hud" id="killc"><small>KILL</small><span id="killN">0</span></div>
     <div class="hud" id="boss"><div class="bn" id="bossN">보스</div><div class="bb"><em id="bossL"></em><i id="bossH"></i></div><div class="bt"><i id="bossTm"></i></div></div>
@@ -557,7 +561,7 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
     <div id="toasts"></div>
   </div>
   <div id="panel">
-    <div id="tabs"><button data-t="char">클래스</button><button data-t="up" class="on">강화</button><button data-t="fam">권속</button><button data-t="skill">혈술</button><button data-t="reb">환생</button></div>
+    <div id="tabs"><button data-t="char">클래스</button><button data-t="up" class="on">강화</button><button data-t="fam">권속</button><button data-t="skill">혈술</button><button data-t="shop">상점</button><button data-t="reb">환생</button></div>
     <div id="list"></div>
   </div>
 </div>
@@ -818,6 +822,93 @@ const SI={
 const siIcon=k=>{const u=SI[k];return u?`<div class="ri ui" style="--ic:${u.c}"><svg viewBox="0 0 48 48">${u.s}</svg></div>`:''};
 const siSvg=k=>{const u=SI[k];return u?`<svg viewBox="0 0 48 48" class="si">${u.s}</svg>`:''};
 const upIcon=id=>{const u=UPI[id];return u?`<div class="ri ui" style="--ic:${u.c}"><svg viewBox="0 0 48 48">${u.s}</svg></div>`:''};
+/* ---------- 레드다이아: 사냥 드롭 · 상점 ---------- */
+// 피해·골드 배수는 '누적 획득'으로 계산 → 상점에서 써도 강함은 줄지 않는다
+const potSvg=(id,a,b,c)=>`<defs><radialGradient id="${id}L" cx=".4" cy=".4" r=".7"><stop offset="0" stop-color="${a}"/><stop offset=".6" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient><radialGradient id="${id}G" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${b}" stop-opacity=".55"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient></defs>
+ <circle cx="24" cy="29" r="20" fill="url(#${id}G)"/><rect x="19" y="5" width="10" height="5" rx="1.5" fill="#8a5a30" stroke="#3a1a08" stroke-width=".8"/><path d="M20 10h8v7c6 2 10 7 10 13a14 14 0 0 1-28 0c0-6 4-11 10-13z" fill="rgba(255,255,255,.12)" stroke="#e8dccb" stroke-width="1.2" stroke-linejoin="round"/>
+ <path d="M11.4 28c4-2 8 1.6 12.6 0s8.6-2 12.6 0c.2.6.4 1.4.4 2a13 13 0 0 1-26 0c0-.7.1-1.4.4-2z" fill="url(#${id}L)"/><circle cx="19" cy="34" r="1.6" fill="#fff" opacity=".6"/><circle cx="27" cy="31" r="1" fill="#fff" opacity=".55"/><circle cx="24" cy="37" r="1.2" fill="#fff" opacity=".45"/>
+ <path d="M15 22c1.6-2 3.4-3 5.4-3.4" stroke="#fff" stroke-width="1.3" fill="none" opacity=".55" stroke-linecap="round"/><path d="M19.5 12.5h9" stroke="#d8b46a" stroke-width="1.2"/>`;
+Object.assign(SI,{
+ t_shop:{c:'#ff6b7a',s:`<defs><linearGradient id="sShW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a30"/><stop offset="1" stop-color="#4a2a14"/></linearGradient><linearGradient id="sShD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc0c8"/><stop offset=".5" stop-color="#ff2a40"/><stop offset="1" stop-color="#6a0612"/></linearGradient></defs>
+ <path d="M6 6h36" stroke="#a77a30" stroke-width="3" stroke-linecap="round"/><path d="M13 6l-1 9M35 6l1 9" stroke="#8a8078" stroke-width="1.4" stroke-dasharray="2 1.4"/>
+ <rect x="6" y="15" width="36" height="26" rx="3" fill="url(#sShW)" stroke="#d8b46a" stroke-width="1.2"/><rect x="9" y="18" width="30" height="20" rx="2" fill="none" stroke="#d8b46a" stroke-width=".6" opacity=".6"/>
+ <path d="M24 19l8 8-8 9-8-9z" fill="url(#sShD)" stroke="#2a0408" stroke-width=".8" stroke-linejoin="round"/><path d="M16 27h16M24 19l-3 8 3 9 3-9z" fill="none" stroke="#fff" stroke-width=".5" opacity=".6"/>
+ <path d="M40 9l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="#ffd27a"/>`},
+ pouch:{c:'#ffc94a',s:`<defs><linearGradient id="sPoB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a0703a"/><stop offset="1" stop-color="#4a2a10"/></linearGradient><linearGradient id="sPoC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset="1" stop-color="#b07a20"/></linearGradient></defs>
+ <path d="M17 12c-1-3 1-6 3-6 1.4 0 2.4 1.4 4 1.4S26.6 6 28 6c2 0 4 3 3 6z" fill="url(#sPoB)" stroke="#2a1408" stroke-width=".8"/>
+ <path d="M18 13c-7 4-11 11-11 18 0 7 6 11 17 11s17-4 17-11c0-7-4-14-11-18z" fill="url(#sPoB)" stroke="#2a1408" stroke-width=".9"/><path d="M17 13.5c3 1.4 11 1.4 14 0" stroke="#c4142b" stroke-width="2.2" stroke-linecap="round"/>
+ <path d="M24 22l5 5-5 6-5-6z" fill="#ff2a40" stroke="#ffd0d0" stroke-width=".6"/>
+ <ellipse cx="36" cy="40" rx="6" ry="2.4" fill="url(#sPoC)" stroke="#6a4410" stroke-width=".7"/><ellipse cx="36" cy="37.4" rx="6" ry="2.4" fill="url(#sPoC)" stroke="#6a4410" stroke-width=".7"/><circle cx="41" cy="31" r="4" fill="url(#sPoC)" stroke="#6a4410" stroke-width=".7"/>
+ <path d="M8 8l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z" fill="#fff4cf"/>`},
+ chest:{c:'#ffb340',s:`<defs><linearGradient id="sChW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a2a20"/><stop offset="1" stop-color="#3a0c0a"/></linearGradient><linearGradient id="sChG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset="1" stop-color="#a77a30"/></linearGradient><radialGradient id="sChL" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb340" stop-opacity="0"/></radialGradient></defs>
+ <ellipse cx="24" cy="19" rx="20" ry="11" fill="url(#sChL)"/><path d="M7 21c0-8 7.6-13 17-13s17 5 17 13z" fill="url(#sChW)" stroke="#d8b46a" stroke-width="1.2"/>
+ <path d="M14 10.5v10.5M34 10.5v10.5" stroke="url(#sChG)" stroke-width="2.4"/><path d="M10 21c3-1.6 6-1.6 9-3.4M38 21c-3-1.6-6-1.6-9-3.4" stroke="#ffd27a" stroke-width="1" opacity=".7"/>
+ <rect x="6" y="21" width="36" height="20" rx="2" fill="url(#sChW)" stroke="#d8b46a" stroke-width="1.2"/><path d="M14 21v20M34 21v20M6 27h36" stroke="url(#sChG)" stroke-width="2.4"/>
+ <rect x="20" y="24" width="8" height="9" rx="1.6" fill="url(#sChG)" stroke="#5a3a12" stroke-width=".8"/><circle cx="24" cy="28.4" r="2.2" fill="#c4142b" stroke="#ffd0d0" stroke-width=".5"/>
+ <path d="M24 2v4M15 4l1.6 3.4M33 4l-1.6 3.4" stroke="#ffd27a" stroke-width="1.4" stroke-linecap="round"/>`},
+ shards:{c:'#c58aff',s:`<defs><linearGradient id="sSdA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d8ff"/><stop offset=".5" stop-color="#b46bff"/><stop offset="1" stop-color="#3a0a5a"/></linearGradient><linearGradient id="sSdB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd0d8"/><stop offset=".5" stop-color="#ff3b52"/><stop offset="1" stop-color="#5a0410"/></linearGradient></defs>
+ <path d="M24 3l6 14-6 23-6-23z" fill="url(#sSdA)" stroke="#1a0428" stroke-width=".8" stroke-linejoin="round"/><path d="M24 3v37M18 17h12" stroke="#fff" stroke-width=".5" opacity=".6"/>
+ <path d="M12 16l5 9-3 15-5-11z" fill="url(#sSdB)" stroke="#2a0408" stroke-width=".8" stroke-linejoin="round"/><path d="M36 14l4 10-3 16-4-12z" fill="url(#sSdB)" stroke="#2a0408" stroke-width=".8" stroke-linejoin="round"/>
+ <path d="M6 42h36" stroke="#c58aff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><path d="M42 6l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7zM6 8l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="#f0d8ff"/>`},
+ potR:{c:'#ff3b52',s:potSvg('sPr','#ffb0b8','#ff2a40','#6a0410')},
+ potG:{c:'#ffc94a',s:potSvg('sPg','#fff2c0','#ffb340','#7a4a10')},
+ bless:{c:'#ff2040',s:`<defs><radialGradient id="sBlM" cx=".42" cy=".38" r=".62"><stop offset="0" stop-color="#ff8a6a"/><stop offset=".55" stop-color="#d1102a"/><stop offset="1" stop-color="#5a0410"/></radialGradient></defs>
+ <g stroke="#ffd27a" stroke-width="1.4" stroke-linecap="round" opacity=".8"><path d="M24 2v5M24 41v5M2 24h5M41 24h5M8.4 8.4l3.6 3.6M36 36l3.6 3.6M8.4 39.6 12 36M36 12l3.6-3.6"/></g>
+ <circle cx="24" cy="24" r="15" fill="none" stroke="#ffd27a" stroke-width="1" opacity=".6"/><circle cx="24" cy="24" r="12" fill="url(#sBlM)"/>
+ <circle cx="20" cy="20" r="2.2" fill="#8a0a1c" opacity=".45"/><circle cx="28" cy="27" r="2.8" fill="#8a0a1c" opacity=".4"/>
+ <path d="M24 31V18M19 23l5-5 5 5" fill="none" stroke="#fff4cf" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`},
+ offclock:{c:'#7ab8ff',s:`<defs><linearGradient id="sOcF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset="1" stop-color="#a77a30"/></linearGradient></defs>
+ <path d="M30 4a14 14 0 1 0 14 18A11 11 0 1 1 30 4z" fill="#c8dcff" opacity=".9"/><circle cx="34" cy="8" r="1" fill="#fff"/><circle cx="41" cy="14" r=".8" fill="#fff"/>
+ <circle cx="20" cy="29" r="14" fill="#14202e" stroke="url(#sOcF)" stroke-width="2.4"/><rect x="17.5" y="11" width="5" height="4" rx="1" fill="url(#sOcF)"/>
+ <path d="M20 19v10l6.5 4" fill="none" stroke="#7ab8ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="29" r="1.6" fill="#ffd27a"/>
+ <path d="M20 17.4v1.6M20 39v1.6M8.4 29H10M30 29h1.6" stroke="#c8dcff" stroke-width="1.2"/>`},
+ portal:{c:'#ff4659',s:`<defs><radialGradient id="sPtP" cx=".5" cy=".55" r=".55"><stop offset="0" stop-color="#ffd0d8"/><stop offset=".35" stop-color="#ff2a40"/><stop offset="1" stop-color="#2a0208"/></radialGradient><linearGradient id="sPtS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8078"/><stop offset="1" stop-color="#3a3430"/></linearGradient></defs>
+ <path d="M8 44V20a16 16 0 0 1 32 0v24h-6V21a10 10 0 0 0-20 0v23z" fill="url(#sPtS)" stroke="#1a1410" stroke-width=".9"/>
+ <path d="M14 44V21a10 10 0 0 1 20 0v23z" fill="url(#sPtP)"/>
+ <path d="M24 16c5 0 7 4 5 8s-7 5-9 2 0-6 4-5" fill="none" stroke="#ffe0e4" stroke-width="1.3" stroke-linecap="round" opacity=".8"/><path d="M24 44l-4-8M24 44l4-8M24 44V35" stroke="#ff8a98" stroke-width="1" opacity=".6"/>
+ <path d="M11 14l2 1.4M37 14l-2 1.4M24 6v2" stroke="#d8b46a" stroke-width="1.4" stroke-linecap="round"/><rect x="21" y="2.5" width="6" height="4" rx="1" fill="#d8b46a"/>`}});
+const DIA_CAP=20;
+const soulE=()=>S.soulE===undefined?(S.soul||0):S.soulE;
+function gainDia(n,src,quiet){n=Math.floor(n);if(!(n>0))return;const e=soulE();S.soul=(S.soul||0)+n;S.soulE=e+n;
+ if(!quiet)toast(`<i class="cur cd"></i><b style="color:#ff6b7a">레드다이아 +${n}</b><small>${src||''}</small>`,'#ff3b52')}
+function diaDrop(m){if(dayRoll())attend();const d=S.day;d.dia=d.dia||0;if(d.dia>=DIA_CAP)return;
+ const p=m.boss?.08:(m.type==='brute'?.0012:.0006);if(Math.random()>=p)return;
+ const n=Math.min(DIA_CAP-d.dia,m.boss&&Math.random()<.35?2:1);d.dia+=n;gainDia(n,'',true);try{SFX.shard()}catch(e){}
+ toast(`<i class="cur cd"></i><b style="color:#ff6b7a">레드다이아 +${n}</b><small>${m.boss?'보스':'사냥'} 전리품 · 오늘 ${d.dia}/${DIA_CAP} · 상점에서 사용할 수 있어요</small>`,'#ff3b52');tabNew('shop')}
+const SH=id=>(S.shop&&S.shop[id])||0;
+const bufOn=k=>(S.buf&&S.buf[k]||0)>Date.now();
+const bufLeft=k=>Math.max(0,Math.ceil((((S.buf&&S.buf[k])||0)-Date.now())/60000));
+let _cpCalc=false;
+const shopDmg=()=>(1+SH('bless')*.1)*(!_cpCalc&&bufOn('atk')?2:1);
+const shopGoldM=()=>bufOn('gold')?2:1;
+const shopGold=k=>goldDrop(Math.max(S.maxStage||1,S.stage||1))*k;
+function bufAdd(k){S.buf=S.buf||{};const now=Date.now();S.buf[k]=Math.max(now,S.buf[k]||0)+30*60000}
+const SHOP=[
+ {id:'pouch',n:'골드 주머니',ic:'pouch',d:()=>`골드 +${fmt(shopGold(300))} · 사냥 약 300마리분`,c:()=>2,go:()=>{const g=shopGold(300);S.gold+=g;return`골드 +${fmt(g)}`}},
+ {id:'chest',n:'혈월의 보물상자',ic:'chest',d:()=>`골드 +${fmt(shopGold(2000))} · 사냥 약 2,000마리분`,c:()=>10,go:()=>{const g=shopGold(2000);S.gold+=g;return`골드 +${fmt(g)}`}},
+ {id:'shard',n:'형상 파편 주머니',ic:'shards',d:()=>`${clsOf(S.cls).name} 형상 파편 +20 · 공명 공격력 +2%`,c:()=>4,go:()=>{S.shards=S.shards||{};S.shards[S.cls]=(S.shards[S.cls]||0)+20;return'형상 파편 +20'}},
+ {id:'recharge',n:'혈술 재충전',up:'cdr',d:()=>'모든 혈술의 재사용 대기를 즉시 초기화',c:()=>1,go:()=>{for(const k in S.cds)S.cds[k]=0;renderSkills();return'혈술 재충전 완료'}},
+ {id:'rage',n:'광란의 물약',ic:'potR',d:()=>`30분 동안 모든 피해 ×2${bufOn('atk')?` · 남은 시간 ${bufLeft('atk')}분 (사면 연장)`:''}`,c:()=>6,go:()=>{bufAdd('atk');return'30분 동안 피해 ×2'}},
+ {id:'midas',n:'황금의 물약',ic:'potG',d:()=>`30분 동안 골드 획득 ×2${bufOn('gold')?` · 남은 시간 ${bufLeft('gold')}분 (사면 연장)`:''}`,c:()=>6,go:()=>{bufAdd('gold');return'30분 동안 골드 ×2'}},
+ {id:'bless',perm:1,max:50,n:'혈월의 축복',ic:'bless',d:l=>`모든 피해 +${l*10}% → +${(l+1)*10}%`,c:l=>Math.round(15*Math.pow(1.45,l))},
+ {id:'offT',perm:1,max:4,n:'사냥꾼의 직감',ic:'offclock',d:l=>`오프라인 보상 최대 ${8+l*2}시간 → ${8+(l+1)*2}시간`,c:l=>20*Math.pow(2,l)},
+ {id:'offE',perm:1,max:5,n:'약탈 본능',up:'gold',d:l=>`오프라인 보상 효율 ${50+l*10}% → ${50+(l+1)*10}%`,c:l=>Math.round(15*Math.pow(1.8,l))},
+ {id:'bossT',perm:1,max:3,n:'처형 유예',up:'boss',d:l=>`보스 제한 시간 ${30+l*5}초 → ${30+(l+1)*5}초`,c:l=>25*Math.pow(2,l)},
+ {id:'start',perm:1,max:10,n:'귀환의 길',ic:'portal',req:()=>(S.rebirths||0)>=1,rq:'첫 환생 후 열려요',d:l=>`환생 후 ${1+l*5}단계 → ${1+(l+1)*5}단계에서 시작`,c:l=>Math.round(20*Math.pow(1.6,l))}];
+const shopIc=it=>it.up?upIcon(it.up):siIcon(it.ic);
+function shopRow(it){const l=SH(it.id),mx=it.perm&&l>=it.max,lock=it.req&&!it.req(),c=it.perm?it.c(l):it.c();
+ return`<div class="row${lock?' ulock':''}">${shopIc(it)}<div class="rt"><b>${it.n}${it.perm?`<em>Lv.${l}${it.max?'/'+it.max:''}</em>`:''}</b><small>${lock?it.rq:it.perm?(mx?'최대 단계 달성':it.d(l)):it.d()}</small></div><button class="buy dbuy" data-shop="${it.id}" ${mx||lock||S.soul<c?'disabled':''}>${mx?'MAX':lock?'봉 인':`<i class="cur cd"></i>${fmt(c)}<small>레드다이아</small>`}</button></div>`}
+function shopTab(el){if(dayRoll())attend();const d=S.day||{};
+ el.innerHTML=`<div class="reb shopH">${siIcon('t_shop').replace('ri ui','ri ui rbi')}<div style="flex:1"><h3>혈월의 상점</h3><p>사냥 중 가끔 떨어지는 <b style="color:#ff6b7a">레드다이아</b>로 모든 물건을 살 수 있어요. 레드다이아는 써도 <b>환생 보너스(피해·골드)</b>는 줄지 않아요.<br>보유 <b style="color:var(--txt)">${fmt(S.soul)}</b> · 오늘 사냥 획득 <b style="color:var(--txt)">${d.dia||0}/${DIA_CAP}</b> · 그 밖에 보스 처치, 메인·서브 퀘스트, 환생으로도 얻어요</p></div></div>
+ <div class="shsec">소 모 품</div>${SHOP.filter(x=>!x.perm).map(shopRow).join('')}<div class="shsec">영 구 &nbsp;강 화 <small>환생해도 유지</small></div>${SHOP.filter(x=>x.perm).map(shopRow).join('')}`}
+function shopBuy(id){const it=SHOP.find(x=>x.id===id);if(!it)return;const l=SH(id);if(it.req&&!it.req())return;if(it.perm&&l>=it.max)return;const c=it.perm?it.c(l):it.c();if(S.soul<c){toast(`<b>레드다이아가 부족해요</b><small>${fmt(c-S.soul)}개 더 필요해요 · 사냥과 보스에서 얻을 수 있어요</small>`);return}
+ S.soul-=c;let msg='';if(it.perm){S.shop=S.shop||{};S.shop[id]=l+1;msg=it.d(l).split('→')[1]?.trim()||'강화 완료';if(id==='bossT'&&boss)bossT+=5}else msg=it.go();
+ try{SFX.buy()}catch(e){}save();hudSoft();renderList();bufHud();
+ toast(`${'<i class="cur cd"></i>'}<b>${it.n}</b><small>${msg} · 레드다이아 -${fmt(c)}</small>`,'#ff6b7a')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-shop]');if(b&&!b.disabled)shopBuy(b.dataset.shop)});
+function bufHud(){const el=$('#bufs');if(!el)return;const a=[];if(bufOn('atk'))a.push(`<span class="bf r" title="광란의 물약">${siSvg('potR')}${bufLeft('atk')}분</span>`);if(bufOn('gold'))a.push(`<span class="bf g" title="황금의 물약">${siSvg('potG')}${bufLeft('gold')}분</span>`);el.innerHTML=a.join('')}
+setInterval(()=>{try{bufHud();if(tab==='shop'&&$('#list').dataset.tab==='shop'){$$('#list [data-shop]').forEach(b=>{const it=SHOP.find(x=>x.id===b.dataset.shop);const l=SH(it.id),c=it.perm?it.c(l):it.c();if(!(it.perm&&l>=it.max)&&!(it.req&&!it.req()))b.disabled=S.soul<c})}}catch(e){}},1000);
+
 const GR=[{n:'기본',c:'#c9b8a6'},{n:'일반',c:'#9aa0a6'},{n:'고급',c:'#4fd17a'},{n:'희귀',c:'#4aa8ff'},{n:'영웅',c:'#b46bff'},{n:'전설',c:'#ffb340'},{n:'신화',c:'#ff3b52'}];
 const GMUL=[1,1,1.4,2,3,5,8];
 const CLASSES=[
@@ -886,23 +977,23 @@ const _lastSeen=S.saved||Date.now();
 function load(){try{const d=JSON.parse(localStorage.getItem('bloodmoon-save'));if(d)return{...DEF,...d,up:{...d.up},fam:{...d.fam},cds:{}}}catch(e){}return structuredClone(DEF)}
 let _saveWarn=0;function save(){S.saved=Date.now();const _sj=JSON.stringify(S);try{localStorage.setItem('bloodmoon-save',_sj)}catch(e){try{localStorage.removeItem('bloodmoon-save-3dtest');localStorage.setItem('bloodmoon-save',_sj);return}catch(_){}console.warn('[save]',e);if(!_saveWarn++&&typeof toast==='function')toast('<b>저장 실패</b><small>브라우저 저장 공간이 가득 찼어요</small>','#ff6b7a')}}
 const L=id=>S.up[id]||0,F=id=>S.fam[id]||0;
-const soulMul=()=>1+S.soul*.1;
+const soulMul=()=>1+soulE()*.1;
 function atkOf(l){return(6+l*3)*Math.pow(1.075,l)}
 function spdOf(l){return 1+l*.06}
 function critOf(l){return Math.min(.75,.05+l*.01)}
 function cdmgOf(l){return 1.5+l*.12}
 function tapOf(l){return .6+l*.15}
 const buff={frenzy:0,moon:0};
-const dmgMul=()=>soulMul()*(buff.moon>0?3:1);
+const dmgMul=()=>soulMul()*(buff.moon>0?3:1)*shopDmg();
 const atk=()=>atkOf(L('atk'))*dmgMul()*CH().mul*resMul();
 const aspd=()=>spdOf(L('spd'))*(buff.frenzy>0?2:1);
 const famDps=()=>FAMS.reduce((s,f)=>s+f.dps*F(f.id)*(1+Math.floor(F(f.id)/25)*.5),0)*dmgMul()*(1+L('fam')*.1);
 const heroDps=()=>atk()*aspd()*(1+critOf(L('crit'))*(cdmgOf(L('cdmg'))-1));
 const isBossStage=s=>s%5===0;
 const monHp=s=>18*Math.pow(1.19,s-1)*(1+Math.floor(s/25)*.3);
-const goldDrop=s=>2.2*Math.pow(1.165,s-1)*(1+L('gold')*.1)*soulMul();
+const goldDrop=s=>2.2*Math.pow(1.165,s-1)*(1+L('gold')*.1)*soulMul()*shopGoldM();
 const cost=(it,l)=>it.base*Math.pow(it.g,l);
-const soulGain=()=>S.maxStage>=30?Math.floor(Math.pow(S.maxStage/10,1.7)):0;
+const soulGain=()=>S.maxStage>=30&&S.maxStage>=(S.runSt||1)+10?Math.floor(Math.pow(S.maxStage/10,1.7)):0;
 const chapterOf=s=>Math.floor((s-1)/25);
 const heroLv=()=>Math.floor(Math.sqrt(S.totalKills/2))+1;
 const lvFrac=()=>{const l=heroLv(),a=2*(l-1)**2,b=2*l**2;return clamp((S.totalKills-a)/(b-a),0,1)};
@@ -950,7 +1041,7 @@ function spawnMob(){const r=Math.random(),type=r<.45?'ghoul':r<.8?'gargoyle':'br
  const hp=monHp(S.stage)*t.hpM;mobs.push({type,x,y,hp,max:hp,boss:false,face:-1,spawn:0,hitT:0,atkT:rand(.5,1.5),lunge:0,dead:false,dt:0,bob:rand(0,9),name:t.names[ch%4],r:t.h*.24});
  for(let i=0;i<14;i++)parts.push({x:x+rand(-30,30),y:y+rand(-6,6),vx:rand(-20,20),vy:rand(-90,-30),life:rand(.6,1.1),t:0,r:rand(8,18),k:'smoke'})}
 function spawnBoss(){SFX.roar();try{SFX.horn();setTimeout(bgmGame,0)}catch(e){}const ch=chapterOf(S.stage),[x,y]=freeSpot(330,420),hp=monHp(S.stage)*9;
- boss={type:'boss',x,y,hp,max:hp,boss:true,face:-1,spawn:0,hitT:0,atkT:1.5,lunge:0,dead:false,dt:0,bob:0,name:BOSSES[ch%4],r:70};mobs.push(boss);bossT=30;
+ boss={type:'boss',x,y,hp,max:hp,boss:true,face:-1,spawn:0,hitT:0,atkT:1.5,lunge:0,dead:false,dt:0,bob:0,name:BOSSES[ch%4],r:70};mobs.push(boss);bossT=30+5*SH('bossT');
  $('#bossN').textContent=boss.name;$('#boss').classList.add('on');
  for(let i=0;i<60;i++)parts.push({x:x+rand(-50,50),y:y+rand(-10,10),vx:rand(-40,40),vy:rand(-260,-60),life:rand(.8,1.6),t:0,r:rand(2,5),k:'blood',g:1});
  shake=14;flashScr('rgba(160,0,20,.35)');showCard(`${S.stage} 단계 · 보스`,boss.name,'처치 제한 시간 30초',2600)}
@@ -973,7 +1064,7 @@ function bleed(m,n){if(S.lowfx)n=Math.ceil(n/3);const t=MT[m.type],y0=m.y-t.h*.5
 function kill(m){m.dead=true;m.dt=0;const t=MT[m.type];SFX.death(m.boss);setTimeout(()=>SFX.coin(),140);
  for(let i=0;i<(m.boss?4:1);i++)addDecal(m.x+rand(-30,30),m.y+rand(-12,12),rand(.45,.8)*(m.boss?1.6:1));
  const n=S.lowfx?20:(m.boss?140:46);for(let i=0;i<n;i++)parts.push({x:m.x+rand(-t.h*.25,t.h*.25),y:m.y-rand(0,t.h*.9)-(t.fly?30:0),vx:rand(-50,50),vy:rand(-160,-40),life:rand(.6,1.3),t:0,r:rand(1.5,4.5),k:Math.random()<.55?'ash':'ember'});
- const g=goldDrop(S.stage)*(m.boss?12:1)*(m.type==='brute'?1.4:1);S.gold+=g;S.goldE=(S.goldE||0)+g;spawnCoins(m,m.boss?14:3);
+ const g=goldDrop(S.stage)*(m.boss?12:1)*(m.type==='brute'?1.4:1);S.gold+=g;S.goldE=(S.goldE||0)+g;spawnCoins(m,m.boss?14:3);try{diaDrop(m)}catch(e){}
  S.totalKills++;streak++;streakT=3.2;if(S.sc&&S.sc.id==='streak')S.sc.best=Math.max(S.sc.best||0,streak);if(m.boss)S.bossK=(S.bossK||0)+1;huntShard(m.boss);const kc=$('#killc');$('#killN').textContent=streak;if(streak>=2){kc.classList.add('on');kc.classList.remove('pop');void kc.offsetWidth;kc.classList.add('pop')}
  if(m.boss){boss=null;$('#boss').classList.remove('on');try{SFX.victory();bgmGame()}catch(e){}S.stage++;S.kills=0;shake=18;flashScr('rgba(255,220,180,.35)');showCard('보스 처치','피의 대가를 치렀다',`+${fmt(g)} 골드`,2200);onStage()}
  else if(!boss){if(isBossStage(S.stage)){if(!bossFail){S.kills=Math.min(9,S.kills+1);if(S.kills>=9)setTimeout(()=>{if(!boss&&!bossFail&&isBossStage(S.stage))spawnBoss()},700)}}
@@ -1174,9 +1265,10 @@ function renderList(soft){const el=$('#list');
   el.dataset.tab=tab;
   el.innerHTML=`<div class="mult">${[1,10,50,'max'].map(m=>`<button data-mult="${m}" class="${mult===m?'on':''}">${m==='max'?'최대':'×'+m}</button>`).join('')}</div>`+arr.filter(it=>unl((tab==='up'?'up:':'fam:')+it.id)).map(it=>{const l=store[it.id]||0;return`<div class="row">${tab==='up'&&UPI[it.id]?upIcon(it.id):SI[it.id]?siIcon(it.id):`<div class="ri">${svg(it.icon)}</div>`}<div class="rt"><b>${it.name}<em>Lv.${l}</em></b><small>${tab==='up'?it.desc(l):`${it.desc} · 초당 피해 ${fmt(it.dps*Math.max(1,l)*(1+Math.floor(l/25)*.5)*dmgMul())}${l?'':' (소환 시)'}`}</small></div><button class="buy" data-buy="${it.id}"></button></div>`}).join('')+upLocked();renderList(true)}
  else if(tab==='char'){el.dataset.tab=tab;charTab(el)}
+  else if(tab==='shop'){el.dataset.tab=tab;shopTab(el)}
   else if(tab==='skill'){el.dataset.tab=tab;const C0=CH();el.innerHTML=CSK[C0.id].map((sk,i)=>{const n=i+1,lock=!kOk(n);return`<div class="row" style="--gc:${GRC[n]};${lock?'opacity:.55':''}"><div class="kic" style="background-image:url(ic-${C0.id}-${n}.webp)"></div><div class="rt"><b><span class="gtag">${GNM[n]}</span>${sk.n}<em>재사용 ${sk.cd}초</em></b><small>${sk.d}${lock?` · <b style="color:rgb(${GRC[n]})">${unlWhere('k'+n)} 습득</b>`:''}</small></div><button class="buy" data-use="k${n}" ${lock?'disabled':''}>시전</button></div>`}).join('')+`<div class="row"><div class="rt"><small>뱀피르 ${C0.name||''} 스킬을 바탕으로 등급별 6종을 구성했어요 · <a href="skills.html?cls=${C0.id}" style="color:var(--gold)">스킬 도감 보기 →</a></small></div></div>`+SKILLS.map((sk,si)=>`<div class="row"><div class="ri">${svg(sk.icon)}</div><div class="rt"><b>${skName(sk.id)}<em>재사용 ${sk.cd}초</em></b><small>${sk.desc}${unl('sk:'+sk.id)?'':` · ${unlWhere('sk:'+sk.id)} 습득`}</small></div><button class="buy" data-use="${sk.id}" ${unl('sk:'+sk.id)?'':'disabled'}>시전</button></div>`).join('')+`<div class="row"><div class="ri">${svg('moon')}</div><div class="rt"><b>자동 시전</b><small>재사용 대기가 끝나면 혈술을 자동으로 사용해요</small></div><button class="buy" id="autoToggle">${S.auto?'켜짐':'꺼짐'}</button></div>`}
  else{el.dataset.tab=tab;const g=soulGain();
-  el.innerHTML=`<div class="reb">${siIcon('t_reb').replace('ri ui','ri ui rbi')}<div style="flex:1"><h3>환생 · 피의 계약</h3><p>모든 단계, 골드, 강화, 권속을 바치고 <b style="color:#ff6b7a">레드다이아</b>을 얻어요. 레드다이아 1개마다 모든 피해와 골드 +10%.<br>최고 단계 <b style="color:var(--txt)">${S.maxStage}</b> · 보유 레드다이아 <b style="color:var(--txt)">${fmt(S.soul)}</b> (×${soulMul().toFixed(1)}) · 환생 ${S.rebirths}회</p></div><button class="buy" data-reb ${g>0?'':'disabled'}>${g>0?`<i class="cur cd"></i>+${fmt(g)}<small>레드다이아 · 환생하기</small>`:'30단계부터<small>환생 가능</small>'}</button></div>
+  el.innerHTML=`<div class="reb">${siIcon('t_reb').replace('ri ui','ri ui rbi')}<div style="flex:1"><h3>환생 · 피의 계약</h3><p>모든 단계, 골드, 강화, 권속을 바치고 <b style="color:#ff6b7a">레드다이아</b>을 얻어요. <b>획득한</b> 레드다이아 1개마다 모든 피해와 골드 +10% (상점에서 써도 줄지 않아요).<br>최고 단계 <b style="color:var(--txt)">${S.maxStage}</b> · 보유 레드다이아 <b style="color:var(--txt)">${fmt(S.soul)}</b> · 누적 ${fmt(soulE())} (×${soulMul().toFixed(1)}) · 환생 ${S.rebirths}회</p></div><button class="buy" data-reb ${g>0?'':'disabled'}>${g>0?`<i class="cur cd"></i>+${fmt(g)}<small>레드다이아 · 환생하기</small>`:'30단계부터<small>환생 가능</small>'}</button></div>
   <div class="row">${siIcon('rec')}<div class="rt"><b>사냥 기록</b><small>처치 ${fmt(S.totalKills)} · 레벨 ${heroLv()} · 초당 피해 ${fmt(heroDps()+famDps())}</small></div></div>
   <div class="row">${siIcon('cloud')}<div class="rt"><b>계정 연동 · 개인 DB</b><small>${CLOUD.on?'연동됨 · 진행이 자동으로 저장돼요':'Google·이메일·카카오·네이버로 진행을 안전하게 보관'}</small></div><button class="buy" data-clopen>${CLOUD.on?'관리':'연동'}</button></div>
   <div class="row">${siIcon('fx')}<div class="rt"><b>그래픽 효과</b><small>저사양 기기에서는 효과를 줄이면 더 부드러워요</small></div><button class="buy" id="fxToggle">${S.lowfx?'낮음':'높음'}</button></div>
@@ -1409,14 +1501,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.id==='sndBtn'){const v=SFX.toggle();try{MUS.sync()}catch(e){}t.classList.toggle('on',v);t.classList.toggle('mute',!v);return}
  if(t.id==='fxBtn'||t.id==='fxToggle'){S.lowfx=!S.lowfx;$('#fxBtn').classList.toggle('on',!S.lowfx);if(tab==='reb')renderList();return}
  if(t.dataset.reb!==undefined){const g=soulGain();if(!g)return;modal(`<div class="o">피 의 &nbsp;계 약</div><h2>환생하시겠어요?</h2><p>최고 단계 ${S.maxStage}까지의 사냥을 바치고<br>레드다이아을 얻어 더 강해져서 돌아와요.</p><div class="big"><i class="cur cd"></i>+${fmt(g)} 레드다이아</div><button class="buy" data-rebok>계약하기</button><button class="buy" data-close style="background:none;border-color:rgba(255,255,255,.15);margin-top:8px">취소</button>`);return}
- if(t.dataset.rebok!==undefined){const g=soulGain();S={...structuredClone(DEF),soul:S.soul+g,rebirths:S.rebirths+1,auto:S.auto,lowfx:S.lowfx,totalKills:S.totalKills,q:S.q,casts:S.casts,nick:S.nick,avatar:S.avatar,title:S.title,titles:S.titles,...keepP()};$('#modal').classList.remove('on');mobs=[];boss=null;bossFail=false;mapIdx=0;decals.length=0;hero.max=heroMax();hero.hp=hero.max;$('#boss').classList.remove('on');renderHud();renderList();renderSkills();save();showCard('환생','피의 계약이 맺어졌다',`레드다이아 ${fmt(S.soul)} · 모든 힘 ×${soulMul().toFixed(1)}`,3200);return}
+ if(t.dataset.rebok!==undefined){const g=soulGain();S={...structuredClone(DEF),soul:S.soul+g,soulE:soulE()+g,rebirths:S.rebirths+1,auto:S.auto,lowfx:S.lowfx,totalKills:S.totalKills,q:S.q,casts:S.casts,nick:S.nick,avatar:S.avatar,title:S.title,titles:S.titles,...keepP()};{const st=Math.min(1+5*SH('start'),Math.max(1,(S.best||1)-10));S.runSt=st;if(st>1){S.stage=st;S.maxStage=st}}$('#modal').classList.remove('on');mobs=[];boss=null;bossFail=false;mapIdx=CHAPTERS[chapterOf(S.stage)%4].map;decals.length=0;hero.max=heroMax();hero.hp=hero.max;$('#boss').classList.remove('on');renderHud();renderList();renderSkills();save();showCard('환생','피의 계약이 맺어졌다',`레드다이아 ${fmt(S.soul)} · 모든 힘 ×${soulMul().toFixed(1)}`,3200);return}
  if(t.dataset.reset!==undefined){modal(`<h2>정말 초기화할까요?</h2><p>모든 진행이 사라져요.</p><div style="height:14px"></div><button class="buy" data-resetok>초기화</button><button class="buy" data-close style="background:none;border-color:rgba(255,255,255,.15);margin-top:8px">취소</button>`);return}
  if(t.dataset.resetok!==undefined){localStorage.removeItem('bloodmoon-save');location.reload();return}
  if(t.dataset.close!==undefined){$('#modal').classList.remove('on');return}});
 $('#title').addEventListener('click',()=>{$('#title').classList.add('off');try{SFX.init();SFX.page();if(S.prolog)setTimeout(bgmGame,0)}catch(e){}entryFlow()});
 addEventListener('beforeunload',save);
 document.addEventListener('visibilitychange',()=>{try{SFX.suspend(document.hidden)}catch(e){}if(document.hidden)save();else offline()});
-function offline(t0){if(t0===true)return;const sec=Math.min(8*3600,(Date.now()-((typeof t0==='number'?t0:0)||S.saved||Date.now()))/1000);if(sec<60)return;const s=S.stage,kps=(heroDps()+famDps())/monHp(s),g=Math.max(0,kps*goldDrop(s)*sec*.5),kn=Math.floor(Math.min(kps,2)*sec*.5);if(g<=0)return;S.gold+=g;S.totalKills=(S.totalKills||0)+kn;S.saved=Date.now();save();hudSoft();renderList(true);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);
+function offline(t0){if(t0===true)return;const sec=Math.min((8+2*SH('offT'))*3600,(Date.now()-((typeof t0==='number'?t0:0)||S.saved||Date.now()))/1000);if(sec<60)return;const s=S.stage,kps=(heroDps()+famDps())/monHp(s),oe=.5+.1*SH('offE'),g=Math.max(0,kps*goldDrop(s)*sec*oe),kn=Math.floor(Math.min(kps,2)*sec*oe);if(g<=0)return;S.gold+=g;S.totalKills=(S.totalKills||0)+kn;S.saved=Date.now();save();hudSoft();renderList(true);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);
  modal(`<div class="o">어 둠 &nbsp;속 &nbsp;의 &nbsp;사 냥</div><h2>돌아오셨군요, 사냥꾼</h2><p>자리를 비운 ${h?h+'시간 ':''}${m}분 동안<br>권속들이 사냥을 이어갔어요.</p><div class="big"><i class="cur cg"></i>+${fmt(g)} 골드</div><p style="margin-top:-6px">처치 <b style="color:var(--txt)">+${fmt(kn)}</b> · 메인·서브 퀘스트에 함께 반영돼요</p><button class="buy" data-close>받기</button>`)}
 
 /* ========== 업데이트 ========== */
@@ -1469,7 +1561,7 @@ function update(dt){T+=dt;
   m.x=clamp(m.x,EDGE*.7,WORLD-EDGE*.7);m.y=clamp(m.y,EDGE*.7,WORLD-EDGE*.7)}
  mobs=mobs.filter(m=>!m.dead||m.dt<.9);
  // 보스 타이머
- if(boss&&!boss.dead){bossT-=dt;$('#bossTm').style.width=clamp(bossT/30*100,0,100)+'%';const p=clamp(boss.hp/boss.max*100,0,100);$('#bossH').style.width=p+'%';$('#bossL').style.width=p+'%';if(bossT<=0)failBoss()}
+ if(boss&&!boss.dead){bossT-=dt;$('#bossTm').style.width=clamp(bossT/(30+5*SH('bossT'))*100,0,100)+'%';const p=clamp(boss.hp/boss.max*100,0,100);$('#bossH').style.width=p+'%';$('#bossL').style.width=p+'%';if(bossT<=0)failBoss()}
  // 권속
  const owned=FAMS.filter(f=>F(f.id)>0);famT+=dt;
  if(owned.length&&famT>=.5){famT=0;const tot=famDps()*.5,tgt=nearest(h.x,h.y,900);if(tgt&&tot>0){owned.forEach((f,i)=>{const a=T*1.6+i*TAU/owned.length;bolts.push({x:h.x+Math.cos(a)*78,y:h.y-96+Math.sin(a)*34,m:tgt,dmg:tot/owned.length,col:f.col,t:0,tr:[]})})}}
@@ -1774,7 +1866,7 @@ function errShow(m){let el=$('#errT');if(!el){el=document.createElement('div');e
 const FORM_COST=[0,0,40,150,450,1200,2900];
 // 형상 각성 조건: 메인 퀘스트로 봉인을 풀고 + 전투력을 채우면 다음 등급 (일반 → 고급 → 희귀 → 영웅 → 전설 → 신화)
 const CP_REQ=[0,0,260,1500,11000,1000000,95000000];
-function cpNow(){const m=buff.moon,f=buff.frenzy;buff.moon=0;buff.frenzy=0;let v=0;try{v=Math.round((heroDps()+famDps())*10)}catch(e){}buff.moon=m;buff.frenzy=f;return v}
+function cpNow(){const m=buff.moon,f=buff.frenzy;buff.moon=0;buff.frenzy=0;_cpCalc=true;let v=0;try{v=Math.round((heroDps()+famDps())*10)}catch(e){}_cpCalc=false;buff.moon=m;buff.frenzy=f;return v}
 // 형상 파편 = 공명: 장착 클래스 공격력 +0.1%/개 (최대 +100%) → 전투력을 올려 각성에 가까워진다
 function resOf(id){return Math.min(S.shards&&S.shards[id]||0,1000)*.001}
 function resMul(){return 1+resOf(S.cls)}
@@ -1839,9 +1931,9 @@ function checkQuest(){checkMain();const el=$('#quest'),q=curQ(),done=!q.lock&&!q
  $('#qT').textContent=q.t;$('#qB').style.width=q.v/q.n*100+'%';$('#qP').textContent=q.lock||q.end?`${Math.min(S.sq||0,SUB_N)}/${SUB_N}`:`${fmt(q.v)}/${fmt(q.n)}`;
  $('#qR').innerHTML=q.sub?`<i class="cur cg"></i>${fmt(q.g)}${q.sh>0?` · <span class="qs">파편 ${q.sh}</span>`:' · <span class="qs off">파편 한도</span>'}${q.rd?` · <span class="qs"><i class="cur cd"></i>${q.rd}</span>`:''}`:'';el.classList.toggle('done',done)}
 function claimQuest(){const q=curQ();if(!q.sub||q.v<q.n)return;try{SFX.chime()}catch(e){}S.gold+=q.g;
- if(q.sh>0){S.day.quest+=q.sh;gainShard(q.sh,'서브퀘스트')}if(q.rd){S.soul+=q.rd;setTimeout(()=>toast(`<i class="cur cd"></i><b style="color:#ff6b7a">레드다이아 +${q.rd}</b><small>서브퀘스트 ${q.k+1}개 달성 보너스</small>`,'#ff6b7a'),500)}
+ if(q.sh>0){S.day.quest+=q.sh;gainShard(q.sh,'서브퀘스트')}if(q.rd){gainDia(q.rd,'',1);setTimeout(()=>toast(`<i class="cur cd"></i><b style="color:#ff6b7a">레드다이아 +${q.rd}</b><small>서브퀘스트 ${q.k+1}개 달성 보너스</small>`,'#ff6b7a'),500)}
  S.sq=(S.sq||0)+1;S.sc=null;flashScr('rgba(232,194,122,.25)');const r=$('#quest').getBoundingClientRect(),vr=$('#view').getBoundingClientRect();for(let i=0;i<10;i++)coins.push({x:r.left-vr.left+r.width/2,y:r.top-vr.top+r.height/2,vx:rand(-200,200),vy:rand(-260,-80),t:0,d:rand(.3,.6)});checkQuest();hudSoft();titleCheck();save()}
-const keepP=()=>({prolog:S.prolog,stv:S.stv,mq:S.mq,iq:S.iq,best:S.best,cls:S.cls,grade:S.grade,sex:S.sex,forms:S.forms,shards:S.shards,day:S.day,attN:S.attN,tut:S.tut,sq:S.sq,sc:S.sc,clr:S.clr,lvUps:S.lvUps,bossK:S.bossK,goldE:S.goldE});
+const keepP=()=>({shop:S.shop,buf:S.buf,newT:S.newT,shopV:S.shopV,made:S.made,uid:S.uid,guest:S.guest,fgr:S.fgr,fgN:S.fgN,prolog:S.prolog,stv:S.stv,mq:S.mq,iq:S.iq,best:S.best,cls:S.cls,grade:S.grade,sex:S.sex,forms:S.forms,shards:S.shards,day:S.day,attN:S.attN,tut:S.tut,sq:S.sq,sc:S.sc,clr:S.clr,lvUps:S.lvUps,bossK:S.bossK,goldE:S.goldE});
 
 /* ---------- 메인 퀘스트: 클리어할 때마다 혈술 습득 · 강화 해금 ---------- */
 // 시작: 강화 「혈검 연마」 「사냥꾼의 보법」만 열림, 혈술 없음
@@ -1897,7 +1989,7 @@ let _mh='';
 function checkMain(){const el=$('#mq');if(!el)return;const m=MAIN[S.mq||0];if(!m){if(el.style.display!=='none')el.style.display='none';return}el.style.display='';const v=clamp(m.f(),0,m.n),done=v>=m.n;
  const hh=`<div class="qh">[메인 ${S.mq+1}/${MAIN.length}] ${done?'클리어! 눌러서 받기':'진행 중'}${m.act?`<small class="qwho">${m.act}</small>`:''}</div><div class="qt">${m.t}</div><div class="qb"><i style="width:${(v/m.n*100).toFixed(1)}%"></i></div><div class="qp"><span>${fmt(v)}/${fmt(m.n)}</span><span class="qu">${m.fg?GR[m.fg].n+' 봉인 해제 · ':''}${unlShort(m.u)}</span></div>`;
  if(hh!==_mh){_mh=hh;el.innerHTML=hh}el.classList.toggle('done',done)}
-function claimMain(){const m=MAIN[S.mq||0];if(!m)return;if(m.f()<m.n){mqGo(m);return}try{SFX.fanfare()}catch(e){}const u=m.u;S.mq=(S.mq||0)+1;S.gold+=Math.max(50,goldDrop(S.maxStage)*20);if(u==='end')S.soul+=5;if(u.startsWith('rd:'))S.soul+=+u.slice(3);
+function claimMain(){const m=MAIN[S.mq||0];if(!m)return;if(m.f()<m.n){mqGo(m);return}try{SFX.fanfare()}catch(e){}const u=m.u;S.mq=(S.mq||0)+1;S.gold+=Math.max(50,goldDrop(S.maxStage)*20);if(u==='end')gainDia(5,'',1);if(u.startsWith('rd:'))gainDia(+u.slice(3),'',1);
  flashScr('rgba(255,90,110,.28)');const r=$('#mq').getBoundingClientRect(),vr=$('#view').getBoundingClientRect();for(let i=0;i<12;i++)coins.push({x:r.left-vr.left+r.width/2,y:r.top-vr.top+r.height/2,vx:rand(-220,220),vy:rand(-280,-80),t:0,d:rand(.3,.6)});
  tabNew(unlTab(u));if(m.fg){save();fgOpen(m.fg,u)}else{save();renderSkills();renderList();checkMain();hudSoft();titleCheck();unlockShow(u)}}
 function formGift(g,u){const c=CH(),id=c.id;selectCls(id,g);renderSkills();checkMain();hudSoft();titleCheck();formBadge();try{SFX.awaken()}catch(e){}
@@ -2224,6 +2316,7 @@ const _bootErr=[];function _boot(n,f){try{f()}catch(e){console.error('[boot]',n,
 _boot('설정',()=>{if(!S.cls){S.cls='blood';S.grade={hunter:1,leon:1,kain:2,gregor:3,wolhee:4,azrael:5,neferis:6}[S.char]||1}const qs=new URLSearchParams(location.search),qc=qs.get('cls');if(qc&&CLASSES.some(c=>c.id===qc))S.cls=qc;const qx=qs.get('sex');if(qx==='m'||qx==='f')S.sex=qx});
 _boot('각인',()=>{if(!S.made&&S.nick)S.made=1});
 _boot('아이콘',()=>{$$('#tabs button').forEach(b=>{if(!b.querySelector('.si'))b.insertAdjacentHTML('afterbegin',siSvg('t_'+b.dataset.t))});[['sndBtn','bgm'],['fxBtn','fx'],['tutBtn','tut'],['cloudBtn','cloud']].forEach(([id,k])=>{const b=document.getElementById(id);if(b&&!b.querySelector('.si'))b.insertAdjacentHTML('afterbegin',siSvg(k))})});
+_boot('상점',()=>{if(S.soulE===undefined)S.soulE=S.soul||0;if(!S.shopV){S.shopV=1;S.newT=S.newT||{};S.newT.shop=1}bufHud()});
 _boot('내사진',avLoad);_boot('형상',formInit);_boot('메인',mainInit);_boot('메인형상',()=>{if(formSync())save()});
 _boot('등급',()=>{const qg=+new URLSearchParams(location.search).get('grade');if(qg>=1&&qg<=6&&formOwn(S.cls,qg))S.grade=qg});
 _boot('화면',resize);
