@@ -225,6 +225,14 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
 .mult button.on{border-color:var(--gold);color:var(--gold);background:rgba(232,194,122,.08)}
 .row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.07);border-radius:8px}
 .ri{width:40px;height:40px;flex:0 0 auto;border-radius:8px;background:radial-gradient(circle at 50% 40%,#3a0d14,#150608);border:1px solid #5a1420;padding:8px}
+#tabs .si{width:22px;height:22px;vertical-align:-6px;margin-right:7px;filter:drop-shadow(0 0 3px rgba(255,60,80,.45));transition:filter .2s}
+#tabs button:not(.on) .si{filter:grayscale(.55) brightness(.7)}
+#tabs button.nw::before{content:'NEW';position:absolute;top:3px;right:calc(50% - 52px);padding:1px 5px;border-radius:6px;background:#ff3b52;color:#fff;font:800 .52rem var(--cin);letter-spacing:.06em;box-shadow:0 0 10px #ff3b52;animation:blink 1.2s infinite}
+@media(max-width:760px){#tabs .si{width:18px;height:18px;margin:0 0 2px;display:block;margin-inline:auto}#tabs button{letter-spacing:.05em;font-size:.74rem}#tabs button.nw::before{right:4px}}
+.mini .si{width:24px;height:24px;display:block}.mini{padding:0}.mini:not(.on) .si{filter:grayscale(.6) brightness(.75)}.mini.on .si{filter:drop-shadow(0 0 4px rgba(232,194,122,.55))}
+#sndBtn.mute .si{opacity:.35}#sndBtn.mute::after{content:'';position:absolute;width:26px;height:2px;background:#ff3b52;transform:rotate(-45deg);box-shadow:0 0 4px #ff3b52}#sndBtn{position:relative}
+.reb .rbi{width:64px;height:64px;padding:4px;margin-right:14px;flex:none}
+.row.hl,.reb.hl{animation:rowhl 1.6s ease 2}@keyframes rowhl{0%,100%{box-shadow:none}40%{box-shadow:0 0 0 2px #ffd27a,0 0 24px rgba(255,210,122,.6)}}
 .ri.ui{width:46px;height:46px;padding:2px;border-radius:10px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--ic) 32%,#1a0609),#0c0305 72%);border-color:color-mix(in srgb,var(--ic) 55%,#3a0d14);box-shadow:inset 0 0 10px rgba(0,0,0,.6),0 0 8px color-mix(in srgb,var(--ic) 18%,transparent)}
 .ri.ui svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--ic) 65%,transparent))}
 .row.ulock .ri.ui{filter:grayscale(.75) brightness(.7)}.row.ulock.nx .ri.ui{filter:grayscale(.3)}
@@ -541,7 +549,7 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
     <button class="hud" id="bossBtn">⚔ 보스 재도전</button>
     <div class="hud" id="bot"><div class="bar hp"><i id="hpB"></i><span id="hpT">HP</span></div><div class="orb"><i id="orbB"></i><span id="orbT">0%<small>WAVE</small></span></div><div class="bar ex"><i id="exB"></i><span id="exT">EXP</span></div></div>
     <div class="hud" id="sk"></div>
-    <div class="hud" id="fx"><button class="mini on" id="sndBtn" title="사운드 켜기/끄기">♪</button><button class="mini" id="fxBtn" title="그래픽 효과">FX</button><button class="mini" id="tutBtn" title="튜토리얼 다시 보기">?</button><button class="mini" id="cloudBtn" title="계정 연동 · 개인 DB 저장">☁</button></div>
+    <div class="hud" id="fx"><button class="mini on" id="sndBtn" title="사운드 켜기/끄기"></button><button class="mini" id="fxBtn" title="그래픽 효과"></button><button class="mini" id="tutBtn" title="튜토리얼 다시 보기"></button><button class="mini" id="cloudBtn" title="계정 연동 · 개인 DB 저장"></button></div>
     <div id="card"><div class="o" id="cardO"></div><div class="ln"></div><h2 id="cardH"></h2><div class="ln"></div><p id="cardS"></p></div>
     <div id="fade"></div>
     <div id="cutin"><div class="dim"></div><div class="band"></div><div class="ln2"></div><img class="por" alt=""><div class="nm"><small id="ciE"></small><b id="ciN"></b></div></div>
@@ -693,6 +701,122 @@ const UPI={
  <path d="M44.5 2.5 46 4 25 27.5l-3.6 1.2 1.2-3.6z" fill="url(#uBsD)" stroke="#1a0a08" stroke-width=".8" stroke-linejoin="round"/>
  <path d="M18.6 21.6l7.8 7.8" stroke="#2a0a0c" stroke-width="2.8" stroke-linecap="round"/><path d="M22 28.5 15.5 35" stroke="#4a1a0c" stroke-width="3" stroke-linecap="round"/><circle cx="14.4" cy="36.2" r="2" fill="#d8b46a" stroke="#5a3a12" stroke-width=".6"/>
  <path d="M27.5 30c1.3 2 1.9 3.1 1.9 3.9a1.9 1.9 0 0 1-3.8 0c0-.8.6-1.9 1.9-3.9z" fill="#ff2a40"/>`}};
+// 사이트 전체 아이콘 (직접 그린 벡터 · 48×48): 권속 · 탭 · 환생/설정 · HUD
+const BATP='M21 23C16 16.5 9 15.5 2.5 17.5c3 2 4.3 5 4.3 8.4 2-2.2 5-2.4 6.5-.2 1.3-2.3 4.3-2.3 5.6.8 1-2.2 1.9-2.4 2.6-1.7zM27 23c5-6.5 12-7.5 18.5-5.5-3 2-4.3 5-4.3 8.4-2-2.2-5-2.4-6.5-.2-1.3-2.3-4.3-2.3-5.6.8-1-2.2-1.9-2.4-2.6-1.7zM24 33c-3.4-2-4.4-6.4-3.2-10.2L18.6 18l3.6 2c1.2-.6 2.4-.6 3.6 0l3.6-2-2.2 4.8c1.2 3.8.2 8.2-3.2 10.2z';
+const SI={
+ /* ---------- 권속 ---------- */
+ bat:{c:'#ff4659',s:`<defs><radialGradient id="sBtG" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#ff2a40" stop-opacity=".5"/><stop offset="1" stop-color="#ff2a40" stop-opacity="0"/></radialGradient></defs>
+ <circle cx="24" cy="26" r="20" fill="url(#sBtG)"/>
+ <g transform="translate(1 1) scale(.42)" opacity=".75"><path d="${BATP}" fill="#160306" stroke="#ff4659" stroke-width="2"/></g><g transform="translate(27 3) scale(.36)" opacity=".6"><path d="${BATP}" fill="#160306" stroke="#ff4659" stroke-width="2.2"/></g>
+ <g transform="translate(0 6)"><path d="${BATP}" fill="#1a0408" stroke="#ff4659" stroke-width="1" stroke-linejoin="round"/><circle cx="22.6" cy="24" r="1" fill="#ffd27a"/><circle cx="25.4" cy="24" r="1" fill="#ffd27a"/><path d="M23 28.2l.5 1.6.5-1.6M24 28.2l.5 1.6.5-1.6" stroke="#fff" stroke-width=".6" fill="none"/></g>
+ <path d="M24 40.5c1 1.5 1.4 2.3 1.4 2.9a1.4 1.4 0 0 1-2.8 0c0-.6.4-1.4 1.4-2.9z" fill="#ff2a40"/>`},
+ wraith:{c:'#9fd6ff',s:`<defs><linearGradient id="sWrH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8e6f0"/><stop offset="1" stop-color="#4a5a6a"/></linearGradient><linearGradient id="sWrT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd6ff" stop-opacity=".55"/><stop offset="1" stop-color="#9fd6ff" stop-opacity="0"/></linearGradient></defs>
+ <path d="M15 31c-1.5 5 2 7.5 1 13 2.6-2.4 4.4-1 6.6 2 1.8-2.6 3.2-3.4 5.2-.4 1.6-3 3.6-3.2 5.6-1.4-1.4-5 1.8-8 .6-13.2z" fill="url(#sWrT)"/>
+ <path d="M24 2.5v8" stroke="#9fd6ff" stroke-width="2.4" stroke-linecap="round"/><path d="M24 3c5 1 8 4 8 8" fill="none" stroke="#ff4659" stroke-width="2" stroke-linecap="round"/>
+ <path d="M13.5 12.5Q24 3.5 34.5 12.5L35.5 25c0 4.8-3 8.4-7 9.5H19.5c-4-1.1-7-4.7-7-9.5z" fill="url(#sWrH)" stroke="#1a2430" stroke-width="1" stroke-linejoin="round"/>
+ <path d="M24 8v26" stroke="#1a2430" stroke-width="1.1" opacity=".55"/><rect x="15.5" y="17" width="17" height="3.6" rx="1.2" fill="#08121c"/>
+ <circle cx="20" cy="18.8" r="1.5" fill="#bfe8ff"/><circle cx="28" cy="18.8" r="1.5" fill="#bfe8ff"/><circle cx="20" cy="18.8" r="3" fill="#9fd6ff" opacity=".3"/><circle cx="28" cy="18.8" r="3" fill="#9fd6ff" opacity=".3"/>
+ <path d="M17 24.5h3M17 27h3M28 24.5h3M28 27h3" stroke="#1a2430" stroke-width="1"/>`},
+ ghast:{c:'#ff9a3c',s:`<defs><linearGradient id="sGhF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4ec"/><stop offset="1" stop-color="#d8c0b4"/></linearGradient><linearGradient id="sGhT" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff4659"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs>
+ <path d="M24 3.5C14 3.5 9.5 11.5 9.5 21.5c0 9-2 16.5-4.5 22.5h38c-2.5-6-4.5-13.5-4.5-22.5 0-10-4.5-18-14.5-18z" fill="#140508" stroke="#ff9a3c" stroke-width=".8"/>
+ <path d="M16 44c1-7 3.6-10 8-10s7 3 8 10z" fill="#f3ece6"/><path d="M18 34l6 7 6-7" fill="none" stroke="#c4142b" stroke-width="2"/>
+ <ellipse cx="24" cy="20" rx="7" ry="8.6" fill="url(#sGhF)"/><path d="M16.8 16c2-4 4.6-5.5 7.2-5.5S29.2 12 31.2 16C28 14 26 13.2 24 13.2S20 14 16.8 16z" fill="#140508"/>
+ <path d="M19.4 19.5l3 .9M28.6 19.5l-3 .9" stroke="#c4142b" stroke-width="1.6" stroke-linecap="round"/><path d="M22.6 25.6q1.4.8 2.8 0" stroke="#c4142b" stroke-width="1" fill="none"/>
+ <path d="M23 7.5l1-3 1 3" fill="#ff4659"/><rect x="34" y="23" width="7.5" height="14" rx="1" fill="#f3e3b0" stroke="#7a5520" stroke-width=".6" transform="rotate(12 37.7 30)"/>
+ <path d="M37.3 25.6v8.6M35.6 28h3.6M35.9 31.2h3" stroke="#c4142b" stroke-width="1.1" transform="rotate(12 37.7 30)"/>
+ <path d="M39 13.5c1 2.6 3.4 3.4 3.4 6.4a3.4 3.4 0 0 1-6.8 0c0-1.8 1-2.8 1.6-3.8.2 1.1.6 1.6 1.2 1.8-.4-1.6-.2-3 .6-4.4z" fill="url(#sGhT)"/>`},
+ lich:{c:'#b6ff8a',s:`<defs><radialGradient id="sLiS" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#b0a48c"/></radialGradient><linearGradient id="sLiC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8d8a0"/><stop offset="1" stop-color="#7a6a30"/></linearGradient></defs>
+ <path d="M24 9C12 9 6 18 5 30c-.6 7-2 11-3 14h44c-1-3-2.4-7-3-14-1-12-7-21-19-21z" fill="#14200e" stroke="#b6ff8a" stroke-width=".8" opacity=".95"/>
+ <path d="M24 13.5c-6.6 0-11 4.6-11 11 0 4 2 6.4 4 7.6V37h14v-4.9c2-1.2 4-3.6 4-7.6 0-6.4-4.4-11-11-11z" fill="url(#sLiS)" stroke="#2a2418" stroke-width=".8"/>
+ <ellipse cx="19.6" cy="24.5" rx="3" ry="3.4" fill="#0a1406"/><ellipse cx="28.4" cy="24.5" rx="3" ry="3.4" fill="#0a1406"/>
+ <path d="M19.6 26.5c-1.6-1.6-1.6-3.6 0-6 .6 1.4 1.8 2 1.8 3.6s-.6 2-1.8 2.4zM28.4 26.5c-1.6-1.6-1.6-3.6 0-6 .6 1.4 1.8 2 1.8 3.6s-.6 2-1.8 2.4z" fill="#b6ff8a"/>
+ <path d="M24 28.5l-1.4 2.6h2.8z" fill="#2a2418"/><path d="M19 35v2.4M22.3 35v2.4M25.7 35v2.4M29 35v2.4" stroke="#2a2418" stroke-width=".9"/>
+ <path d="M13 15l1-8 4 4.5 3-6.5 3 5 3-5 3 6.5 4-4.5 1 8c-3.4-1.6-7-2.2-11-2.2S16.4 13.4 13 15z" fill="url(#sLiC)" stroke="#3a3010" stroke-width=".7" stroke-linejoin="round"/>
+ <circle cx="24" cy="10.4" r="1.4" fill="#b6ff8a"/><circle cx="10" cy="34" r="1" fill="#b6ff8a" opacity=".8"/><circle cx="38" cy="31" r="1.3" fill="#b6ff8a" opacity=".7"/><circle cx="41" cy="38" r=".9" fill="#b6ff8a" opacity=".6"/>`},
+ lord:{c:'#c58aff',s:`<defs><radialGradient id="sLoA" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#7a3ac8" stop-opacity=".7"/><stop offset="1" stop-color="#2a0a40" stop-opacity="0"/></radialGradient><linearGradient id="sLoC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c8ff"/><stop offset="1" stop-color="#7a3ac8"/></linearGradient></defs>
+ <circle cx="24" cy="20" r="18" fill="url(#sLoA)"/>
+ <path d="M5 45c1-11 7-17 19-17s18 6 19 17z" fill="#0c0612"/><path d="M5 45c3-5 6-8 9-9-3 3-4 6-4 9zM43 45c-3-5-6-8-9-9 3 3 4 6 4 9z" fill="#2a1240"/>
+ <path d="M24 9.5a8 8 0 0 1 8 8v3.5a8 8 0 0 1-16 0v-3.5a8 8 0 0 1 8-8z" fill="#0c0612" stroke="#c58aff" stroke-width=".8"/>
+ <path d="M18.5 19.5l4 1.2M29.5 19.5l-4 1.2" stroke="#e8c8ff" stroke-width="1.8" stroke-linecap="round"/><path d="M18.5 19.5l4 1.2M29.5 19.5l-4 1.2" stroke="#c58aff" stroke-width="4" stroke-linecap="round" opacity=".35"/>
+ <path d="M15.5 11l1.4-6.5 3.6 3.6L24 2.5l3.5 5.6 3.6-3.6 1.4 6.5c-2.6-1.2-5.4-1.8-8.5-1.8s-5.9.6-8.5 1.8z" fill="url(#sLoC)" stroke="#3a1a5a" stroke-width=".7" stroke-linejoin="round"/>
+ <path d="M10 40c-2-3-5-3.6-7-3M38 40c2-3 5-3.6 7-3M14 46c-1-3-3-5-6-5.6M34 46c1-3 3-5 6-5.6" stroke="#c58aff" stroke-width="1.1" fill="none" opacity=".7" stroke-linecap="round"/>`},
+ moon:{c:'#ff2040',s:`<defs><radialGradient id="sMnM" cx=".42" cy=".38" r=".62"><stop offset="0" stop-color="#ff8a6a"/><stop offset=".55" stop-color="#d1102a"/><stop offset="1" stop-color="#5a0410"/></radialGradient><radialGradient id="sMnH" cx=".5" cy=".5" r=".5"><stop offset=".6" stop-color="#ff2040" stop-opacity=".45"/><stop offset="1" stop-color="#ff2040" stop-opacity="0"/></radialGradient></defs>
+ <circle cx="24" cy="20" r="21" fill="url(#sMnH)"/><circle cx="24" cy="20" r="15" fill="url(#sMnM)"/>
+ <circle cx="18.5" cy="15" r="2.6" fill="#8a0a1c" opacity=".45"/><circle cx="28.5" cy="24" r="3.4" fill="#8a0a1c" opacity=".4"/><circle cx="29.5" cy="13" r="1.6" fill="#8a0a1c" opacity=".4"/>
+ <path d="M24 22c-3.6-4-9-6.4-15-6 3 1.6 4.6 3.6 5 6.4-2.4-.8-5-.4-7 1.4 3.2.4 5.4 2 6.4 4.6 2.6-1.6 6.4-1.4 9.6 1.6 3.2-3 7-3.2 9.6-1.6 1-2.6 3.2-4.2 6.4-4.6-2-1.8-4.6-2.2-7-1.4.4-2.8 2-4.8 5-6.4-6-.4-11.4 2-15 6z" fill="#14020a" stroke="#ff6a7a" stroke-width=".7" stroke-linejoin="round"/>
+ <path d="M24 21.5c-2.4 0-3.6 2-3.6 4.6 0 3.6 1.6 8 3.6 16 2-8 3.6-12.4 3.6-16 0-2.6-1.2-4.6-3.6-4.6z" fill="#14020a" stroke="#ff6a7a" stroke-width=".7"/>
+ <circle cx="22.9" cy="25" r=".8" fill="#ffd27a"/><circle cx="25.1" cy="25" r=".8" fill="#ffd27a"/>
+ <path d="M10 38c.8 1.2 1.1 2 1.1 2.5a1.1 1.1 0 0 1-2.2 0c0-.5.3-1.3 1.1-2.5zM38 36c.8 1.2 1.1 2 1.1 2.5a1.1 1.1 0 0 1-2.2 0c0-.5.3-1.3 1.1-2.5zM32 42c.8 1.2 1.1 2 1.1 2.5a1.1 1.1 0 0 1-2.2 0c0-.5.3-1.3 1.1-2.5z" fill="#ff2a40"/>`},
+ /* ---------- 탭 ---------- */
+ t_char:{c:'#ff3b52',s:`<defs><linearGradient id="sTcH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2a30"/><stop offset="1" stop-color="#1a0a0e"/></linearGradient></defs>
+ <path d="M15 17c0-6.5 4-11 9-11s9 4.5 9 11z" fill="url(#sTcH)" stroke="#d8b46a" stroke-width="1"/><path d="M15 15.5h18" stroke="#c4142b" stroke-width="2"/>
+ <ellipse cx="24" cy="17.5" rx="20" ry="4" fill="url(#sTcH)" stroke="#d8b46a" stroke-width="1"/>
+ <path d="M14.5 19.5c0 8 4 14.5 9.5 14.5s9.5-6.5 9.5-14.5z" fill="#0a0204"/>
+ <path d="M18.6 23.5l3.6 1M29.4 23.5l-3.6 1" stroke="#ff3b52" stroke-width="2" stroke-linecap="round"/><path d="M18.6 23.5l3.6 1M29.4 23.5l-3.6 1" stroke="#ff3b52" stroke-width="4.5" stroke-linecap="round" opacity=".3"/>
+ <path d="M12 29c3 3 7 4.6 12 4.6S33 32 36 29l3 15H9z" fill="#5a0a16" stroke="#ff4659" stroke-width=".8" stroke-linejoin="round"/><path d="M24 33.6V44" stroke="#2a0408" stroke-width="1"/><path d="M14 33l-2.5 7M34 33l2.5 7" stroke="#2a0408" stroke-width=".8"/>`},
+ t_up:{c:'#ffb340',s:`<defs><linearGradient id="sTuA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a7070"/><stop offset="1" stop-color="#2a2426"/></linearGradient><linearGradient id="sTuM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8e0dc"/><stop offset="1" stop-color="#6a6260"/></linearGradient></defs>
+ <path d="M6 28h30c0 3-2 5-6 5.5L33 38h3v4H14v-4h3l3-4.5C14 33 9 31 6 28z" fill="url(#sTuA)" stroke="#120a0c" stroke-width=".9" stroke-linejoin="round"/><path d="M36 28h4c0 1.6-1.4 3-4 3" fill="#4a4244"/>
+ <path d="M8 28h28" stroke="#c4142b" stroke-width="1.4"/>
+ <path d="M34 4.5l-12.5 12.5" stroke="#4a1a0c" stroke-width="3.2" stroke-linecap="round"/><rect x="24" y="10" width="13" height="7.5" rx="1.4" transform="rotate(-45 30.5 13.75) translate(-9 3)" fill="url(#sTuM)" stroke="#1a1214" stroke-width=".9"/>
+ <path d="M24 25l-2.6-3.4M26 24.6l.4-4.6M22 26l-4.2-1.4M27.4 25.6l3.2-2.8" stroke="#ffd27a" stroke-width="1.4" stroke-linecap="round"/><circle cx="24.6" cy="26.4" r="1.8" fill="#fff4cf"/><circle cx="24.6" cy="26.4" r="4" fill="#ffb340" opacity=".35"/>`},
+ t_fam:{c:'#c58aff',s:`<circle cx="24" cy="24" r="19.5" fill="none" stroke="#c58aff" stroke-width="1" stroke-dasharray="2.5 2.5" opacity=".75"/><circle cx="24" cy="24" r="15.5" fill="none" stroke="#c58aff" stroke-width=".7" opacity=".5"/>
+ <path d="M24 8.5 37.5 32H10.5zM24 39.5 10.5 16h27z" fill="none" stroke="#c58aff" stroke-width=".7" opacity=".4"/>
+ <g transform="translate(0 1)"><path d="${BATP}" fill="#120414" stroke="#c58aff" stroke-width="1" stroke-linejoin="round"/><circle cx="22.6" cy="24" r=".95" fill="#ffd27a"/><circle cx="25.4" cy="24" r=".95" fill="#ffd27a"/></g>`},
+ t_skill:{c:'#ff4659',s:`<defs><linearGradient id="sTsP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e3c8"/><stop offset="1" stop-color="#c0a07a"/></linearGradient><radialGradient id="sTsG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff4659" stop-opacity=".7"/><stop offset="1" stop-color="#ff4659" stop-opacity="0"/></radialGradient></defs>
+ <path d="M4 14c7-2.6 14-2 20 2v26c-6-4-13-4.6-20-2z" fill="url(#sTsP)" stroke="#5a3a20" stroke-width=".9"/><path d="M44 14c-7-2.6-14-2-20 2v26c6-4 13-4.6 20-2z" fill="url(#sTsP)" stroke="#5a3a20" stroke-width=".9"/>
+ <path d="M3 40c7-2.6 14-2 21 2.6 7-4.6 14-5.2 21-2.6v2.4c-7-2.4-14-1.8-21 2.6-7-4.4-14-5-21-2.6z" fill="#5a0a16"/>
+ <path d="M8 20c4-1 8-.8 12 .8M8 24c4-1 8-.8 12 .8M8 28c4-1 8-.8 12 .8M28 20.8c4-1.6 8-1.8 12-.8M28 24.8c4-1.6 8-1.8 12-.8" stroke="#8a6a4a" stroke-width=".8" opacity=".8"/>
+ <circle cx="24" cy="11" r="10" fill="url(#sTsG)"/><path d="M24 3.5c2.6 3.8 3.8 5.8 3.8 7.4a3.8 3.8 0 0 1-7.6 0c0-1.6 1.2-3.6 3.8-7.4z" fill="#ff2a40" stroke="#ffd0d0" stroke-width=".5"/>
+ <path d="M32 29l2 2.6 2-2.6M34 31.6V36M30.6 34h6.8" stroke="#c4142b" stroke-width="1.1" fill="none"/>`},
+ t_reb:{c:'#ff6b7a',s:`<defs><linearGradient id="sTrC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a4a10"/><stop offset=".45" stop-color="#ffe7a0"/><stop offset="1" stop-color="#8a5a14"/></linearGradient><radialGradient id="sTrB" cx=".5" cy=".3" r=".7"><stop offset="0" stop-color="#ff6a7a"/><stop offset="1" stop-color="#8a0a1c"/></radialGradient></defs>
+ <path d="M11 9h26c0 9-4.6 15-13 15S11 18 11 9z" fill="url(#sTrC)" stroke="#5a3a12" stroke-width=".9"/><ellipse cx="24" cy="9" rx="13" ry="3" fill="url(#sTrB)" stroke="#5a3a12" stroke-width=".8"/>
+ <path d="M14 10.5c.6 2.6 1 4 .4 6.4M33 10.4c-.4 2-.2 3.4.6 5" stroke="#c4142b" stroke-width="2" stroke-linecap="round"/>
+ <path d="M22 24h4v8h-4z" fill="url(#sTrC)"/><path d="M15 41c0-5 4-8 9-8s9 3 9 8z" fill="url(#sTrC)" stroke="#5a3a12" stroke-width=".9"/><rect x="13" y="40.5" width="22" height="3.5" rx="1.2" fill="url(#sTrC)" stroke="#5a3a12" stroke-width=".8"/>
+ <path d="M24 13.6l3.4 4.4L24 22.4 20.6 18z" fill="#ff2a40" stroke="#ffd0d0" stroke-width=".7"/><path d="M24 13.6v8.8M20.6 18h6.8" stroke="#ffd0d0" stroke-width=".4" opacity=".7"/>
+ <path d="M40 4l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7zM7 5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="#ffd27a"/>`},
+ /* ---------- 환생 · 설정 ---------- */
+ rec:{c:'#d8b46a',s:`<defs><linearGradient id="sRcP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e3c8"/><stop offset="1" stop-color="#c8a882"/></linearGradient></defs>
+ <path d="M10 8h24v30c0 2.2 1.8 4 4 4H14c-2.2 0-4-1.8-4-4z" fill="url(#sRcP)" stroke="#5a3a20" stroke-width=".9"/><path d="M8 8a2.5 2.5 0 0 1 5 0" fill="#c8a882" stroke="#5a3a20" stroke-width=".9"/>
+ <path d="M14.5 15h3M14.5 15l3 0M14 15.5v-3M16 15.5v-3M18 15.5v-3M20 15.5v-3M13 14.5l8-1.4M14 22.5v-3M16 22.5v-3M18 22.5v-3M13 22l6-1.2" stroke="#5a0a16" stroke-width="1"/>
+ <path d="M14 29h14M14 33h10" stroke="#8a6a4a" stroke-width="1"/>
+ <path d="M42 4c-6 4-10 10-12 18l2 1c3-7 6-12 10-19z" fill="#e8dccb" stroke="#5a3a20" stroke-width=".7"/><path d="M30 22l-1.2 4 2.8-3z" fill="#2a0a0c"/><path d="M29.4 25.5c-.6 2-.2 3 1 4" stroke="#c4142b" stroke-width="1.1" fill="none"/>`},
+ cloud:{c:'#7ab8ff',s:`<defs><linearGradient id="sClC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f2ff"/><stop offset="1" stop-color="#7a9cc8"/></linearGradient><linearGradient id="sClL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset="1" stop-color="#a77a30"/></linearGradient></defs>
+ <path d="M13 34a8 8 0 0 1-1-15.9A11 11 0 0 1 33 15.5 9 9 0 1 1 36 34z" fill="url(#sClC)" stroke="#2a3a5a" stroke-width=".9"/>
+ <path d="M20 28v-3.5a4 4 0 0 1 8 0V28" fill="none" stroke="#5a3a12" stroke-width="2"/><rect x="17.5" y="28" width="13" height="11" rx="2" fill="url(#sClL)" stroke="#5a3a12" stroke-width=".9"/>
+ <circle cx="24" cy="32.6" r="1.6" fill="#3a1a08"/><path d="M24 33.6v2.6" stroke="#3a1a08" stroke-width="1.3" stroke-linecap="round"/>
+ <path d="M8 42l2-2M40 42l-2-2M24 45v-3" stroke="#7ab8ff" stroke-width="1.4" stroke-linecap="round"/>`},
+ fx:{c:'#ffd27a',s:`<defs><linearGradient id="sFxA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ff6a7a"/><stop offset="1" stop-color="#6a0612"/></linearGradient></defs>
+ <path d="M24 6l12 12-12 24-12-24z" fill="url(#sFxA)" stroke="#2a0408" stroke-width=".9" stroke-linejoin="round"/><path d="M12 18h24M24 6l-5 12 5 24 5-24z" fill="none" stroke="#fff" stroke-width=".6" opacity=".6"/>
+ <path d="M40 6l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1zM8 26l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8zM38 32l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z" fill="#ffd27a"/>
+ <path d="M5 12l4 2M43 22l-4 1M6 40l4-3M42 42l-4-3" stroke="#ffd27a" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>`},
+ bgm:{c:'#e8c27a',s:`<defs><linearGradient id="sBgN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset="1" stop-color="#b07a20"/></linearGradient></defs>
+ <path d="M3 36c4-6 7 6 11 0s7 6 11 0 7 6 11 0 7 6 9 2" fill="none" stroke="#c4142b" stroke-width="1.2" opacity=".55"/>
+ <path d="M18 31V10l20-5v21" fill="none" stroke="url(#sBgN)" stroke-width="2.4" stroke-linejoin="round"/><path d="M18 10l20-5v5l-20 5z" fill="url(#sBgN)"/>
+ <ellipse cx="14" cy="31.5" rx="5" ry="3.8" transform="rotate(-20 14 31.5)" fill="url(#sBgN)" stroke="#5a3a12" stroke-width=".8"/><ellipse cx="34" cy="26.5" rx="5" ry="3.8" transform="rotate(-20 34 26.5)" fill="url(#sBgN)" stroke="#5a3a12" stroke-width=".8"/>
+ <circle cx="12.4" cy="30.4" r="1" fill="#fff4cf"/><circle cx="32.4" cy="25.4" r="1" fill="#fff4cf"/>`},
+ sfx:{c:'#ffb340',s:`<defs><linearGradient id="sSfB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a4a10"/><stop offset=".45" stop-color="#ffe7a0"/><stop offset="1" stop-color="#8a5a14"/></linearGradient></defs>
+ <path d="M24 5v3" stroke="#a77a30" stroke-width="2.4" stroke-linecap="round"/><path d="M24 8c-7 0-10 5.6-10 12v6.5L10 32h28l-4-5.5V20c0-6.4-3-12-10-12z" fill="url(#sSfB)" stroke="#5a3a12" stroke-width=".9" stroke-linejoin="round"/>
+ <path d="M10 32h28v2.4H10z" fill="#c4142b"/><circle cx="24" cy="37.5" r="3" fill="#a77a30" stroke="#5a3a12" stroke-width=".8"/>
+ <path d="M5 16c-2 4-2 8 0 12M42.5 16c2 4 2 8 0 12M9 18.5c-1.2 2.6-1.2 4.6 0 7M39 18.5c1.2 2.6 1.2 4.6 0 7" fill="none" stroke="#ffb340" stroke-width="1.5" stroke-linecap="round"/>
+ <path d="M19 14c1.4-2.4 3-3 5-3" stroke="#fff4cf" stroke-width="1.2" fill="none" opacity=".7"/>`},
+ tut:{c:'#9fd6ff',s:`<defs><linearGradient id="sTuP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e3c8"/><stop offset="1" stop-color="#c0a07a"/></linearGradient></defs>
+ <path d="M4 15c7-2.6 14-2 20 2v25c-6-4-13-4.6-20-2z" fill="url(#sTuP)" stroke="#5a3a20" stroke-width=".9"/><path d="M44 15c-7-2.6-14-2-20 2v25c6-4 13-4.6 20-2z" fill="url(#sTuP)" stroke="#5a3a20" stroke-width=".9"/>
+ <path d="M8 21c4-1 8-.8 12 .8M8 25c4-1 8-.8 12 .8M8 29c4-1 8-.8 12 .8M8 33c4-1 8-.8 12 .8" stroke="#8a6a4a" stroke-width=".8"/>
+ <circle cx="34" cy="27" r="7.5" fill="#1a2a3a" stroke="#9fd6ff" stroke-width="1.2"/><path d="M31.4 25a2.7 2.7 0 1 1 3.8 2.4c-.8.4-1.2 1-1.2 1.9v.5" fill="none" stroke="#bfe8ff" stroke-width="1.6" stroke-linecap="round"/><circle cx="34" cy="32.3" r="1" fill="#bfe8ff"/>
+ <path d="M24 4l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="#9fd6ff"/>`},
+ prolog:{c:'#ff9a3c',s:`<defs><linearGradient id="sPrS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c8a882"/><stop offset=".5" stop-color="#f3e3c8"/><stop offset="1" stop-color="#c8a882"/></linearGradient><linearGradient id="sPrF" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff4659"/><stop offset="1" stop-color="#ffe7a0"/></linearGradient></defs>
+ <rect x="6" y="18" width="26" height="22" rx="1" fill="url(#sPrS)" stroke="#5a3a20" stroke-width=".9"/><rect x="3.5" y="15.5" width="31" height="4.4" rx="2.2" fill="#a07a50" stroke="#5a3a20" stroke-width=".8"/><rect x="3.5" y="38.2" width="31" height="4.4" rx="2.2" fill="#a07a50" stroke="#5a3a20" stroke-width=".8"/>
+ <path d="M10 25h18M10 29h18M10 33h12" stroke="#8a6a4a" stroke-width=".9"/><path d="M24 31.5c1 1.4 1.4 2.2 1.4 2.8a1.4 1.4 0 0 1-2.8 0c0-.6.4-1.4 1.4-2.8z" fill="#c4142b"/>
+ <rect x="36.5" y="20" width="6" height="22" rx="1" fill="#e8dccb" stroke="#5a3a20" stroke-width=".7"/><path d="M36.5 23c1.4.6 2.4 2.2 2.4 3.6" stroke="#c8b8a0" stroke-width="1" fill="none"/><path d="M39.5 20v-2" stroke="#2a1a10" stroke-width="1"/>
+ <path d="M39.5 7c1.6 3 3.4 4.2 3.4 7a3.4 3.4 0 0 1-6.8 0c0-1.8 1-3 1.6-4 .2 1.1.6 1.6 1.2 1.8-.2-1.6 0-3.2.6-4.8z" fill="url(#sPrF)"/><circle cx="39.5" cy="13" r="7" fill="#ff9a3c" opacity=".2"/>`},
+ reset:{c:'#ff3b52',s:`<defs><linearGradient id="sRsF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset="1" stop-color="#a77a30"/></linearGradient></defs>
+ <path d="M15 9h18c0 8-7 12-7 15s7 7 7 15H15c0-8 7-12 7-15s-7-7-7-15z" fill="rgba(255,255,255,.08)" stroke="#e8dccb" stroke-width="1.1" stroke-linejoin="round"/>
+ <path d="M18 12.5h12c-1 3.6-4.4 6.4-6 9-1.6-2.6-5-5.4-6-9z" fill="#c4142b"/><path d="M17 38c1.6-4 4.4-6 7-6s5.4 2 7 6z" fill="#c4142b" opacity=".6"/>
+ <path d="M27 8l-3 6 4 4-4 5 2 4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><path d="M27 8l-3 6 4 4-4 5 2 4" fill="none" stroke="#ff3b52" stroke-width=".8" stroke-linejoin="round"/>
+ <rect x="11.5" y="5" width="25" height="4" rx="1.6" fill="url(#sRsF)" stroke="#5a3a12" stroke-width=".6"/><rect x="11.5" y="39" width="25" height="4" rx="1.6" fill="url(#sRsF)" stroke="#5a3a12" stroke-width=".6"/>
+ <circle cx="38" cy="36" r="7" fill="#5a0a16" stroke="#ff3b52" stroke-width="1.1"/><path d="M38 31.5v5.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="38" cy="40" r="1.1" fill="#fff"/>`}};
+const siIcon=k=>{const u=SI[k];return u?`<div class="ri ui" style="--ic:${u.c}"><svg viewBox="0 0 48 48">${u.s}</svg></div>`:''};
+const siSvg=k=>{const u=SI[k];return u?`<svg viewBox="0 0 48 48" class="si">${u.s}</svg>`:''};
 const upIcon=id=>{const u=UPI[id];return u?`<div class="ri ui" style="--ic:${u.c}"><svg viewBox="0 0 48 48">${u.s}</svg></div>`:''};
 const GR=[{n:'기본',c:'#c9b8a6'},{n:'일반',c:'#9aa0a6'},{n:'고급',c:'#4fd17a'},{n:'희귀',c:'#4aa8ff'},{n:'영웅',c:'#b46bff'},{n:'전설',c:'#ffb340'},{n:'신화',c:'#ff3b52'}];
 const GMUL=[1,1,1.4,2,3,5,8];
@@ -758,6 +882,7 @@ const QUESTS=[
 /* ========== 상태 ========== */
 const DEF={gold:0,soul:0,stage:1,kills:0,maxStage:1,up:{},fam:{},cds:{},auto:true,lowfx:false,saved:Date.now(),rebirths:0,totalKills:0,q:0,casts:0,char:'hunter',cls:'blood',grade:1,sex:'m'};
 let S=load();
+const _lastSeen=S.saved||Date.now();
 function load(){try{const d=JSON.parse(localStorage.getItem('bloodmoon-save'));if(d)return{...DEF,...d,up:{...d.up},fam:{...d.fam},cds:{}}}catch(e){}return structuredClone(DEF)}
 let _saveWarn=0;function save(){S.saved=Date.now();const _sj=JSON.stringify(S);try{localStorage.setItem('bloodmoon-save',_sj)}catch(e){try{localStorage.removeItem('bloodmoon-save-3dtest');localStorage.setItem('bloodmoon-save',_sj);return}catch(_){}console.warn('[save]',e);if(!_saveWarn++&&typeof toast==='function')toast('<b>저장 실패</b><small>브라우저 저장 공간이 가득 찼어요</small>','#ff6b7a')}}
 const L=id=>S.up[id]||0,F=id=>S.fam[id]||0;
@@ -1047,19 +1172,19 @@ function renderList(soft){const el=$('#list');
  if(tab==='up'||tab==='fam'){const arr=tab==='up'?UPS:FAMS,store=tab==='up'?S.up:S.fam;
   if(soft&&el.dataset.tab===tab){arr.forEach(it=>{const l=store[it.id]||0,n=mult==='max'?maxAfford(it,l):mult,c=bulkCost(it,l,n),b=el.querySelector(`[data-buy="${it.id}"]`);if(!b)return;const mx=it.max&&l>=it.max;b.disabled=mx||S.gold<c;b.innerHTML=mx?'MAX':`<i class="cur cg"></i>${fmt(c)}<small>골드${n>1?' ×'+n:''}</small>`});return}
   el.dataset.tab=tab;
-  el.innerHTML=`<div class="mult">${[1,10,50,'max'].map(m=>`<button data-mult="${m}" class="${mult===m?'on':''}">${m==='max'?'최대':'×'+m}</button>`).join('')}</div>`+arr.filter(it=>unl((tab==='up'?'up:':'fam:')+it.id)).map(it=>{const l=store[it.id]||0;return`<div class="row">${tab==='up'&&UPI[it.id]?upIcon(it.id):`<div class="ri">${svg(it.icon)}</div>`}<div class="rt"><b>${it.name}<em>Lv.${l}</em></b><small>${tab==='up'?it.desc(l):`${it.desc} · 초당 피해 ${fmt(it.dps*Math.max(1,l)*(1+Math.floor(l/25)*.5)*dmgMul())}${l?'':' (소환 시)'}`}</small></div><button class="buy" data-buy="${it.id}"></button></div>`}).join('')+upLocked();renderList(true)}
+  el.innerHTML=`<div class="mult">${[1,10,50,'max'].map(m=>`<button data-mult="${m}" class="${mult===m?'on':''}">${m==='max'?'최대':'×'+m}</button>`).join('')}</div>`+arr.filter(it=>unl((tab==='up'?'up:':'fam:')+it.id)).map(it=>{const l=store[it.id]||0;return`<div class="row">${tab==='up'&&UPI[it.id]?upIcon(it.id):SI[it.id]?siIcon(it.id):`<div class="ri">${svg(it.icon)}</div>`}<div class="rt"><b>${it.name}<em>Lv.${l}</em></b><small>${tab==='up'?it.desc(l):`${it.desc} · 초당 피해 ${fmt(it.dps*Math.max(1,l)*(1+Math.floor(l/25)*.5)*dmgMul())}${l?'':' (소환 시)'}`}</small></div><button class="buy" data-buy="${it.id}"></button></div>`}).join('')+upLocked();renderList(true)}
  else if(tab==='char'){el.dataset.tab=tab;charTab(el)}
   else if(tab==='skill'){el.dataset.tab=tab;const C0=CH();el.innerHTML=CSK[C0.id].map((sk,i)=>{const n=i+1,lock=!kOk(n);return`<div class="row" style="--gc:${GRC[n]};${lock?'opacity:.55':''}"><div class="kic" style="background-image:url(ic-${C0.id}-${n}.webp)"></div><div class="rt"><b><span class="gtag">${GNM[n]}</span>${sk.n}<em>재사용 ${sk.cd}초</em></b><small>${sk.d}${lock?` · <b style="color:rgb(${GRC[n]})">${unlWhere('k'+n)} 습득</b>`:''}</small></div><button class="buy" data-use="k${n}" ${lock?'disabled':''}>시전</button></div>`}).join('')+`<div class="row"><div class="rt"><small>뱀피르 ${C0.name||''} 스킬을 바탕으로 등급별 6종을 구성했어요 · <a href="skills.html?cls=${C0.id}" style="color:var(--gold)">스킬 도감 보기 →</a></small></div></div>`+SKILLS.map((sk,si)=>`<div class="row"><div class="ri">${svg(sk.icon)}</div><div class="rt"><b>${skName(sk.id)}<em>재사용 ${sk.cd}초</em></b><small>${sk.desc}${unl('sk:'+sk.id)?'':` · ${unlWhere('sk:'+sk.id)} 습득`}</small></div><button class="buy" data-use="${sk.id}" ${unl('sk:'+sk.id)?'':'disabled'}>시전</button></div>`).join('')+`<div class="row"><div class="ri">${svg('moon')}</div><div class="rt"><b>자동 시전</b><small>재사용 대기가 끝나면 혈술을 자동으로 사용해요</small></div><button class="buy" id="autoToggle">${S.auto?'켜짐':'꺼짐'}</button></div>`}
  else{el.dataset.tab=tab;const g=soulGain();
-  el.innerHTML=`<div class="reb"><div style="flex:1"><h3>환생 · 피의 계약</h3><p>모든 단계, 골드, 강화, 권속을 바치고 <b style="color:#ff6b7a">레드다이아</b>을 얻어요. 레드다이아 1개마다 모든 피해와 골드 +10%.<br>최고 단계 <b style="color:var(--txt)">${S.maxStage}</b> · 보유 레드다이아 <b style="color:var(--txt)">${fmt(S.soul)}</b> (×${soulMul().toFixed(1)}) · 환생 ${S.rebirths}회</p></div><button class="buy" data-reb ${g>0?'':'disabled'}>${g>0?`<i class="cur cd"></i>+${fmt(g)}<small>레드다이아 · 환생하기</small>`:'30단계부터<small>환생 가능</small>'}</button></div>
-  <div class="row"><div class="ri">${svg('skull')}</div><div class="rt"><b>사냥 기록</b><small>처치 ${fmt(S.totalKills)} · 레벨 ${heroLv()} · 초당 피해 ${fmt(heroDps()+famDps())}</small></div></div>
-  <div class="row"><div class="ri">${svg('eye')}</div><div class="rt"><b>계정 연동 · 개인 DB</b><small>${CLOUD.on?'연동됨 · 진행이 자동으로 저장돼요':'Google·이메일·카카오·네이버로 진행을 안전하게 보관'}</small></div><button class="buy" data-clopen>${CLOUD.on?'관리':'연동'}</button></div>
-  <div class="row"><div class="ri">${svg('flame')}</div><div class="rt"><b>그래픽 효과</b><small>저사양 기기에서는 효과를 줄이면 더 부드러워요</small></div><button class="buy" id="fxToggle">${S.lowfx?'낮음':'높음'}</button></div>
-  <div class="row"><div class="ri">${svg('moon')}</div><div class="rt"><b>배경 음악</b><small>사냥·보스·이야기마다 다른 곡이 흘러요</small></div><input type="range" class="vol" min="0" max="100" data-vol="m" value="${Math.round(MUS.vol*100)}"></div>
-  <div class="row"><div class="ri">${svg('moon')}</div><div class="rt"><b>효과음</b><small>베기·스킬·보상 소리 크기</small></div><input type="range" class="vol" min="0" max="100" data-vol="s" value="${Math.round(SFX.svol*100)}"></div>
-  <div class="row"><div class="ri">${svg('eye')}</div><div class="rt"><b>튜토리얼 다시 보기</b><small>게임 방법과 형상 각성 안내를 다시 봐요</small></div><button class="buy" data-tut>보기</button></div>
-   <div class="row"><div class="ri">${svg('moon')}</div><div class="rt"><b>프롤로그 다시 보기</b><small>혈월의 전설과 사냥꾼의 이야기를 다시 봐요</small></div><button class="buy" data-prolog>보기</button></div>
-   <div class="row"><div class="ri">${svg('eye')}</div><div class="rt"><b>저장 데이터 초기화</b><small>처음부터 다시 시작해요 (되돌릴 수 없어요)</small></div><button class="buy" data-reset>초기화</button></div>`}
+  el.innerHTML=`<div class="reb">${siIcon('t_reb').replace('ri ui','ri ui rbi')}<div style="flex:1"><h3>환생 · 피의 계약</h3><p>모든 단계, 골드, 강화, 권속을 바치고 <b style="color:#ff6b7a">레드다이아</b>을 얻어요. 레드다이아 1개마다 모든 피해와 골드 +10%.<br>최고 단계 <b style="color:var(--txt)">${S.maxStage}</b> · 보유 레드다이아 <b style="color:var(--txt)">${fmt(S.soul)}</b> (×${soulMul().toFixed(1)}) · 환생 ${S.rebirths}회</p></div><button class="buy" data-reb ${g>0?'':'disabled'}>${g>0?`<i class="cur cd"></i>+${fmt(g)}<small>레드다이아 · 환생하기</small>`:'30단계부터<small>환생 가능</small>'}</button></div>
+  <div class="row">${siIcon('rec')}<div class="rt"><b>사냥 기록</b><small>처치 ${fmt(S.totalKills)} · 레벨 ${heroLv()} · 초당 피해 ${fmt(heroDps()+famDps())}</small></div></div>
+  <div class="row">${siIcon('cloud')}<div class="rt"><b>계정 연동 · 개인 DB</b><small>${CLOUD.on?'연동됨 · 진행이 자동으로 저장돼요':'Google·이메일·카카오·네이버로 진행을 안전하게 보관'}</small></div><button class="buy" data-clopen>${CLOUD.on?'관리':'연동'}</button></div>
+  <div class="row">${siIcon('fx')}<div class="rt"><b>그래픽 효과</b><small>저사양 기기에서는 효과를 줄이면 더 부드러워요</small></div><button class="buy" id="fxToggle">${S.lowfx?'낮음':'높음'}</button></div>
+  <div class="row">${siIcon('bgm')}<div class="rt"><b>배경 음악</b><small>사냥·보스·이야기마다 다른 곡이 흘러요</small></div><input type="range" class="vol" min="0" max="100" data-vol="m" value="${Math.round(MUS.vol*100)}"></div>
+  <div class="row">${siIcon('sfx')}<div class="rt"><b>효과음</b><small>베기·스킬·보상 소리 크기</small></div><input type="range" class="vol" min="0" max="100" data-vol="s" value="${Math.round(SFX.svol*100)}"></div>
+  <div class="row">${siIcon('tut')}<div class="rt"><b>튜토리얼 다시 보기</b><small>게임 방법과 형상 각성 안내를 다시 봐요</small></div><button class="buy" data-tut>보기</button></div>
+   <div class="row">${siIcon('prolog')}<div class="rt"><b>프롤로그 다시 보기</b><small>혈월의 전설과 사냥꾼의 이야기를 다시 봐요</small></div><button class="buy" data-prolog>보기</button></div>
+   <div class="row">${siIcon('reset')}<div class="rt"><b>저장 데이터 초기화</b><small>처음부터 다시 시작해요 (되돌릴 수 없어요)</small></div><button class="buy" data-reset>초기화</button></div>`}
  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
 function buy(id){const it=(tab==='up'?UPS:FAMS).find(x=>x.id===id),store=tab==='up'?S.up:S.fam;if(!it||!unl((tab==='up'?'up:':'fam:')+id))return;const l=store[id]||0,n=mult==='max'?maxAfford(it,l):mult,c=bulkCost(it,l,n);if(S.gold<c||(it.max&&l>=it.max))return;try{SFX.buy()}catch(e){}S.gold-=c;{const ad=it.max?Math.min(n,it.max-l):n;store[id]=l+ad;S.lvUps=(S.lvUps||0)+ad}
  if(tab==='up'){hero.max=heroMax();for(let i=0;i<16;i++){const a=rand(0,TAU);parts.push({x:hero.x+Math.cos(a)*40,y:hero.y-10+Math.sin(a)*14,vx:0,vy:rand(-160,-60),life:rand(.5,.9),t:0,r:rand(1.5,3),k:'ember'})}}
@@ -1262,7 +1387,7 @@ const SFX = (() => {
   };
 })();
 ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => SFX.init(), { passive: true }));
-setTimeout(() => { const b = document.getElementById('sndBtn'); if (b) { b.classList.toggle('on', SFX.on); b.textContent = SFX.on ? '♪' : '×'; } }, 0);
+setTimeout(() => { const b = document.getElementById('sndBtn'); if (b) { b.classList.toggle('on', SFX.on); b.classList.toggle('mute', !SFX.on); } }, 0);
 /* ========== 이벤트 ========== */
 cv.addEventListener('pointerdown',tap);
 $('#quest').addEventListener('click',claimQuest);
@@ -1281,7 +1406,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.dataset.use)return useSkill(t.dataset.use);
  if(t.id==='autoBtn'||t.id==='autoToggle'){S.auto=!S.auto;renderSkills();if(tab==='skill')renderList();return}
  if(t.id==='bossBtn'){bossFail=false;S.kills=9;spawnBoss();renderHud();return}
- if(t.id==='sndBtn'){const v=SFX.toggle();try{MUS.sync()}catch(e){}t.classList.toggle('on',v);t.textContent=v?'♪':'×';return}
+ if(t.id==='sndBtn'){const v=SFX.toggle();try{MUS.sync()}catch(e){}t.classList.toggle('on',v);t.classList.toggle('mute',!v);return}
  if(t.id==='fxBtn'||t.id==='fxToggle'){S.lowfx=!S.lowfx;$('#fxBtn').classList.toggle('on',!S.lowfx);if(tab==='reb')renderList();return}
  if(t.dataset.reb!==undefined){const g=soulGain();if(!g)return;modal(`<div class="o">피 의 &nbsp;계 약</div><h2>환생하시겠어요?</h2><p>최고 단계 ${S.maxStage}까지의 사냥을 바치고<br>레드다이아을 얻어 더 강해져서 돌아와요.</p><div class="big"><i class="cur cd"></i>+${fmt(g)} 레드다이아</div><button class="buy" data-rebok>계약하기</button><button class="buy" data-close style="background:none;border-color:rgba(255,255,255,.15);margin-top:8px">취소</button>`);return}
  if(t.dataset.rebok!==undefined){const g=soulGain();S={...structuredClone(DEF),soul:S.soul+g,rebirths:S.rebirths+1,auto:S.auto,lowfx:S.lowfx,totalKills:S.totalKills,q:S.q,casts:S.casts,nick:S.nick,avatar:S.avatar,title:S.title,titles:S.titles,...keepP()};$('#modal').classList.remove('on');mobs=[];boss=null;bossFail=false;mapIdx=0;decals.length=0;hero.max=heroMax();hero.hp=hero.max;$('#boss').classList.remove('on');renderHud();renderList();renderSkills();save();showCard('환생','피의 계약이 맺어졌다',`레드다이아 ${fmt(S.soul)} · 모든 힘 ×${soulMul().toFixed(1)}`,3200);return}
@@ -1291,8 +1416,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 $('#title').addEventListener('click',()=>{$('#title').classList.add('off');try{SFX.init();SFX.page();if(S.prolog)setTimeout(bgmGame,0)}catch(e){}entryFlow()});
 addEventListener('beforeunload',save);
 document.addEventListener('visibilitychange',()=>{try{SFX.suspend(document.hidden)}catch(e){}if(document.hidden)save();else offline()});
-function offline(){const sec=Math.min(8*3600,(Date.now()-(S.saved||Date.now()))/1000);if(sec<60)return;const s=S.stage,kps=(heroDps()+famDps())/monHp(s),g=Math.max(0,kps*goldDrop(s)*sec*.5);if(g<=0)return;S.gold+=g;S.saved=Date.now();save();hudSoft();renderList(true);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);
- modal(`<div class="o">어 둠 &nbsp;속 &nbsp;의 &nbsp;사 냥</div><h2>돌아오셨군요, 사냥꾼</h2><p>자리를 비운 ${h?h+'시간 ':''}${m}분 동안<br>권속들이 사냥을 이어갔어요.</p><div class="big"><i class="cur cg"></i>+${fmt(g)} 골드</div><button class="buy" data-close>받기</button>`)}
+function offline(t0){if(t0===true)return;const sec=Math.min(8*3600,(Date.now()-((typeof t0==='number'?t0:0)||S.saved||Date.now()))/1000);if(sec<60)return;const s=S.stage,kps=(heroDps()+famDps())/monHp(s),g=Math.max(0,kps*goldDrop(s)*sec*.5),kn=Math.floor(Math.min(kps,2)*sec*.5);if(g<=0)return;S.gold+=g;S.totalKills=(S.totalKills||0)+kn;S.saved=Date.now();save();hudSoft();renderList(true);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);
+ modal(`<div class="o">어 둠 &nbsp;속 &nbsp;의 &nbsp;사 냥</div><h2>돌아오셨군요, 사냥꾼</h2><p>자리를 비운 ${h?h+'시간 ':''}${m}분 동안<br>권속들이 사냥을 이어갔어요.</p><div class="big"><i class="cur cg"></i>+${fmt(g)} 골드</div><p style="margin-top:-6px">처치 <b style="color:var(--txt)">+${fmt(kn)}</b> · 메인·서브 퀘스트에 함께 반영돼요</p><button class="buy" data-close>받기</button>`)}
 
 /* ========== 업데이트 ========== */
 function update(dt){T+=dt;
@@ -1746,7 +1871,7 @@ const MAIN=[
  {t:'제 4장 돌파 · 혈월의 끝',f:()=>bestSt()-1,n:100,u:'end'}];
 // 제 2막부터: 출석 일수로 하루하루 이어지는 장기 원정 (5일마다 관문, 150일 = 약 5개월)
 (()=>{const acts=['제 2막 · 끝나지 않는 혈월','제 3막 · 피의 순례','제 4막 · 잿빛 왕관','제 5막 · 심연의 종소리','제 6막 · 달을 삼킨 자','종막 · 혈월의 왕좌'];
- const rot=[b=>({t:`누적 처치 ${fmt(2000*b*b+8000)}`,f:()=>S.totalKills||0,n:2000*b*b+8000}),b=>({t:`환생 ${3+b}회`,f:()=>S.rebirths||0,n:3+b}),b=>({t:`강화·권속 레벨업 누적 ${fmt(400+160*b)}회`,f:()=>S.lvUps||0,n:400+160*b}),b=>({t:`보스 ${20+12*b}마리 토벌`,f:()=>S.bossK||0,n:20+12*b}),b=>({t:`혈술 ${fmt(300+250*b)}회 시전`,f:()=>S.casts||0,n:300+250*b})];
+ const rot=[b=>({t:`누적 처치 ${fmt(8000+6000*b)}`,f:()=>S.totalKills||0,n:8000+6000*b}),b=>({t:`환생 ${3+b}회`,f:()=>S.rebirths||0,n:3+b}),b=>({t:`강화·권속 레벨업 누적 ${fmt(400+160*b)}회`,f:()=>S.lvUps||0,n:400+160*b}),b=>({t:`보스 ${20+12*b}마리 토벌`,f:()=>S.bossK||0,n:20+12*b}),b=>({t:`혈술 ${fmt(300+250*b)}회 시전`,f:()=>S.casts||0,n:300+250*b})];
  for(let b=1;b<=30;b++){const act=acts[Math.floor((b-1)/5)],rd=1+Math.floor(b/10),st=100+Math.round(100*b/30);
   MAIN.push({act,t:`최고 ${st}단계 도달`,f:()=>bestSt(),n:st,u:'rd:'+rd});
   MAIN.push({act,...rot[(b*2)%5](b),u:'rd:'+rd});MAIN.push({act,...rot[(b*2+1)%5](b),u:'rd:'+rd});
@@ -1772,9 +1897,9 @@ let _mh='';
 function checkMain(){const el=$('#mq');if(!el)return;const m=MAIN[S.mq||0];if(!m){if(el.style.display!=='none')el.style.display='none';return}el.style.display='';const v=clamp(m.f(),0,m.n),done=v>=m.n;
  const hh=`<div class="qh">[메인 ${S.mq+1}/${MAIN.length}] ${done?'클리어! 눌러서 받기':'진행 중'}${m.act?`<small class="qwho">${m.act}</small>`:''}</div><div class="qt">${m.t}</div><div class="qb"><i style="width:${(v/m.n*100).toFixed(1)}%"></i></div><div class="qp"><span>${fmt(v)}/${fmt(m.n)}</span><span class="qu">${m.fg?GR[m.fg].n+' 봉인 해제 · ':''}${unlShort(m.u)}</span></div>`;
  if(hh!==_mh){_mh=hh;el.innerHTML=hh}el.classList.toggle('done',done)}
-function claimMain(){const m=MAIN[S.mq||0];if(!m||m.f()<m.n)return;try{SFX.fanfare()}catch(e){}const u=m.u;S.mq=(S.mq||0)+1;S.gold+=Math.max(50,goldDrop(S.maxStage)*20);if(u==='end')S.soul+=5;if(u.startsWith('rd:'))S.soul+=+u.slice(3);
+function claimMain(){const m=MAIN[S.mq||0];if(!m)return;if(m.f()<m.n){mqGo(m);return}try{SFX.fanfare()}catch(e){}const u=m.u;S.mq=(S.mq||0)+1;S.gold+=Math.max(50,goldDrop(S.maxStage)*20);if(u==='end')S.soul+=5;if(u.startsWith('rd:'))S.soul+=+u.slice(3);
  flashScr('rgba(255,90,110,.28)');const r=$('#mq').getBoundingClientRect(),vr=$('#view').getBoundingClientRect();for(let i=0;i<12;i++)coins.push({x:r.left-vr.left+r.width/2,y:r.top-vr.top+r.height/2,vx:rand(-220,220),vy:rand(-280,-80),t:0,d:rand(.3,.6)});
- if(m.fg){save();fgOpen(m.fg,u)}else{save();renderSkills();renderList();checkMain();hudSoft();titleCheck();unlockShow(u)}}
+ tabNew(unlTab(u));if(m.fg){save();fgOpen(m.fg,u)}else{save();renderSkills();renderList();checkMain();hudSoft();titleCheck();unlockShow(u)}}
 function formGift(g,u){const c=CH(),id=c.id;selectCls(id,g);renderSkills();checkMain();hudSoft();titleCheck();formBadge();try{SFX.awaken()}catch(e){}
  const gc=GR[g].c;modal(`<div class="awk" style="--gc:${gc}"><div class="rays"></div><div class="o">형 상 &nbsp;각 성</div><div class="aimg"><img src="${apKey(id,S.sex==='f'?'f':'m',g)}.webp" onerror="this.src='${clsOf(id).file}.webp'"></div><h2>${GR[g].n} 형상</h2><p>모든 클래스가 <b style="color:${gc}">${GR[g].n} 형상</b>으로 각성했어요 · 피해 <b>×${GMUL[g]}</b><br><small>${u?'추가 보상: '+unlShort(u)+' · ':''}${g<6?`다음 「${GR[g+1].n}」: ${fgWhere(g+1)} 클리어 + 전투력 ${fmt(CP_REQ[g+1])}`:'혈월의 정점, 신화의 형상에 닿았어요'}</small></p><button class="buy" data-close>받아들이기</button></div>`);
  flashScr(`rgba(${GRC[g]},.5)`);shake=Math.max(shake||0,14)}
@@ -1789,7 +1914,7 @@ function unlockShow(u){const C=CH();try{SFX.learn()}catch(e){}
   setTimeout(()=>{const b=document.querySelector(`[data-buy="${f.id}"]`);const row=b&&b.closest('.row');if(row){row.classList.add('newu');row.scrollIntoView({block:'nearest',behavior:'smooth'})}},60)}
  else if(u.startsWith('up:')){const it=UPS.find(x=>'up:'+x.id===u);tab='up';renderList();showCard('강 화 해 금',it.name,'강화 탭에서 바로 올릴 수 있어요',2600);setTimeout(()=>{const b=document.querySelector(`[data-buy="${it.id}"]`);const row=b&&b.closest('.row');if(row){row.classList.add('newu');row.scrollIntoView({block:'nearest',behavior:'smooth'})}},60)}
  else cine(STORY.ending,()=>showCard('메 인  완 결','혈월의 끝을 보았다','레드다이아 +5 · 칭호 「혈월의 끝을 본 자」',3400))}
-function upLocked(){const P=tab==='fam'?'fam:':'up:',arr=tab==='fam'?FAMS:UPS;return arr.filter(it=>!unl(P+it.id)).sort((a,b)=>UNL[P+a.id]-UNL[P+b.id]).map((it,i)=>`<div class="row ulock ${i===0?'nx':''}">${P==='up:'&&UPI[it.id]?upIcon(it.id):`<div class="ri">${svg(it.icon)}</div>`}<div class="rt"><b>${it.name}<em>봉인</em></b><small>${unlWhere(P+it.id)} ${P==='fam:'?'계약 가능':'해금'}</small></div><button class="buy" disabled>${i===0?'다음 해금':'봉 인'}</button></div>`).join('')}
+function upLocked(){const P=tab==='fam'?'fam:':'up:',arr=tab==='fam'?FAMS:UPS;return arr.filter(it=>!unl(P+it.id)).sort((a,b)=>UNL[P+a.id]-UNL[P+b.id]).map((it,i)=>`<div class="row ulock ${i===0?'nx':''}">${P==='up:'&&UPI[it.id]?upIcon(it.id):SI[it.id]?siIcon(it.id):`<div class="ri">${svg(it.icon)}</div>`}<div class="rt"><b>${it.name}<em>봉인</em></b><small>${unlWhere(P+it.id)} ${P==='fam:'?'계약 가능':'해금'}</small></div><button class="buy" disabled>${i===0?'다음 해금':'봉 인'}</button></div>`).join('')}
 document.getElementById('mq').addEventListener('click',claimMain);
 
 /* ========== 시네마틱 · 스토리 ========== */
@@ -1848,7 +1973,7 @@ function heroLand(){const C=CH();for(const m of mobs){const d=Math.hypot(m.x-her
  if(!S.lowfx)for(let i=0;i<44;i++){const a=rand(0,TAU),v=rand(150,440);parts.push({x:hero.x,y:hero.y-10,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.4-rand(60,200),life:rand(.5,1),t:0,r:rand(2,4),k:'ember'})}
  try{SFX.ult()}catch(e){}skBanner('사냥 개시','THE HUNT BEGINS',C.col)}
 let _flowN=0;function startFlow(){if(_flowN++)return;if(!S.prolog){cine(STORY.prologue,()=>{S.prolog=1;save();heroLand();setTimeout(()=>{if(!S.tut)tutStart();else attend()},2200)});return}
- const ch=chapterOf(S.stage),c=CHAPTERS[ch%4];setTimeout(heroLand,250);setTimeout(()=>showCard(`제 ${ch+1}장`,c.name,c.sub,2200),900);setTimeout(attend,1600)}
+ const ch=chapterOf(S.stage),c=CHAPTERS[ch%4];setTimeout(heroLand,250);setTimeout(()=>showCard(`제 ${ch+1}장`,c.name,c.sub,2200),900);setTimeout(attend,1600);setTimeout(()=>{if(!$('#modal').classList.contains('on'))offline(_lastSeen)},3200)}
 
 /* ---------- 튜토리얼 ---------- */
 const TUT=[
@@ -2078,11 +2203,27 @@ let _entryN=0;
 function entryFlow(){if(_entryN++)return;const next=()=>{if(!S.made)mkOpen(startFlow);else startFlow()};
  try{CLOUD.gate(next).catch(e=>{console.error('[gate]',e);next()})}catch(e){console.error('[gate]',e);next()}}
 
+/* ---------- 진행 안내: 새로 열린 탭 표시 · 메인 퀘스트 바로가기 ---------- */
+function tabNew(t){if(!t||t===tab)return;S.newT=S.newT||{};S.newT[t]=1;tabMarks()}
+function tabMarks(){const n=S.newT||{};if(n[tab])delete n[tab];let rebOk=false;try{const g=soulGain(),m=MAIN[S.mq||0];rebOk=g>0&&((m&&/환생/.test(m.t)&&m.f()<m.n)||g>=Math.max(5,(S.soul||0)*.6))}catch(e){}
+ $$('#tabs button').forEach(b=>{const t=b.dataset.t;b.classList.toggle('nw',!!n[t]&&t!==tab);if(t==='reb')b.classList.toggle('nw',rebOk&&t!==tab)})}
+const unlTab=u=>!u?null:u.startsWith('up:')?'up':u.startsWith('fam:')?'fam':(u[0]==='k'||u.startsWith('sk:'))?'skill':null;
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setTimeout(()=>{if(S.newT&&S.newT[tab]){delete S.newT[tab]}tabMarks()},0)},true);
+setInterval(()=>{try{tabMarks()}catch(e){}},2500);
+function mqGo(m){const t=m.t;let to=null,key=null;
+ const up=UPS.find(x=>t.includes(x.name)),fm=FAMS.find(x=>t.includes(x.name));
+ if(fm){to='fam';key=fm.id}else if(up){to='up';key=up.id}else if(/권속/.test(t))to='fam';else if(/강화/.test(t))to='up';else if(/혈술/.test(t))to='skill';else if(/환생/.test(t))to='reb';
+ if(!to){toast(`<b>${t}</b><small>${/출석/.test(t)?'매일 접속하면 출석이 쌓여요 · 내일 다시 만나요':'사냥을 이어가면 채워져요 · 막히면 강화와 권속을 올려 보세요'}</small>`);return}
+ tab=to;renderList();tabMarks();try{SFX.page()}catch(e){}
+ setTimeout(()=>{let row=null;if(key)row=$('#list [data-buy="'+key+'"]')?.closest('.row');if(to==='reb')row=$('#list .reb');if(!row&&key){row=[...$$('#list .row')].find(r=>r.textContent.includes((up||fm).name))}
+  if(row){row.scrollIntoView({block:'nearest',behavior:'smooth'});row.classList.remove('hl');void row.offsetWidth;row.classList.add('hl')}
+  toast(`<b>메인 퀘스트</b><small>${t}${to==='reb'?' · 30단계부터 환생할 수 있어요':''}</small>`)},60)}
 /* ========== 시작 ========== */
 // 시작 단계마다 따로 보호: 한 단계가 실패해도 게임 루프는 반드시 돈다
 const _bootErr=[];function _boot(n,f){try{f()}catch(e){console.error('[boot]',n,e);_bootErr.push(n+': '+(e&&e.message||e))}}
 _boot('설정',()=>{if(!S.cls){S.cls='blood';S.grade={hunter:1,leon:1,kain:2,gregor:3,wolhee:4,azrael:5,neferis:6}[S.char]||1}const qs=new URLSearchParams(location.search),qc=qs.get('cls');if(qc&&CLASSES.some(c=>c.id===qc))S.cls=qc;const qx=qs.get('sex');if(qx==='m'||qx==='f')S.sex=qx});
 _boot('각인',()=>{if(!S.made&&S.nick)S.made=1});
+_boot('아이콘',()=>{$$('#tabs button').forEach(b=>{if(!b.querySelector('.si'))b.insertAdjacentHTML('afterbegin',siSvg('t_'+b.dataset.t))});[['sndBtn','bgm'],['fxBtn','fx'],['tutBtn','tut'],['cloudBtn','cloud']].forEach(([id,k])=>{const b=document.getElementById(id);if(b&&!b.querySelector('.si'))b.insertAdjacentHTML('afterbegin',siSvg(k))})});
 _boot('내사진',avLoad);_boot('형상',formInit);_boot('메인',mainInit);_boot('메인형상',()=>{if(formSync())save()});
 _boot('등급',()=>{const qg=+new URLSearchParams(location.search).get('grade');if(qg>=1&&qg<=6&&formOwn(S.cls,qg))S.grade=qg});
 _boot('화면',resize);
