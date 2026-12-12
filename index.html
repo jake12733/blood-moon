@@ -132,7 +132,6 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
 #fx{left:14px;bottom:14px;display:flex;flex-direction:column;gap:6px}
 .mini{width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.12);display:grid;place-items:center;font-size:.6rem;font-weight:700;color:var(--mut)}
 .mini.on{color:var(--gold);border-color:rgba(232,194,122,.5)}
-
 /* 계정 연동 · 개인 DB */
 #cloudBtn{font-size:.95rem}#cloudBtn.on{color:#7ab8ff;border-color:rgba(122,184,255,.55);box-shadow:0 0 10px rgba(122,184,255,.35)}
 .cld{text-align:center}.cld p{margin:8px 0}
@@ -146,10 +145,45 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
 .cacc b{display:block;color:#cfe3ff}.cacc small{display:block;color:var(--mut);font-size:.76rem;margin-top:2px;word-break:break-all}
 .cav{width:52px;height:52px;flex:none;border-radius:50%;background:#222 center 12%/170% no-repeat;border:2px solid rgba(122,184,255,.5)}
 .crow{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-#mbox .crow .buy{width:100%}
+#mbox .crow .buy,#gbox .crow .buy{width:100%;padding:12px}
 .cnote{font-size:.76rem!important;opacity:.85}
 .cerr{color:#ff7a88!important;font-size:.8rem!important}
 .cpick{display:grid;gap:10px;margin:14px 0}.cpick .buy{display:flex;flex-direction:column;gap:3px}.cpick small{font-size:.74rem;opacity:.8}
+/* 시작 로그인 · 캐릭터 생성 */
+#gate,#mk{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:16px;background:linear-gradient(rgba(6,2,3,.78),rgba(4,1,2,.94)),url(map1.webp) center/cover;overflow:auto}
+#gate.on,#mk.on{display:flex;animation:gin .5s ease both}#mk.out{animation:gout .6s ease both}
+@keyframes gin{from{opacity:0}to{opacity:1}}@keyframes gout{to{opacity:0}}
+#gbox,#mkbox{width:min(420px,100%);margin:auto;background:linear-gradient(180deg,#1a0a0d,#0c0406);border:1px solid #6b1420;border-radius:14px;padding:28px 24px;text-align:center;box-shadow:0 0 70px rgba(196,20,43,.4)}
+#mkbox{width:min(900px,100%)}
+#gbox .o,#mkbox .o{font:700 .78rem var(--serif);letter-spacing:.4em;color:#cfa86a}
+#gbox h2,#mkbox h2{font:900 1.5rem var(--serif);margin:8px 0}
+#gbox p,#mkbox p{color:var(--mut);font-size:.88rem;line-height:1.6}
+.glink{background:none;border:none;color:#c9b8a6;text-decoration:underline;text-underline-offset:3px;margin-top:14px;font-size:.86rem;cursor:pointer}
+.mkw{display:grid;grid-template-columns:320px 1fr;gap:22px;text-align:left;margin-top:14px}
+.mkp{position:relative;border-radius:12px;overflow:hidden;min-height:440px;background:#0a0405;border:1px solid rgba(var(--cc),.45);transition:border-color .3s}
+.mkglow{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,rgba(var(--cc),.42),transparent 62%);transition:background .3s}
+.mkp img{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);height:74%;max-width:none;filter:drop-shadow(0 0 20px rgba(var(--cc),.6));animation:mkin .45s ease both}
+@keyframes mkin{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+.mkn{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.92) 38%)}
+.mkn em{display:block;font:700 .66rem var(--cin);letter-spacing:.3em;color:rgb(var(--cc));font-style:normal}
+.mkn b{display:block;font:900 1.45rem var(--serif);color:#fff;margin:2px 0}
+.mkn span{display:block;font-size:.78rem;color:#cfa86a;margin-bottom:4px}
+.mkn small{display:block;font-size:.74rem;color:var(--mut);line-height:1.45}.mkn .mkcb{color:#a89088;margin-top:3px}
+.mkl{font:700 .72rem var(--serif);letter-spacing:.3em;color:#cfa86a;margin:14px 0 8px}.mkl:first-child{margin-top:0}
+.mkcls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mkcls button,.mksx button{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#ddd;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .15s}
+.mkcls button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px}
+.mkcls button:hover,.mksx button:hover{transform:translateY(-2px)}
+.mkcls i{width:58px;height:58px;border-radius:50%;background:#1a0a0d center 10%/180% no-repeat;border:2px solid rgba(var(--cc),.5)}
+.mkcls b{font:700 .84rem var(--serif)}.mkcls small{font-size:.66rem;color:var(--mut)}
+.mkcls button.on{border-color:rgb(var(--cc));box-shadow:0 0 16px rgba(var(--cc),.45),inset 0 0 18px rgba(var(--cc),.18)}
+.mksx{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mksx button{padding:11px;font:700 .9rem var(--serif)}
+.mksx button.on{border-color:#e8c27a;color:#e8c27a;box-shadow:0 0 12px rgba(232,194,122,.35)}
+.mkcnt{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:.72rem;color:var(--mut)}
+.mkh{font-size:.74rem!important;margin:6px 0 0}.mkh.bad{color:#ff6070!important}
+.mkgo{width:100%;margin-top:18px;padding:14px!important;font-size:1rem!important;letter-spacing:.2em}
+
+@media(max-width:760px){.mkw{grid-template-columns:1fr;gap:14px}.mkp{min-height:300px}.mkp img{height:70%;bottom:84px}.mkcls{grid-template-columns:repeat(2,1fr)}#mkbox,#gbox{padding:22px 16px}}
 /* card */
 #card{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .8s;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),transparent 70%)}
 #card.on{opacity:1}
@@ -516,6 +550,8 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
   </div>
 </div>
 <div id="title"><div class="tbg"></div><img class="th" src="td-hero.webp" alt=""><div class="tt"><div class="o">BLOOD MOON HUNTER</div><h1>혈월의 사냥꾼</h1><p>피의 달 아래, 사냥은 끝나지 않는다</p></div><div class="go">화면을 눌러 사냥 시작</div></div>
+<div id="gate"><div id="gbox"></div></div>
+<div id="mk"><div id="mkbox"></div></div>
 <div id="modal"><div id="mbox"></div></div>
 <div id="tut"><div class="hole"></div><div class="tbox"></div></div>
 <div id="cine"><div class="cbg"></div><div class="cbg"></div><div class="ctint"></div><div class="cfigs"></div><canvas id="cfx"></canvas><div class="cvig"></div><div class="lbx t"></div><div class="lbx b"></div><div class="ctx"></div><button class="cskip">건너뛰기 ▸▸</button><div class="ctap">화면을 눌러 계속</div></div>
@@ -1172,7 +1208,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.dataset.reset!==undefined){modal(`<h2>정말 초기화할까요?</h2><p>모든 진행이 사라져요.</p><div style="height:14px"></div><button class="buy" data-resetok>초기화</button><button class="buy" data-close style="background:none;border-color:rgba(255,255,255,.15);margin-top:8px">취소</button>`);return}
  if(t.dataset.resetok!==undefined){localStorage.removeItem('bloodmoon-save');location.reload();return}
  if(t.dataset.close!==undefined){$('#modal').classList.remove('on');return}});
-$('#title').addEventListener('click',()=>{$('#title').classList.add('off');try{SFX.init();SFX.page();if(S.prolog)setTimeout(bgmGame,0)}catch(e){}startFlow()});
+$('#title').addEventListener('click',()=>{$('#title').classList.add('off');try{SFX.init();SFX.page();if(S.prolog)setTimeout(bgmGame,0)}catch(e){}entryFlow()});
 addEventListener('beforeunload',save);
 document.addEventListener('visibilitychange',()=>{try{SFX.suspend(document.hidden)}catch(e){}if(document.hidden)save();else offline()});
 function offline(){const sec=Math.min(8*3600,(Date.now()-(S.saved||Date.now()))/1000);if(sec<60)return;const s=S.stage,kps=(heroDps()+famDps())/monHp(s),g=Math.max(0,kps*goldDrop(s)*sec*.5);if(g<=0)return;S.gold+=g;S.saved=Date.now();save();hudSoft();renderList(true);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);
@@ -1833,23 +1869,29 @@ function bgmGame(){if(cineOn||TS>=0)return;try{MUS.play(boss?'boss':'hunt',boss?
 const FB_CFG={apiKey:"AIzaSyAZa0IFMaQOv9fW7LClLgFHCUai7F04F2Y",authDomain:"blood-moon-hunter.firebaseapp.com",projectId:"blood-moon-hunter",storageBucket:"blood-moon-hunter.firebasestorage.app",messagingSenderId:"1041740703438",appId:"1:1041740703438:web:414ae865e6ea388ac4529f"};
 // 카카오·네이버: 서버 함수(socialAuth) 배포 후 주소와 앱 키를 채우면 바로 열린다
 const SOCIAL={fn:'',kakao:'',naver:''};
-const CLOUD=(()=>{let F=null,auth=null,db=null,user=null,lastJs='',lastAt=0,cloudAt=0,mode='',loading=null,err='';
+const CLOUD=(()=>{let F=null,auth=null,db=null,user=null,lastJs='',lastAt=0,cloudAt=0,mode='',loading=null,err='',gateCb=null,authRes=null;
+ const authReady=new Promise(r=>authRes=r);
  const V='12.6.0',U=n=>`https://www.gstatic.com/firebasejs/${V}/firebase-${n}.js`;
  const flag=v=>{try{if(v===undefined)return localStorage.getItem('bm-cloud')==='1';localStorage.setItem('bm-cloud',v?'1':'0')}catch(e){}if(v!==undefined)AVDB.set('cloud',v?1:0).catch(()=>{})};
  const PV={'google.com':'Google','password':'이메일','emailLink':'이메일','oidc.kakao':'카카오','oidc.naver':'네이버'};
  const pvName=u=>{const c=(u&&u.uid||'').split(':')[0];if(c==='kakao')return'카카오';if(c==='naver')return'네이버';const p=u&&u.providerData&&u.providerData[0];return p?(PV[p.providerId]||p.providerId):'계정'};
  function load(){if(loading)return loading;loading=(async()=>{const [a,au,fs]=await Promise.all([import(U('app')),import(U('auth')),import(U('firestore'))]);const app=a.initializeApp(FB_CFG);auth=au.getAuth(app);auth.languageCode='ko';db=fs.getFirestore(app);F={au,fs};
-  au.onAuthStateChanged(auth,u=>{const was=user;user=u;if(u&&(!was||was.uid!==u.uid))onLogin(u);ui()});return F})();loading.catch(e=>{loading=null;err='연결 실패: '+(e&&e.message||e);ui()});return loading}
+  au.onAuthStateChanged(auth,u=>{const was=user;user=u;authRes();if(u&&(!was||was.uid!==u.uid))onLogin(u);ui()});return F})();loading.catch(e=>{loading=null;err='연결 실패: '+(e&&e.message||e);authRes();ui()});return loading}
+ // 로그인 화면이 떠 있으면 연동이 끝난 뒤 다음 단계(캐릭터 생성)로 넘긴다
+ function done(){if(!gateCb)return;const cb=gateCb;gateCb=null;const g=$('#gate');if(g){g.classList.remove('on');setTimeout(()=>{$('#gbox').innerHTML=''},400)}cb()}
+ const fresh=()=>!S.made&&!S.prolog&&(S.maxStage||1)<=1&&!(S.totalKills>0);
  const ref=()=>F.fs.doc(db,'players',user.uid);
  const summary=s=>s?`최고 ${s.maxStage||1}단계 · 메인 ${Math.min(s.mq||0,MAIN.length)}/${MAIN.length} · 레드다이아 ${fmt(s.soul||0)}`:'-';
  const when=t=>t?new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
  async function onLogin(u){flag(true);err='';try{const sn=await F.fs.getDoc(ref());
-   if(!sn.exists()){await push(true);toast(`<b>☁ 계정 연동 완료</b><small>${pvName(u)} · 진행 상황을 개인 DB에 저장했어요</small>`,'#7ab8ff');return}
+   if(!sn.exists()){await push(true);toast(`<b>☁ 계정 연동 완료</b><small>${pvName(u)} · 진행 상황을 개인 DB에 저장했어요</small>`,'#7ab8ff');done();return}
    const c=sn.data();cloudAt=c.updatedAt||0;let cs=null;try{cs=JSON.parse(c.save)}catch(e){}
    const local=S,lp=(local.maxStage||1)*1000+(local.mq||0),cp=cs?(cs.maxStage||1)*1000+(cs.mq||0):-1;
+   // 이 기기가 처음이면 묻지 않고 개인 DB 기록으로 이어간다
+   if(cs&&fresh()&&(cs.made||cs.prolog||(cs.maxStage||1)>1)){window.__cloudPend={c,cs};pull();return}
    if(cs&&JSON.stringify(cs)!==JSON.stringify(local)&&(cp>lp||(cp===lp&&cloudAt>(local.saved||0)+60000))){mode='conflict';ask(c,cs);return}
-   await push(true);toast(`<b>☁ 계정 연동됨</b><small>${pvName(u)} · 이 기기의 진행을 개인 DB에 올렸어요</small>`,'#7ab8ff')}catch(e){err='불러오기 실패: '+(e.code||e.message);ui()}}
- function ask(c,cs){modal(`<div class="cld"><div class="o">개 인 &nbsp;저 장 소</div><h2>어느 진행으로 이어갈까요?</h2><p>이 계정의 개인 DB에 다른 진행 기록이 있어요.</p>
+   await push(true);toast(`<b>☁ 계정 연동됨</b><small>${pvName(u)} · 이 기기의 진행을 개인 DB에 올렸어요</small>`,'#7ab8ff');done()}catch(e){err='불러오기 실패: '+(e.code||e.message);ui();done()}}
+ function ask(c,cs){const gt=$('#gate');if(gt)gt.classList.remove('on');modal(`<div class="cld"><div class="o">개 인 &nbsp;저 장 소</div><h2>어느 진행으로 이어갈까요?</h2><p>이 계정의 개인 DB에 다른 진행 기록이 있어요.</p>
   <div class="cpick"><button class="buy" data-cl="pull"><b>☁ 개인 DB 기록</b><small>${summary(cs)}</small><small>${when(c.updatedAt)} 저장</small></button><button class="buy ghost" data-cl="keep"><b>이 기기 기록</b><small>${summary(S)}</small><small>${when(S.saved)} 저장</small></button></div>
   <p class="cnote">고르지 않은 쪽 기록은 덮어써져요.</p></div>`);window.__cloudPend={c,cs}}
  async function push(force){if(!user||!F)return;try{S.saved=S.saved||Date.now();const js=JSON.stringify(S);if(!force&&js===lastJs)return;const now=Date.now();
@@ -1857,7 +1899,7 @@ const CLOUD=(()=>{let F=null,auth=null,db=null,user=null,lastJs='',lastAt=0,clou
  function pull(){const p=window.__cloudPend;if(!p)return;const cs=p.cs;S={...DEF,...cs,up:{...cs.up},fam:{...cs.fam},cds:{}};S.saved=Date.now();if(p.c.avatar){AVU=p.c.avatar;AVDB.set('avatar',AVU).catch(()=>{})}
   try{formInit();mainInit();formSync()}catch(e){}save();let okLS=false;try{okLS=localStorage.getItem('bloodmoon-save')===JSON.stringify(S)}catch(e){}
   window.__cloudPend=null;mode='';lastJs='';if(okLS){toast('<b>☁ 개인 DB 기록을 불러왔어요</b><small>잠시 후 다시 시작해요</small>','#7ab8ff');setTimeout(()=>location.reload(),900);return}
-  mobs=[];boss=null;bossFail=false;hero.max=heroMax();hero.hp=hero.max;renderHud();renderList();renderSkills();portUpd();$('#modal').classList.remove('on');push(true)}
+  mobs=[];boss=null;bossFail=false;hero.max=heroMax();hero.hp=hero.max;renderHud();renderList();renderSkills();portUpd();$('#modal').classList.remove('on');push(true);done()}
  async function google(){try{await load();const p=new F.au.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});try{await F.au.signInWithPopup(auth,p)}catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||''))await F.au.signInWithRedirect(auth,p);else if(!/popup-closed|cancelled-popup/.test(e.code||''))throw e}}catch(e){err='Google 연동 실패: '+(e.code||e.message);ui()}}
  async function emailSend(addr){addr=(addr||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)){err='이메일 주소를 확인해 주세요';ui();return}
   try{await load();await F.au.sendSignInLinkToEmail(auth,addr,{url:location.origin+location.pathname+'?elink=1',handleCodeInApp:true});try{localStorage.setItem('bm-email',addr)}catch(e){}AVDB.set('email',addr).catch(()=>{});mode='sent';err='';window.__cloudMail=addr;ui()}catch(e){err='메일 보내기 실패: '+(e.code||e.message);ui()}}
@@ -1872,7 +1914,8 @@ const CLOUD=(()=>{let F=null,auth=null,db=null,user=null,lastJs='',lastAt=0,clou
  const K='<svg viewBox="0 0 24 24" width="20" height="20"><path fill="#191919" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.7c-.1.3.3.6.6.4l4.4-2.9c.4 0 .9.1 1.3.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>';
  const NV='<svg viewBox="0 0 24 24" width="18" height="18"><path fill="#fff" d="M16.3 12.8L7.4 0H0v24h7.7V11.2L16.6 24H24V0h-7.7z"/></svg>';
  const M='<svg viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="#e8c27a" stroke-width="1.8" d="M3 6h18v12H3z M3 6l9 7 9-7"/></svg>';
- function view(){const cur=user;let body='';
+ function view(gate){const cur=user;let body='';
+  if(gate&&cur)body=`<p><b>${escH(pvName(cur))}</b> 계정을 확인하고 있어요…</p>`;else
   if(cur){const em=cur.email||(cur.providerData[0]&&cur.providerData[0].email)||'';body=`<div class="cacc"><div class="cav" style="background-image:url(${(AVU||CH().file+'.webp')})"></div><div><b>${escH(pvName(cur))} 계정 연동됨</b><small>${escH(em||cur.displayName||cur.uid.slice(0,10))}</small><small>마지막 저장 ${when(lastAt||cloudAt)}</small></div></div>
    <div class="crow"><button class="buy" data-cl="sync">지금 저장하기</button><button class="buy ghost" data-cl="reload">개인 DB에서 다시 불러오기</button><button class="buy ghost" data-cl="out">로그아웃</button></div>
    <p class="cnote">진행 상황은 60초마다, 그리고 게임을 닫을 때 자동으로 개인 DB에 저장돼요. 다른 기기에서도 같은 계정으로 로그인하면 이어서 할 수 있어요.</p>`}
@@ -1882,25 +1925,69 @@ const CLOUD=(()=>{let F=null,auth=null,db=null,user=null,lastJs='',lastAt=0,clou
   else{const soon=mode.startsWith('soon-')?mode.slice(5):'';body=`<p>연동하면 진행 상황이 <b>나만의 개인 DB</b>에 안전하게 저장돼요.<br>기기를 바꾸거나 브라우저 데이터를 지워도 그대로 이어서 할 수 있어요.</p>
    <div class="cbtns"><button class="cbtn g" data-cl="google">${G}<span>Google로 1초 연동</span></button><button class="cbtn k" data-cl="kakao">${K}<span>카카오톡으로 연동</span></button><button class="cbtn n" data-cl="naver">${NV}<span>네이버로 연동</span></button><button class="cbtn m" data-cl="email">${M}<span>이메일로 연동</span></button></div>
    ${soon?`<p class="cnote" style="color:#e8c27a">${soon==='kakao'?'카카오':'네이버'} 연동은 서버 연결 작업이 끝나면 바로 열려요. 지금은 Google이나 이메일로 연동해 주세요.</p>`:''}`}
-  return`<div class="cld"><div class="o">개 인 &nbsp;저 장 소</div><h2>계정 연동</h2>${body}${err?`<p class="cerr">${escH(err)}</p>`:''}<div class="crow" style="justify-content:center;margin-top:10px"><button class="buy ghost" data-close>닫 기</button></div></div>`}
+  const foot=gate?(cur?'':`<button class="glink" data-gguest>게스트로 시작하기 ›</button><p class="cnote">게스트는 이 기기에만 저장돼요. 나중에 ☁ 버튼으로 언제든 연동할 수 있어요.</p>`):`<div class="crow" style="justify-content:center;margin-top:10px"><button class="buy ghost" data-close>닫 기</button></div>`;
+  return`<div class="cld"><div class="o">${gate?'B L O O D &nbsp; M O O N':'개 인 &nbsp;저 장 소'}</div><h2>${gate?'사냥꾼 로그인':'계정 연동'}</h2>${body}${err?`<p class="cerr">${escH(err)}</p>`:''}${foot}</div>`}
  function open(){PF=null;$('#mbox').classList.remove('pf');modal(view());ui()}
- function ui(){const b=$('#cloudBtn');if(b){b.classList.toggle('on',!!user);b.title=user?'계정 연동됨 · 개인 DB 저장 중':'계정 연동 · 개인 DB 저장'}const m=$('#mbox .cld');if(m&&mode!=='conflict'&&$('#modal').classList.contains('on'))$('#mbox').innerHTML=view()}
+ // 시작 화면: 로그인(또는 게스트) → cb()
+ async function gate(cb){if(flag()||(await AVDB.get('cloud').catch(()=>0))){load().catch(()=>{});await Promise.race([authReady,new Promise(r=>setTimeout(r,6000))])}
+  if(user||S.guest){cb();return}gateCb=cb;mode='';err='';$('#gbox').innerHTML=view(true);$('#gate').classList.add('on');load().catch(()=>{})}
+ function ui(){const b=$('#cloudBtn');if(b){b.classList.toggle('on',!!user);b.title=user?'계정 연동됨 · 개인 DB 저장 중':'계정 연동 · 개인 DB 저장'}
+  if(gateCb&&$('#gate').classList.contains('on')&&mode!=='conflict'){$('#gbox').innerHTML=view(true);return}
+  const m=$('#mbox .cld');if(m&&mode!=='conflict'&&$('#modal').classList.contains('on'))$('#mbox').innerHTML=view()}
  document.addEventListener('click',async e=>{if(e.target.closest('#cloudBtn,[data-clopen]')){open();return}const b=e.target.closest('[data-cl]');if(!b)return;const a=b.dataset.cl;
   if(a==='google')return google();if(a==='kakao'||a==='naver')return social(a);if(a==='email'){mode='email';err='';return ui()}if(a==='back'){mode='';err='';return ui()}
   if(a==='send')return emailSend($('#clMail')&&$('#clMail').value);if(a==='mailfin'){const v=$('#clMail')&&$('#clMail').value;try{localStorage.setItem('bm-email',v)}catch(_){}await AVDB.set('email',v).catch(()=>{});mode='';return emailFinish()}
   if(a==='sync'){await push(true);if(!err)toast('<b>☁ 저장 완료</b><small>개인 DB에 저장했어요</small>','#7ab8ff');return}
   if(a==='reload'){if(!user)return;const sn=await F.fs.getDoc(ref());if(sn.exists()){const c=sn.data();let cs=null;try{cs=JSON.parse(c.save)}catch(_){}if(cs){mode='conflict';ask(c,cs)}}return}
   if(a==='out'){await F.au.signOut(auth);flag(false);mode='';lastJs='';toast('<b>로그아웃했어요</b><small>이 기기에는 진행이 그대로 남아 있어요</small>');return ui()}
-  if(a==='pull')return pull();if(a==='keep'){window.__cloudPend=null;mode='';await push(true);$('#modal').classList.remove('on');toast('<b>☁ 이 기기 기록으로 저장했어요</b>','#7ab8ff')}});
+  if(a==='pull')return pull();if(a==='keep'){window.__cloudPend=null;mode='';await push(true);$('#modal').classList.remove('on');toast('<b>☁ 이 기기 기록으로 저장했어요</b>','#7ab8ff');done()}});
+ document.addEventListener('click',e=>{if(!e.target.closest('[data-gguest]'))return;S.guest=1;save();done()});
  setInterval(()=>{if(user)push(false)},60000);
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&user)push(false)});
- return{boot,open,push,get user(){return user},get on(){return!!user}};
+ return{boot,open,push,gate,get user(){return user},get on(){return!!user}};
 })();
+
+/* ---------- 캐릭터 생성: 로그인 다음 단계에서 클래스 · 성별 · 닉네임을 정한다 ---------- */
+const MK={cls:'blood',sex:'m',nick:'',cb:null};
+const mkRole=c=>({blood:'근접 광전사',akasha:'추격 학살자',carnage:'원거리 속사',viper:'독과 저주'})[c.id]||'';
+function mkOpen(cb){MK.cb=cb;MK.cls=CLASSES.some(c=>c.id===S.cls)?S.cls:'blood';MK.sex=S.sex==='f'?'f':'m';MK.nick=S.nick||'';
+ $('#mkbox').innerHTML=`<div class="o">사 냥 꾼 &nbsp;각 인</div><h2>${S.made||S.prolog?'나의 사냥꾼':'나만의 사냥꾼을 정하세요'}</h2>
+ <div class="mkw"><div class="mkp" id="mkPv"></div>
+ <div class="mkf"><div class="mkl">클 래 스</div><div class="mkcls">${CLASSES.map(x=>`<button data-mkc="${x.id}" style="--cc:${x.col}"><i style="background-image:url(${x.file}.webp)"></i><b>${x.name}</b><small>${mkRole(x)}</small></button>`).join('')}</div>
+ <div class="mkl">성 별</div><div class="mksx"><button data-mks="m">♂ 남성</button><button data-mks="f">♀ 여성</button></div>
+ <div class="mkl">닉 네 임</div><div class="pinw"><input class="pin" id="mkNick" maxlength="10" placeholder="사냥꾼의 이름 (2~10자)" autocomplete="off" spellcheck="false" value="${escH(MK.nick)}"><span class="mkcnt" id="mkCnt">${[...MK.nick].length}/10</span></div>
+ <p class="mkh" id="mkHint">2~10자 · 나중에 프로필에서 바꿀 수 있어요</p>
+ <button class="buy mkgo" data-mkgo>이 사냥꾼으로 시작</button></div></div>`;
+ mkPrev();$('#mk').classList.add('on');
+ const inp=$('#mkNick');inp.addEventListener('input',()=>{MK.nick=inp.value;$('#mkCnt').textContent=[...inp.value].length+'/10';$('#mkHint').classList.remove('bad');$('#mkHint').textContent='2~10자 · 나중에 프로필에서 바꿀 수 있어요';const nm=$('#mkPv .mkn b');if(nm)nm.textContent=inp.value.trim()||mkC().name});
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter')mkGo()});
+ if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>inp.focus(),350)}
+const mkC=()=>CLASSES.find(x=>x.id===MK.cls)||CLASSES[0];
+function mkPrev(){const c=mkC(),gr=(S.forms&&S.forms[c.id])||1,g=Math.min(gr,clamp(S.grade||1,1,6)),src=apKey(c.id,MK.sex,c.id===S.cls?g:1)+'.webp';
+ const pv=$('#mkPv');pv.style.setProperty('--cc',c.col);
+ pv.innerHTML=`<div class="mkglow"></div><img src="${src}" onerror="this.onerror=null;this.src='${c.file}.webp'" alt=""><div class="mkn"><em>${c.en}</em><b>${escH(MK.nick.trim()||c.name)}</b><span>${c.name} · ${MK.sex==='f'?'♀ 여성':'♂ 남성'}</span><small>${c.desc}</small><small class="mkcb">${c.combo}</small></div>`;
+ $$('#mkbox [data-mkc]').forEach(b=>b.classList.toggle('on',b.dataset.mkc===c.id));$$('#mkbox [data-mks]').forEach(b=>b.classList.toggle('on',b.dataset.mks===MK.sex))}
+function mkGo(){const n=(MK.nick||'').replace(/[<>&"'\\`]/g,'').replace(/\s+/g,' ').trim().slice(0,10);
+ if([...n].length<2){const h=$('#mkHint');h.textContent='닉네임을 2자 이상 입력해 주세요';h.classList.add('bad');$('#mkNick').focus();try{SFX.deny&&SFX.deny()}catch(e){}return}
+ S.nick=n;S.sex=MK.sex;if(S.cls!==MK.cls){S.cls=MK.cls;S.grade=(S.forms&&S.forms[MK.cls])||1}S.made=1;save();try{CLOUD.push(true)}catch(e){}
+ try{hero.trail.length=0;hero.act=null;hero.combo=0;renderHud();renderList();renderSkills();hudSoft();portUpd()}catch(e){console.error(e)}
+ try{SFX.awaken?SFX.awaken():SFX.page()}catch(e){}
+ $('#mk').classList.add('out');setTimeout(()=>{$('#mk').classList.remove('on','out');$('#mkbox').innerHTML=''},600);
+ const cb=MK.cb;MK.cb=null;if(cb)setTimeout(cb,350)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mkc],[data-mks],[data-mkgo]');if(!b||!b.closest('#mk'))return;
+ if(b.dataset.mkc){MK.cls=b.dataset.mkc;mkPrev();try{SFX.page()}catch(_){}return}
+ if(b.dataset.mks){MK.sex=b.dataset.mks;mkPrev();try{SFX.page()}catch(_){}return}
+ if(b.dataset.mkgo!==undefined)mkGo()});
+/* 시작 흐름: 타이틀 → 로그인(또는 게스트) → 캐릭터 생성(처음 한 번) → 이야기 */
+let _entryN=0;
+function entryFlow(){if(_entryN++)return;const next=()=>{if(!S.made)mkOpen(startFlow);else startFlow()};
+ try{CLOUD.gate(next).catch(e=>{console.error('[gate]',e);next()})}catch(e){console.error('[gate]',e);next()}}
 
 /* ========== 시작 ========== */
 // 시작 단계마다 따로 보호: 한 단계가 실패해도 게임 루프는 반드시 돈다
 const _bootErr=[];function _boot(n,f){try{f()}catch(e){console.error('[boot]',n,e);_bootErr.push(n+': '+(e&&e.message||e))}}
 _boot('설정',()=>{if(!S.cls){S.cls='blood';S.grade={hunter:1,leon:1,kain:2,gregor:3,wolhee:4,azrael:5,neferis:6}[S.char]||1}const qs=new URLSearchParams(location.search),qc=qs.get('cls');if(qc&&CLASSES.some(c=>c.id===qc))S.cls=qc;const qx=qs.get('sex');if(qx==='m'||qx==='f')S.sex=qx});
+_boot('각인',()=>{if(!S.made&&S.nick)S.made=1});
 _boot('내사진',avLoad);_boot('형상',formInit);_boot('메인',mainInit);_boot('메인형상',()=>{if(formSync())save()});
 _boot('등급',()=>{const qg=+new URLSearchParams(location.search).get('grade');if(qg>=1&&qg<=6&&formOwn(S.cls,qg))S.grade=qg});
 _boot('화면',resize);
