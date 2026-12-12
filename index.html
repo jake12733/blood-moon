@@ -300,6 +300,81 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
   #boss{top:74px}
   #bossBtn{top:74px}
 }
+/* 형상 각성 */
+#tabs button.badge::before{content:'';position:absolute;top:8px;right:calc(50% - 34px);width:7px;height:7px;border-radius:50%;background:#ff3b52;box-shadow:0 0 8px #ff3b52;animation:blink 1.2s infinite}
+.fpan{grid-column:1/-1;position:relative;padding:14px 16px;border:1px solid color-mix(in srgb,var(--gc) 40%,transparent);border-radius:10px;background:radial-gradient(ellipse at 100% 0,color-mix(in srgb,var(--gc) 16%,transparent),transparent 60%),linear-gradient(180deg,#170709,#0b0405);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.fpan .fh{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.fpan .fo{font:700 .6rem var(--serif);letter-spacing:.4em;color:#cfa86a;margin-bottom:4px}
+.fpan .fh b{font:900 1.08rem var(--serif);color:#f6e9df}
+.fpan .fh span{font:700 .8rem var(--serif);margin-left:8px}
+.fbtn{min-width:112px;font-family:var(--serif)!important}
+.fbtn small{display:block;font:600 .62rem var(--cin);opacity:.8;margin-top:2px}
+.fbtn:not([disabled]){border-color:var(--gc);color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--gc) 50%,#2a0a10),#1a0608);box-shadow:0 0 16px color-mix(in srgb,var(--gc) 55%,transparent);animation:fglow 1.4s infinite}
+.fbtn[disabled]{opacity:.55}
+@keyframes fglow{50%{box-shadow:0 0 28px var(--gc)}}
+.fbar{position:relative;height:16px;margin:12px 0 9px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.1);border-radius:8px;overflow:hidden}
+.fbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,color-mix(in srgb,var(--gc) 35%,#3a0a12),var(--gc));box-shadow:0 0 12px var(--gc);transition:width .5s}
+.fbar span{position:relative;display:block;text-align:center;font:700 .66rem var(--cin);line-height:14px;text-shadow:0 1px 2px #000,0 0 4px #000}
+.fst{display:flex;flex-wrap:wrap;gap:4px 14px;font:600 .7rem var(--serif);color:var(--mut)}
+.fst b{color:var(--gold);font-family:var(--cin)}
+.fnote{margin-top:6px;font-size:.7rem;color:#86706a;line-height:1.5}
+.fnote b{color:#e8c27a}
+.fmax{font:900 .95rem var(--serif);color:#ff3b52;letter-spacing:.2em;text-shadow:0 0 12px rgba(255,59,82,.7)}
+.fgrid{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.ftile{position:relative;aspect-ratio:1;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--gc) 25%,transparent),#0c0406 70%);overflow:hidden;padding:0;transition:transform .2s,box-shadow .2s}
+.ftile img{width:100%;height:100%;object-fit:contain}
+.ftile .fl{position:absolute;left:0;right:0;bottom:0;font:700 .62rem var(--serif);background:rgba(0,0,0,.72);color:var(--gc);padding:2px 0;letter-spacing:.1em}
+.ftile.on{border-color:var(--gc);box-shadow:0 0 14px color-mix(in srgb,var(--gc) 55%,transparent)}
+.ftile.lock{background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.04),#070203 70%)}
+.ftile.lock img{filter:grayscale(1) brightness(.18) contrast(1.3)}
+.ftile .fk{position:absolute;inset:0 0 18px;display:grid;place-items:center;font:700 .68rem var(--serif);color:rgba(255,255,255,.4);letter-spacing:.2em}
+.ftile.nxt{border-color:color-mix(in srgb,var(--gc) 55%,transparent)}
+.ftile.nxt .fk{color:var(--gc);font:900 .95rem var(--cin);letter-spacing:0;text-shadow:0 0 10px var(--gc)}
+.ftile:hover{transform:translateY(-2px)}
+/* 각성 연출 */
+.awk{position:relative;overflow:hidden;margin:-30px -24px;padding:30px 24px 24px;border-radius:12px}
+.awk .rays{position:absolute;left:50%;top:40%;width:700px;height:700px;margin:-350px 0 0 -350px;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--gc) 20%,transparent) 0 4deg,transparent 4deg 15deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 60%);mask:radial-gradient(circle,#000 8%,transparent 60%);animation:rspin 16s linear infinite;pointer-events:none}
+@keyframes rspin{to{transform:rotate(360deg)}}
+.awk>*:not(.rays){position:relative}
+.awk .aimg{width:210px;height:250px;margin:8px auto 2px;display:grid;place-items:center;animation:arise 1.2s cubic-bezier(.2,.9,.3,1) both}
+.awk .aimg img{max-width:100%;max-height:100%;filter:drop-shadow(0 0 22px var(--gc)) drop-shadow(0 6px 10px #000)}
+@keyframes arise{from{opacity:0;transform:scale(.55) translateY(36px);filter:brightness(5) blur(6px)}60%{filter:brightness(1.6)}}
+#mbox .awk h2{font:900 1.7rem var(--serif);color:var(--gc);text-shadow:0 0 22px var(--gc),0 2px 4px #000;animation:arise 1.2s .25s both;letter-spacing:.08em}
+.awk p b{color:#f6e9df}
+.awk p small{color:#86706a}
+.awk .buy{margin-top:14px}
+/* 알림 토스트 */
+#toasts{position:absolute;left:50%;top:122px;transform:translateX(-50%);z-index:9;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}
+.tst{--tc:#e8c27a;display:flex;align-items:center;gap:8px;padding:7px 22px;background:linear-gradient(90deg,transparent,rgba(12,3,5,.9) 14%,rgba(12,3,5,.9) 86%,transparent);border-top:1px solid color-mix(in srgb,var(--tc) 35%,transparent);border-bottom:1px solid color-mix(in srgb,var(--tc) 35%,transparent);font:600 .8rem var(--serif);color:#eadbd0;white-space:nowrap;animation:tin .4s cubic-bezier(.2,.9,.3,1.2);transition:opacity .5s,transform .5s}
+.tst b{color:var(--tc)}.tst small{color:#9a8a80;font-size:.68rem}
+.tst .shd{width:9px;height:14px;background:linear-gradient(180deg,#fff,var(--tc));clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);filter:drop-shadow(0 0 4px var(--tc))}
+.tst.out{opacity:0;transform:translateY(-8px)}
+@keyframes tin{from{opacity:0;transform:translateY(8px) scale(.96)}}
+/* 의뢰 */
+#qX{float:right;font:700 .85rem var(--cin);color:#cfa86a;padding:0 2px 0 8px;cursor:pointer;transition:transform .3s}
+#qX:hover{transform:rotate(180deg);color:#fff}
+#quest .qs{color:#ff8a98}#quest .qs.off{color:#6a5a52}
+/* 튜토리얼 */
+#tut{position:fixed;inset:0;z-index:60;display:none}
+#tut.on{display:block}
+#tut .hole{position:fixed;border-radius:12px;box-shadow:0 0 0 200vmax rgba(4,0,2,.74),0 0 0 2px #cfa86a,0 0 26px 6px rgba(207,168,106,.4);transition:all .5s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#tut .hole::after{content:'';position:absolute;inset:-7px;border-radius:16px;border:1px solid rgba(255,90,110,.75);animation:tpulse 1.6s infinite}
+@keyframes tpulse{0%{opacity:1;transform:scale(.97)}100%{opacity:0;transform:scale(1.07)}}
+#tut .tbox{position:fixed;width:min(350px,calc(100vw - 24px));background:linear-gradient(180deg,#1d0a0e,#0b0405);border:1px solid #6b1420;border-radius:12px;padding:18px 18px 14px;box-shadow:0 12px 50px rgba(0,0,0,.7),0 0 40px rgba(196,20,43,.25);transition:top .45s cubic-bezier(.2,.8,.2,1),left .45s cubic-bezier(.2,.8,.2,1)}
+#tut .tbox::before{content:'';position:absolute;left:14px;right:14px;top:0;height:1px;background:linear-gradient(90deg,transparent,#cfa86a,transparent)}
+#tut .tbox.in>*{animation:tfade .45s both}
+@keyframes tfade{from{opacity:0;transform:translateY(5px)}}
+#tut .tbox .o{font:700 .64rem var(--serif);letter-spacing:.38em;color:#cfa86a}
+#tut .tbox h3{font:900 1.18rem var(--serif);margin:6px 0 8px;color:#f6e9df}
+#tut .tbox p{font-size:.84rem;line-height:1.7;color:#cdb9ad;margin:0}
+#tut .tbox p b{color:#ffcf8a}
+#tut .tnav{display:flex;align-items:center;gap:7px;margin-top:14px}
+#tut .dots{flex:1;display:flex;gap:5px}
+#tut .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.15)}
+#tut .dots i.on{background:#e8c27a;box-shadow:0 0 6px #e8c27a}
+#tut .tnav button{padding:7px 11px;border-radius:6px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.35);font:700 .74rem var(--serif);color:#a89088;letter-spacing:.06em}
+#tut .tnav button.pri{border-color:#8a6a3a;background:linear-gradient(180deg,#5a1a1a,#2a0a0c);color:#f0d9a8;padding:7px 18px}
+@media (max-width:760px){.fgrid{grid-template-columns:repeat(3,1fr)}#toasts{top:96px}.tst{font-size:.72rem;padding:6px 16px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module" src="g3d.js?v=3d5"></script>
@@ -317,11 +392,12 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
     <button class="hud" id="bossBtn">⚔ 보스 재도전</button>
     <div class="hud" id="bot"><div class="bar hp"><i id="hpB"></i><span id="hpT">HP</span></div><div class="orb"><i id="orbB"></i><span id="orbT">0%<small>WAVE</small></span></div><div class="bar ex"><i id="exB"></i><span id="exT">EXP</span></div></div>
     <div class="hud" id="sk"></div>
-    <div class="hud" id="fx"><button class="mini on" id="sndBtn" title="사운드 켜기/끄기">♪</button><button class="mini" id="fxBtn" title="그래픽 효과">FX</button></div>
+    <div class="hud" id="fx"><button class="mini on" id="sndBtn" title="사운드 켜기/끄기">♪</button><button class="mini" id="fxBtn" title="그래픽 효과">FX</button><button class="mini" id="tutBtn" title="튜토리얼 다시 보기">?</button></div>
     <div id="card"><div class="o" id="cardO"></div><div class="ln"></div><h2 id="cardH"></h2><div class="ln"></div><p id="cardS"></p></div>
     <div id="fade"></div>
     <div id="cutin"><div class="dim"></div><div class="band"></div><div class="ln2"></div><img class="por" alt=""><div class="nm"><small id="ciE"></small><b id="ciN"></b></div></div>
     <div id="skname"></div>
+    <div id="toasts"></div>
   </div>
   <div id="panel">
     <div id="tabs"><button data-t="char">클래스</button><button data-t="up" class="on">강화</button><button data-t="fam">권속</button><button data-t="skill">혈술</button><button data-t="reb">환생</button></div>
@@ -330,6 +406,7 @@ body.bloodmoon #view::after{background:radial-gradient(ellipse at 50% 55%,rgba(1
 </div>
 <div id="title"><div class="tbg"></div><img class="th" src="td-hero.webp" alt=""><div class="tt"><div class="o">BLOOD MOON HUNTER</div><h1>혈월의 사냥꾼</h1><p>피의 달 아래, 사냥은 끝나지 않는다</p></div><div class="go">화면을 눌러 사냥 시작</div></div>
 <div id="modal"><div id="mbox"></div></div>
+<div id="tut"><div class="hole"></div><div class="tbox"></div></div>
 
 <script>
 'use strict';
@@ -538,13 +615,13 @@ function bleed(m,n){if(S.lowfx)n=Math.ceil(n/3);const t=MT[m.type],y0=m.y-t.h*.5
 function kill(m){m.dead=true;m.dt=0;const t=MT[m.type];SFX.death(m.boss);setTimeout(()=>SFX.coin(),140);
  for(let i=0;i<(m.boss?4:1);i++)addDecal(m.x+rand(-30,30),m.y+rand(-12,12),rand(.45,.8)*(m.boss?1.6:1));
  const n=S.lowfx?20:(m.boss?140:46);for(let i=0;i<n;i++)parts.push({x:m.x+rand(-t.h*.25,t.h*.25),y:m.y-rand(0,t.h*.9)-(t.fly?30:0),vx:rand(-50,50),vy:rand(-160,-40),life:rand(.6,1.3),t:0,r:rand(1.5,4.5),k:Math.random()<.55?'ash':'ember'});
- const g=goldDrop(S.stage)*(m.boss?12:1)*(m.type==='brute'?1.4:1);S.gold+=g;spawnCoins(m,m.boss?14:3);
- S.totalKills++;streak++;streakT=3.2;const kc=$('#killc');$('#killN').textContent=streak;if(streak>=2){kc.classList.add('on');kc.classList.remove('pop');void kc.offsetWidth;kc.classList.add('pop')}
+ const g=goldDrop(S.stage)*(m.boss?12:1)*(m.type==='brute'?1.4:1);S.gold+=g;S.goldE=(S.goldE||0)+g;spawnCoins(m,m.boss?14:3);
+ S.totalKills++;streak++;streakT=3.2;if(S.cq&&S.cq.id==='streak')S.cq.best=Math.max(S.cq.best||0,streak);if(m.boss)S.bossK=(S.bossK||0)+1;huntShard(m.boss);const kc=$('#killc');$('#killN').textContent=streak;if(streak>=2){kc.classList.add('on');kc.classList.remove('pop');void kc.offsetWidth;kc.classList.add('pop')}
  if(m.boss){boss=null;$('#boss').classList.remove('on');S.stage++;S.kills=0;shake=18;flashScr('rgba(255,220,180,.35)');showCard('보스 처치','피의 대가를 치렀다',`+${fmt(g)} 골드`,2200);onStage()}
  else if(!boss){if(isBossStage(S.stage)){if(!bossFail){S.kills=Math.min(9,S.kills+1);if(S.kills>=9)setTimeout(()=>{if(!boss&&!bossFail&&isBossStage(S.stage))spawnBoss()},700)}}
   else{S.kills++;if(S.kills>=10){S.stage++;S.kills=0;onStage()}}}
  S.maxStage=Math.max(S.maxStage,S.stage);hudSoft()}
-function onStage(){S.maxStage=Math.max(S.maxStage,S.stage);const ch=chapterOf(S.stage),prev=chapterOf(S.stage-1);
+function onStage(){S.clr=(S.clr||0)+1;S.maxStage=Math.max(S.maxStage,S.stage);const ch=chapterOf(S.stage),prev=chapterOf(S.stage-1);
  if(ch!==prev){const c=CHAPTERS[ch%4];$('#fade').classList.add('on');setTimeout(()=>{mapIdx=c.map;mobs=[];boss=null;decals.length=0;hero.x=1000;hero.y=1060;cam.x=hero.x;cam.y=hero.y;$('#fade').classList.remove('on');showCard(`제 ${ch+1}장`,c.name,c.sub,3600)},650)}
  renderHud();renderSkills();save()}
 function addDecal(x,y,s){if(decals.length>70)decals.shift();decals.push({x,y,s,rot:rand(0,TAU),i:Math.floor(rand(0,SPLATS.length)),a:0,t:0})}
@@ -725,10 +802,7 @@ function hudSoft(){const bs=isBossStage(S.stage),need=bs?9:10,k=Math.min(S.kills
  const p=boss?Math.round((1-boss.hp/boss.max)*100):Math.round(k/need*100);$('#orbB').style.height=p+'%';$('#orbT').innerHTML=`${p}%<small>${boss?'BOSS':'WAVE'}</small>`;
  $('#goldT').textContent=fmt(S.gold);$('#soulT').textContent=fmt(S.soul);$('#lvT').textContent='Lv.'+heroLv();$('#powT').textContent=fmt(Math.round((heroDps()+famDps())*10));
  $('#exB').style.width=lvFrac()*100+'%';$('#exT').textContent=`EXP ${(lvFrac()*100).toFixed(1)}%`}
-function checkQuest(){const q=QUESTS[S.q];const el=$('#quest');if(!q){el.style.display='none';return}
- const v=Math.min(q.f(),q.n),done=v>=q.n;$('#qH').textContent=`[가이드 ${S.q+1}] ${done?'달성! 눌러서 보상 받기':'진행 중'}`;$('#qT').textContent=q.t;$('#qB').style.width=v/q.n*100+'%';$('#qP').textContent=`${fmt(v)}/${fmt(q.n)}`;$('#qR').textContent='보상 '+fmt(qReward(q))+' 골드';el.classList.toggle('done',done)}
 const qReward=q=>Math.max(20,goldDrop(S.maxStage)*q.m);
-function claimQuest(){const q=QUESTS[S.q];if(!q||q.f()<q.n)return;const g=qReward(q);S.gold+=g;S.q++;flashScr('rgba(232,194,122,.25)');const r=$('#quest').getBoundingClientRect(),vr=$('#view').getBoundingClientRect();for(let i=0;i<10;i++)coins.push({x:r.left-vr.left+r.width/2,y:r.top-vr.top+r.height/2,vx:rand(-200,200),vy:rand(-260,-80),t:0,d:rand(.3,.6)});checkQuest();hudSoft();save()}
 let flashA=0,flashC='rgba(255,0,0,.3)';function flashScr(c){flashC=c;flashA=1}
 let cardTO=0;function showCard(o,h,s,ms){$('#cardO').textContent=o;$('#cardH').textContent=h;$('#cardS').textContent=s;$('#card').classList.add('on');clearTimeout(cardTO);cardTO=setTimeout(()=>$('#card').classList.remove('on'),ms)}
 
@@ -741,19 +815,16 @@ function renderList(soft){const el=$('#list');
   if(soft&&el.dataset.tab===tab){arr.forEach(it=>{const l=store[it.id]||0,n=mult==='max'?maxAfford(it,l):mult,c=bulkCost(it,l,n),b=el.querySelector(`[data-buy="${it.id}"]`);if(!b)return;const mx=it.max&&l>=it.max;b.disabled=mx||S.gold<c;b.innerHTML=mx?'MAX':`${fmt(c)}<small>골드${n>1?' ×'+n:''}</small>`});return}
   el.dataset.tab=tab;
   el.innerHTML=`<div class="mult">${[1,10,50,'max'].map(m=>`<button data-mult="${m}" class="${mult===m?'on':''}">${m==='max'?'최대':'×'+m}</button>`).join('')}</div>`+arr.map(it=>{const l=store[it.id]||0;return`<div class="row"><div class="ri">${svg(it.icon)}</div><div class="rt"><b>${it.name}<em>Lv.${l}</em></b><small>${tab==='up'?it.desc(l):`${it.desc} · 초당 피해 ${fmt(it.dps*Math.max(1,l)*(1+Math.floor(l/25)*.5)*dmgMul())}${l?'':' (소환 시)'}`}</small></div><button class="buy" data-buy="${it.id}"></button></div>`}).join('');renderList(true)}
- else if(tab==='char'){el.dataset.tab=tab;const C=CH();
-  const sxBtn=s=>`<button data-sex="${s}" class="${C.sex===s?'on':''}">${s==='m'?'♂ 남':'♀ 여'}</button>`;
-  el.innerHTML='<div class="mult" style="color:var(--mut);font-size:.74rem;align-items:center;flex-wrap:wrap;gap:6px">성별 '+sxBtn('m')+sxBtn('f')+'<span style="width:10px"></span>등급 '+[1,2,3,4,5,6].map(k=>`<button data-grade="${k}" class="${C.g===k?'on':''}" style="color:${GR[k].c};${C.g===k?'border-color:'+GR[k].c:''}">${GR[k].n}</button>`).join('')+`<span style="margin-left:6px">피해 ×${GMUL[C.g]}</span><a href="skills.html?cls=${C.id}" style="color:var(--gold);margin-left:auto">스킬 도감 →</a><a href="appearance.html" style="color:var(--gold);margin-left:12px">외형 도감 →</a></div>`
-  +`<div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:8px">`+[1,2,3,4,5,6].map(k=>{const on=C.g===k;return`<button data-grade="${k}" style="position:relative;aspect-ratio:1;border-radius:10px;border:1px solid ${on?GR[k].c:'rgba(255,255,255,.08)'};background:radial-gradient(circle at 50% 40%,${GR[k].c}40,#0c0406 70%);overflow:hidden;padding:0;${on?'box-shadow:0 0 14px '+GR[k].c+'88':''}"><img src="${apKey(C.id,C.sex,k)}.webp" onerror="this.src='${C.fb}.webp'" style="width:100%;height:100%;object-fit:contain"><span style="position:absolute;left:0;right:0;bottom:0;font:700 .62rem Pretendard;background:rgba(0,0,0,.65);color:${GR[k].c};padding:2px 0">${GR[k].n}</span></button>`}).join('')+'</div>'
-  +CLASSES.map(c=>{const on=C.id===c.id,col=`rgb(${c.col})`,key=apKey(c.id,C.sex,C.g);return`<div class="row" style="border-color:${on?col:'rgba(255,255,255,.07)'};${on?'box-shadow:0 0 16px rgba('+c.col+',.35)':''}"><div class="ri" style="padding:0;overflow:hidden;border-color:${col};background:radial-gradient(circle,rgba(${c.col},.25),#120608);width:52px;height:52px"><img src="${key}.webp" onerror="this.src='${c.file}.webp'" style="width:100%;height:100%;object-fit:cover;object-position:50% 15%"></div><div class="rt"><b style="color:${col}">${c.name}<em>${c.en}</em></b><small>${c.desc}<br>${c.combo}</small></div><button class="buy" data-cls="${c.id}" ${on?'disabled':''}>${on?'사용 중':'선택'}</button></div>`}).join('')}
- else if(tab==='skill'){el.dataset.tab=tab;const C0=CH();el.innerHTML=CSK[C0.id].map((sk,i)=>{const n=i+1,lock=!kOk(n);return`<div class="row" style="--gc:${GRC[n]};${lock?'opacity:.55':''}"><div class="kic" style="background-image:url(ic-${C0.id}-${n}.webp)"></div><div class="rt"><b><span class="gtag">${GNM[n]}</span>${sk.n}<em>재사용 ${sk.cd}초</em></b><small>${sk.d}${lock?` · <b style="color:rgb(${GRC[n]})">${GNM[n]} 등급 이상 캐릭터에서 사용 가능</b>`:''}</small></div><button class="buy" data-use="k${n}" ${lock?'disabled':''}>시전</button></div>`}).join('')+`<div class="row"><div class="rt"><small>뱀피르 ${C0.name||''} 스킬을 바탕으로 등급별 6종을 구성했어요 · <a href="skills.html?cls=${C0.id}" style="color:var(--gold)">스킬 도감 보기 →</a></small></div></div>`+SKILLS.map((sk,si)=>`<div class="row"><div class="ri">${svg(sk.icon)}</div><div class="rt"><b>${skName(sk.id)}<em>재사용 ${sk.cd}초</em></b><small>${sk.desc}${S.maxStage<sk.unlock?` · ${sk.unlock}단계 도달 시 해금`:''}</small></div><button class="buy" data-use="${sk.id}" ${S.maxStage<sk.unlock?'disabled':''}>시전</button></div>`).join('')+`<div class="row"><div class="ri">${svg('moon')}</div><div class="rt"><b>자동 시전</b><small>재사용 대기가 끝나면 혈술을 자동으로 사용해요</small></div><button class="buy" id="autoToggle">${S.auto?'켜짐':'꺼짐'}</button></div>`}
+ else if(tab==='char'){el.dataset.tab=tab;charTab(el)}
+  else if(tab==='skill'){el.dataset.tab=tab;const C0=CH();el.innerHTML=CSK[C0.id].map((sk,i)=>{const n=i+1,lock=!kOk(n);return`<div class="row" style="--gc:${GRC[n]};${lock?'opacity:.55':''}"><div class="kic" style="background-image:url(ic-${C0.id}-${n}.webp)"></div><div class="rt"><b><span class="gtag">${GNM[n]}</span>${sk.n}<em>재사용 ${sk.cd}초</em></b><small>${sk.d}${lock?` · <b style="color:rgb(${GRC[n]})">${GNM[n]} 등급 이상 캐릭터에서 사용 가능</b>`:''}</small></div><button class="buy" data-use="k${n}" ${lock?'disabled':''}>시전</button></div>`}).join('')+`<div class="row"><div class="rt"><small>뱀피르 ${C0.name||''} 스킬을 바탕으로 등급별 6종을 구성했어요 · <a href="skills.html?cls=${C0.id}" style="color:var(--gold)">스킬 도감 보기 →</a></small></div></div>`+SKILLS.map((sk,si)=>`<div class="row"><div class="ri">${svg(sk.icon)}</div><div class="rt"><b>${skName(sk.id)}<em>재사용 ${sk.cd}초</em></b><small>${sk.desc}${S.maxStage<sk.unlock?` · ${sk.unlock}단계 도달 시 해금`:''}</small></div><button class="buy" data-use="${sk.id}" ${S.maxStage<sk.unlock?'disabled':''}>시전</button></div>`).join('')+`<div class="row"><div class="ri">${svg('moon')}</div><div class="rt"><b>자동 시전</b><small>재사용 대기가 끝나면 혈술을 자동으로 사용해요</small></div><button class="buy" id="autoToggle">${S.auto?'켜짐':'꺼짐'}</button></div>`}
  else{el.dataset.tab=tab;const g=soulGain();
   el.innerHTML=`<div class="reb"><div style="flex:1"><h3>환생 · 피의 계약</h3><p>모든 단계, 골드, 강화, 권속을 바치고 <b style="color:#ff6b7a">혈정</b>을 얻어요. 혈정 1개마다 모든 피해와 골드 +10%.<br>최고 단계 <b style="color:var(--txt)">${S.maxStage}</b> · 보유 혈정 <b style="color:var(--txt)">${fmt(S.soul)}</b> (×${soulMul().toFixed(1)}) · 환생 ${S.rebirths}회</p></div><button class="buy" data-reb ${g>0?'':'disabled'}>${g>0?`+${fmt(g)} 혈정<small>환생하기</small>`:'30단계부터<small>환생 가능</small>'}</button></div>
   <div class="row"><div class="ri">${svg('skull')}</div><div class="rt"><b>사냥 기록</b><small>처치 ${fmt(S.totalKills)} · 레벨 ${heroLv()} · 초당 피해 ${fmt(heroDps()+famDps())}</small></div></div>
   <div class="row"><div class="ri">${svg('flame')}</div><div class="rt"><b>그래픽 효과</b><small>저사양 기기에서는 효과를 줄이면 더 부드러워요</small></div><button class="buy" id="fxToggle">${S.lowfx?'낮음':'높음'}</button></div>
-  <div class="row"><div class="ri">${svg('eye')}</div><div class="rt"><b>저장 데이터 초기화</b><small>처음부터 다시 시작해요 (되돌릴 수 없어요)</small></div><button class="buy" data-reset>초기화</button></div>`}
+  <div class="row"><div class="ri">${svg('eye')}</div><div class="rt"><b>튜토리얼 다시 보기</b><small>게임 방법과 형상 각성 안내를 다시 봐요</small></div><button class="buy" data-tut>보기</button></div>
+   <div class="row"><div class="ri">${svg('eye')}</div><div class="rt"><b>저장 데이터 초기화</b><small>처음부터 다시 시작해요 (되돌릴 수 없어요)</small></div><button class="buy" data-reset>초기화</button></div>`}
  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
-function buy(id){const it=(tab==='up'?UPS:FAMS).find(x=>x.id===id),store=tab==='up'?S.up:S.fam;if(!it)return;const l=store[id]||0,n=mult==='max'?maxAfford(it,l):mult,c=bulkCost(it,l,n);if(S.gold<c||(it.max&&l>=it.max))return;S.gold-=c;store[id]=l+(it.max?Math.min(n,it.max-l):n);
+function buy(id){const it=(tab==='up'?UPS:FAMS).find(x=>x.id===id),store=tab==='up'?S.up:S.fam;if(!it)return;const l=store[id]||0,n=mult==='max'?maxAfford(it,l):mult,c=bulkCost(it,l,n);if(S.gold<c||(it.max&&l>=it.max))return;S.gold-=c;{const ad=it.max?Math.min(n,it.max-l):n;store[id]=l+ad;S.lvUps=(S.lvUps||0)+ad}
  if(tab==='up'){hero.max=heroMax();for(let i=0;i<16;i++){const a=rand(0,TAU);parts.push({x:hero.x+Math.cos(a)*40,y:hero.y-10+Math.sin(a)*14,vx:0,vy:rand(-160,-60),life:rand(.5,.9),t:0,r:rand(1.5,3),k:'ember'})}}
  renderList();hudSoft();checkQuest();save()}
 // ---------- 프로필: 닉네임 · 초상 · 칭호 ----------
@@ -770,6 +841,10 @@ const TITLES=[
  {id:'ch4',n:'진홍의 지배자',t:5,d:'제 4장 돌파',ok:()=>S.maxStage>100,pg:()=>[S.maxStage-1,100]},
  {id:'reb10',n:'윤회하는 사냥꾼',t:5,d:'환생 10회',ok:()=>S.rebirths>=10,pg:()=>[S.rebirths,10]},
  {id:'kill1m',n:'신화의 피',t:6,d:'누적 처치 1,000,000',ok:()=>S.totalKills>=1e6,pg:()=>[S.totalKills,1e6]},
+ {id:'att30',n:'한 달의 사냥꾼',t:3,d:'출석 30일',ok:()=>(S.attN||0)>=30,pg:()=>[S.attN||0,30]},
+ {id:'q100',n:'의뢰의 달인',t:4,d:'무한 의뢰 100회',ok:()=>(S.q||0)-QUESTS.length>=100,pg:()=>[Math.max(0,(S.q||0)-QUESTS.length),100]},
+ {id:'form4',n:'영웅의 형상',t:4,d:'영웅 형상 각성',ok:()=>maxForm()>=4,pg:()=>[maxForm(),4]},
+ {id:'form6',n:'신화의 현신',t:6,d:'신화 형상 각성',ok:()=>maxForm()>=6,pg:()=>[maxForm(),6]},
  {id:'moon',n:'혈월의 화신',t:6,d:'환생 30회',ok:()=>S.rebirths>=30,pg:()=>[S.rebirths,30]}];
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ownT=id=>!id||(S.titles||[]).includes(id);
@@ -778,6 +853,7 @@ function titleCheck(){const first=!S.titles;S.titles=S.titles||[];const nw=[];fo
 function avatarOf(k){if(k==='custom'){const d=localStorage.getItem('bloodmoon-avatar');if(d)return{u:d,pos:'50% 50%',sz:'cover'}}
  if(!k||k==='auto'||k==='custom')return{u:CH().file+'.webp',pos:'50% 8%',sz:'190%'};return k.startsWith('td-')?{u:k+'.webp',pos:'50% 16%',sz:'170%'}:{u:k+'.webp',pos:'50% 8%',sz:'190%'}}
 const avNeed=g=>g>=6?'ch3':g>=5?'ch2':g>=4?'ch1':null,AVNEEDTXT={ch1:'제 1장 돌파',ch2:'제 2장 돌파',ch3:'제 3장 돌파',blood1k:'누적 처치 1,000'};
+for(let g=2;g<=6;g++)AVNEEDTXT['f'+g]=GR[g].n+' 형상 각성';
 const MOBAV=[['td-ghoul','굶주린 구울',null],['td-gargoyle','석상 가고일',null],['td-brute','부패한 거수','blood1k'],['td-boss','혈월의 군주','ch1']];
 const stTxt=s=>`${chapterOf(s)+1}-${((s-1)%25)+1}`;
 function portUpd(){const C=CH(),p=$('.port'),av=avatarOf(S.avatar);p.style.backgroundImage=`url(${av.u})`;p.style.backgroundPosition=av.pos;p.style.backgroundSize=av.sz;p.style.borderColor=GR[C.g].c;
@@ -786,7 +862,7 @@ function portUpd(){const C=CH(),p=$('.port'),av=avatarOf(S.avatar);p.style.backg
 let PF=null;
 function openProfile(){titleCheck();const C=CH();const av0=S.avatar||'auto';PF={nick:S.nick||'',avatar:av0,title:S.title||'',tab:av0.startsWith('ap-')?av0.split('-')[1]:av0.startsWith('td-')?'mob':C.id};$('#mbox').classList.add('pf');pfRender();$('#modal').classList.add('on')}
 function pfRender(){const C=CH(),gc=GR[C.g].c,av=avatarOf(PF.avatar),tt=TITLES.find(x=>x.id===PF.title&&x.id);
- const avs=PF.tab==='mob'?MOBAV.map(([k,n,need])=>({k,lab:n,need})):CLASSES.filter(c=>c.id===PF.tab).flatMap(c=>[1,2,3,4,5,6].map(g=>({k:`ap-${c.id}-${C.sex}-${g}`,lab:GR[g].n,gc:GR[g].c,need:avNeed(g)})));
+ const avs=PF.tab==='mob'?MOBAV.map(([k,n,need])=>({k,lab:n,need})):CLASSES.filter(c=>c.id===PF.tab).flatMap(c=>[1,2,3,4,5,6].map(g=>({k:`ap-${c.id}-${C.sex}-${g}`,lab:GR[g].n,gc:GR[g].c,need:formOwn(c.id,g)?null:'f'+g})));
  const cell=a=>{const lk=a.need&&!ownT(a.need),s=avatarOf(a.k);return `<button class="pav ${PF.avatar===a.k?'on':''} ${lk?'lock':''}" data-pav="${a.k}" ${lk?'data-plock="'+(AVNEEDTXT[a.need]||'')+'"':''} title="${escH(a.lab)}${lk?' · '+(AVNEEDTXT[a.need]||'')+' 시 해금':''}" style="background-image:url(${s.u});background-position:${s.pos};background-size:${s.sz};${a.gc?'--gc:'+a.gc:''}"><i>${escH(a.lab)}</i></button>`};
  const hasUp=!!localStorage.getItem('bloodmoon-avatar');
  $('#mbox').innerHTML=`<div class="orn">사 냥 꾼 &nbsp;각 인</div><h2>나의 프로필</h2>
@@ -813,7 +889,7 @@ document.getElementById('mbox').addEventListener('click',e=>{if(!PF||!$('#mbox')
  if(b.dataset.psave!==undefined){const n=PF.nick.replace(/[<>&"'\\`]/g,'').replace(/\s+/g,' ').trim().slice(0,10);if(n&&[...n].length<2){$('#pfNick').focus();$('.phint').style.color='#ff6070';return}
   S.nick=n;S.avatar=PF.avatar;S.title=ownT(PF.title)?PF.title:'';save();portUpd();$('#modal').classList.remove('on');$('#mbox').classList.remove('pf');PF=null;if(typeof showCard==='function')showCard('각 인','프로필이 새겨졌어요',(S.title?'「'+TITLES.find(t=>t.id===S.title).n+'」 ':'')+(S.nick||CH().name),1800)}});
 document.getElementById('tl').addEventListener('click',openProfile);
-function selectCls(id,gr){if(id)S.cls=id;if(gr)S.grade=gr;const C=CH();hero.trail.length=0;hero.act=null;hero.combo=0;renderList();renderSkills();hudSoft();save();portUpd();
+function selectCls(id,gr){if(id){S.cls=id;S.grade=(S.forms&&S.forms[id])||1}if(gr&&formOwn(S.cls,gr))S.grade=gr;const C=CH();hero.trail.length=0;hero.act=null;hero.combo=0;renderList();renderSkills();hudSoft();save();portUpd();
  for(let i=0;i<50;i++){const a=rand(0,TAU),v=rand(60,260);parts.push({x:hero.x+Math.cos(a)*20,y:hero.y-80+Math.sin(a)*20,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,life:rand(.5,1),t:0,r:rand(2,4),k:'ember'})}impact(hero.x,hero.y-70,C.col,1.6);flashScr(`rgba(${C.col},.3)`);showCard(`${GR[C.g].n} · ${C.en}`,C.name,C.combo,2200)}
 function modal(h){$('#mbox').classList.remove('pf');$('#mbox').innerHTML=h;$('#modal').classList.add('on')}
 
@@ -869,7 +945,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.dataset.mult){mult=t.dataset.mult==='max'?'max':+t.dataset.mult;renderList();return}
  if(t.dataset.buy)return buy(t.dataset.buy);
  if(t.dataset.cls){selectCls(t.dataset.cls,null);return}
- if(t.dataset.grade){selectCls(null,+t.dataset.grade);return}
+ if(t.dataset.grade){const g=+t.dataset.grade;if(!formOwn(S.cls,g)){formLocked(g);return}selectCls(null,g);return}
+ if(t.dataset.awk!==undefined){awaken(S.cls);return}
+ if(t.id==='tutBtn'||t.dataset.tut!==undefined){tutStart();return}
  if(t.dataset.sex){S.sex=t.dataset.sex;selectCls(null,null);return}
  if(t.dataset.sk)return useSkill(t.dataset.sk);
  if(t.dataset.use)return useSkill(t.dataset.use);
@@ -878,11 +956,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.id==='sndBtn'){const v=SFX.toggle();t.classList.toggle('on',v);t.textContent=v?'♪':'×';return}
  if(t.id==='fxBtn'||t.id==='fxToggle'){S.lowfx=!S.lowfx;$('#fxBtn').classList.toggle('on',!S.lowfx);if(tab==='reb')renderList();return}
  if(t.dataset.reb!==undefined){const g=soulGain();if(!g)return;modal(`<div class="o">피 의 &nbsp;계 약</div><h2>환생하시겠어요?</h2><p>최고 단계 ${S.maxStage}까지의 사냥을 바치고<br>혈정을 얻어 더 강해져서 돌아와요.</p><div class="big">+${fmt(g)} 혈정</div><button class="buy" data-rebok>계약하기</button><button class="buy" data-close style="background:none;border-color:rgba(255,255,255,.15);margin-top:8px">취소</button>`);return}
- if(t.dataset.rebok!==undefined){const g=soulGain();S={...structuredClone(DEF),soul:S.soul+g,rebirths:S.rebirths+1,auto:S.auto,lowfx:S.lowfx,totalKills:S.totalKills,q:S.q,casts:S.casts,nick:S.nick,avatar:S.avatar,title:S.title,titles:S.titles};$('#modal').classList.remove('on');mobs=[];boss=null;bossFail=false;mapIdx=0;decals.length=0;hero.max=heroMax();hero.hp=hero.max;$('#boss').classList.remove('on');renderHud();renderList();renderSkills();save();showCard('환생','피의 계약이 맺어졌다',`혈정 ${fmt(S.soul)} · 모든 힘 ×${soulMul().toFixed(1)}`,3200);return}
+ if(t.dataset.rebok!==undefined){const g=soulGain();S={...structuredClone(DEF),soul:S.soul+g,rebirths:S.rebirths+1,auto:S.auto,lowfx:S.lowfx,totalKills:S.totalKills,q:S.q,casts:S.casts,nick:S.nick,avatar:S.avatar,title:S.title,titles:S.titles,...keepP()};$('#modal').classList.remove('on');mobs=[];boss=null;bossFail=false;mapIdx=0;decals.length=0;hero.max=heroMax();hero.hp=hero.max;$('#boss').classList.remove('on');renderHud();renderList();renderSkills();save();showCard('환생','피의 계약이 맺어졌다',`혈정 ${fmt(S.soul)} · 모든 힘 ×${soulMul().toFixed(1)}`,3200);return}
  if(t.dataset.reset!==undefined){modal(`<h2>정말 초기화할까요?</h2><p>모든 진행이 사라져요.</p><div style="height:14px"></div><button class="buy" data-resetok>초기화</button><button class="buy" data-close style="background:none;border-color:rgba(255,255,255,.15);margin-top:8px">취소</button>`);return}
  if(t.dataset.resetok!==undefined){localStorage.removeItem('bloodmoon-save');location.reload();return}
  if(t.dataset.close!==undefined){$('#modal').classList.remove('on');return}});
-$('#title').addEventListener('click',()=>{$('#title').classList.add('off');const ch=chapterOf(S.stage),c=CHAPTERS[ch%4];setTimeout(()=>showCard(`제 ${ch+1}장`,c.name,c.sub,3600),500)});
+$('#title').addEventListener('click',()=>{$('#title').classList.add('off');const ch=chapterOf(S.stage),c=CHAPTERS[ch%4];setTimeout(()=>showCard(`제 ${ch+1}장`,c.name,c.sub,3600),500);if(!S.tut)setTimeout(tutStart,1400);else setTimeout(attend,4300)});
 addEventListener('beforeunload',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else offline()});
 function offline(){const sec=Math.min(8*3600,(Date.now()-(S.saved||Date.now()))/1000);if(sec<60)return;const s=S.stage,kps=(heroDps()+famDps())/monHp(s),g=Math.max(0,kps*goldDrop(s)*sec*.5);if(g<=0)return;S.gold+=g;S.saved=Date.now();save();hudSoft();renderList(true);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);
@@ -1223,11 +1301,98 @@ function loop(now){requestAnimationFrame(loop);let dt=Math.max(0,Math.min(.05,(n
  uiT+=dt;if(uiT>.2){uiT=0;hudSoft();tickSkills();$('#dpsT').textContent=fmt(heroDps()+famDps());$('#hpB').style.width=clamp(hero.hp/hero.max*100,0,100)+'%';$('#hpT').textContent=`${fmt(Math.max(0,Math.round(hero.hp)))}/${fmt(hero.max)}`;if(tab==='up'||tab==='fam')renderList(true);if(Math.random()<.25){checkQuest();titleCheck()}}
  saveT+=dt;if(saveT>5){saveT=0;save()}}
 
+/* ========== 형상 각성 · 무한 의뢰 · 튜토리얼 ========== */
+// 형상: 클래스마다 일반(1) ~ 신화(6). 장착 중인 클래스에 '형상 파편'이 쌓이고, 모이면 다음 형상으로 각성.
+// 하루 최대 32개(출석 4 · 사냥 16 · 의뢰 12). 신화까지 누적 4,740개 ≈ 148일(약 5개월)
+const FORM_COST=[0,0,40,150,450,1200,2900];
+const DAY_CAP={att:4,hunt:16,quest:12},DAY_MAX=DAY_CAP.att+DAY_CAP.hunt+DAY_CAP.quest;
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const clsOf=id=>CLASSES.find(c=>c.id===id)||CLASSES[0];
+function formInit(){if(!S.forms){S.forms={};S.forms[S.cls||'blood']=clamp(S.grade||1,1,6)}for(const c of CLASSES)S.forms[c.id]=clamp(S.forms[c.id]||1,1,6);S.shards=S.shards||{};if((S.grade||1)>S.forms[S.cls])S.grade=S.forms[S.cls];dayRoll()}
+function dayRoll(){const d=dayKey();if(!S.day||S.day.d!==d){const had=!!S.day;S.day={d,att:0,hunt:0,quest:0,kc:0};return had}return false}
+const formOwn=(id,g)=>((S.forms&&S.forms[id])||1)>=g;
+const maxForm=()=>Math.max(1,...Object.values(S.forms||{1:1}));
+function formNext(id){const g=S.forms[id]||1;if(g>=6)return null;const need=FORM_COST[g+1],have=S.shards[id]||0;return{g:g+1,need,have,ok:have>=need}}
+function formLeft(id){const g=S.forms[id]||1;let r=0;for(let k=g+1;k<=6;k++)r+=FORM_COST[k];return Math.max(0,r-(S.shards[id]||0))}
+function attend(){dayRoll();if(S.day.att)return;S.day.att=DAY_CAP.att;S.attN=(S.attN||0)+1;gainShard(DAY_CAP.att,'출석',1);setTimeout(()=>showCard(`출 석 · ${S.attN}일째`,'혈월이 다시 떠올랐다',`${clsOf(S.cls).name} 형상 파편 +${DAY_CAP.att}`,2600),300)}
+function huntShard(isBoss){if(dayRoll())attend();const d=S.day;if(d.hunt>=DAY_CAP.hunt)return;let n=0;if(isBoss)n=2;else if(++d.kc>=40){d.kc=0;n=1}if(n){n=Math.min(n,DAY_CAP.hunt-d.hunt);d.hunt+=n;gainShard(n,'사냥')}}
+function gainShard(n,src,quiet){const id=S.cls,c=clsOf(id);S.shards[id]=(S.shards[id]||0)+n;const nx=formNext(id);
+ if(!quiet)toast(`<i class="shd"></i>${c.name} 형상 파편 <b>+${n}</b><small>${src}${nx?` · ${fmt(nx.have)}/${fmt(nx.need)}`:''}</small>`,nx&&nx.ok?GR[nx.g].c:null);
+ if(nx&&nx.ok&&!S.day['n'+nx.g+id]){S.day['n'+nx.g+id]=1;setTimeout(()=>toast(`<b style="color:${GR[nx.g].c}">${GR[nx.g].n} 형상</b> 각성 가능<small>클래스 탭에서 각성하세요</small>`,GR[nx.g].c),1100)}
+ formBadge();if(tab==='char')renderList();save()}
+function formBadge(){const b=$('#tabs [data-t="char"]');if(!b)return;b.classList.toggle('badge',CLASSES.some(c=>{const nx=formNext(c.id);return nx&&nx.ok}))}
+function awaken(id){const nx=formNext(id);if(!nx||!nx.ok)return;S.shards[id]-=nx.need;S.forms[id]=nx.g;const c=clsOf(id);save();selectCls(id,nx.g);titleCheck();formBadge();
+ const gc=GR[nx.g].c,sk=CSK[id]&&CSK[id][nx.g-1];
+ modal(`<div class="awk" style="--gc:${gc}"><div class="rays"></div><div class="o">형 상 &nbsp;각 성</div><div class="aimg"><img src="${apKey(id,S.sex==='f'?'f':'m',nx.g)}.webp" onerror="this.src='${c.file}.webp'"></div><h2>${GR[nx.g].n} · ${c.name}</h2><p>피해 <b>×${GMUL[nx.g]}</b>${sk?` · 새 혈술 「<b>${sk.n}</b>」 해금`:''}<br><small>${nx.g<6?`다음 형상 「${GR[nx.g+1].n}」까지 파편 ${fmt(FORM_COST[nx.g+1])}개`:'혈월의 정점, 신화의 형상에 닿았어요'}</small></p><button class="buy" data-close>받아들이기</button></div>`);
+ flashScr(`rgba(${GRC[nx.g]},.5)`);shake=Math.max(shake||0,14)}
+function toast(h,c){const w=$('#toasts');if(!w)return;const d=document.createElement('div');d.className='tst';if(c)d.style.setProperty('--tc',c);d.innerHTML=h;w.prepend(d);while(w.children.length>3)w.lastChild.remove();setTimeout(()=>d.classList.add('out'),2600);setTimeout(()=>d.remove(),3200)}
+function charTab(el){const C=CH(),own=S.forms[C.id]||1,nx=formNext(C.id),sh=S.shards[C.id]||0,left=formLeft(C.id),d=S.day||{},td=(d.att||0)+(d.hunt||0)+(d.quest||0);
+ const sxBtn=s=>`<button data-sex="${s}" class="${C.sex===s?'on':''}">${s==='m'?'♂ 남':'♀ 여'}</button>`;
+ el.innerHTML=`<div class="mult" style="color:var(--mut);font-size:.74rem;align-items:center;flex-wrap:wrap;gap:6px">성별 ${sxBtn('m')}${sxBtn('f')}<span style="margin-left:8px">피해 ×${GMUL[C.g]}</span><a href="skills.html?cls=${C.id}" style="color:var(--gold);margin-left:auto">스킬 도감 →</a><a href="appearance.html" style="color:var(--gold);margin-left:12px">외형 도감 →</a></div>`
+ +`<div class="fpan" style="--gc:${nx?GR[nx.g].c:GR[6].c}"><div class="fh"><div><div class="fo">형 상 &nbsp;각 성</div><b>${C.name}</b><span style="color:${GR[own].c}">${GR[own].n} 형상</span></div>${nx?`<button class="buy fbtn" data-awk ${nx.ok?'':'disabled'}>${GR[nx.g].n} ${nx.ok?'각성':'봉인'}<small>파편 ${fmt(nx.need)}</small></button>`:'<span class="fmax">신화 도달</span>'}</div>`
+ +(nx?`<div class="fbar"><i style="width:${Math.min(100,sh/nx.need*100).toFixed(1)}%"></i><span>${fmt(sh)} / ${fmt(nx.need)}</span></div>`:'')
+ +`<div class="fst"><span>오늘 획득 <b>${td}/${DAY_MAX}</b></span><span>출석 ${d.att||0}/${DAY_CAP.att}</span><span>사냥 ${d.hunt||0}/${DAY_CAP.hunt}</span><span>의뢰 ${d.quest||0}/${DAY_CAP.quest}</span></div>`
+ +`<div class="fnote">${nx?`신화까지 남은 파편 <b>${fmt(left)}</b> · 매일 최대로 모으면 약 <b>${Math.ceil(left/DAY_MAX)}일</b>`:'모든 형상을 각성했어요'} · 파편은 <b>장착 중인 클래스</b>에 쌓여요</div></div>`
+ +`<div class="fgrid">`+[1,2,3,4,5,6].map(k=>{const on=C.g===k,ok=own>=k,nxt=nx&&nx.g===k;return`<button data-grade="${k}" class="ftile ${on?'on':''} ${ok?'':'lock'} ${nxt?'nxt':''}" style="--gc:${GR[k].c}" title="${GR[k].n} 형상${ok?'':' · 봉인'}"><img src="${apKey(C.id,C.sex,k)}.webp" onerror="this.src='${C.fb}.webp'"><span class="fl">${GR[k].n}</span>${ok?'':`<span class="fk">${nxt?Math.floor(Math.min(1,sh/nx.need)*100)+'%':'봉 인'}</span>`}</button>`}).join('')+'</div>'
+ +CLASSES.map(c=>{const on=C.id===c.id,col=`rgb(${c.col})`,g=S.forms[c.id]||1,key=apKey(c.id,C.sex,g),n2=formNext(c.id);return`<div class="row" style="border-color:${on?col:'rgba(255,255,255,.07)'};${on?'box-shadow:0 0 16px rgba('+c.col+',.35)':''}"><div class="ri" style="padding:0;overflow:hidden;border-color:${col};background:radial-gradient(circle,rgba(${c.col},.25),#120608);width:52px;height:52px"><img src="${key}.webp" onerror="this.src='${c.file}.webp'" style="width:100%;height:100%;object-fit:cover;object-position:50% 15%"></div><div class="rt"><b style="color:${col}">${c.name}<i class="gchip" style="--gc:${GR[g].c};margin-left:7px;vertical-align:2px">${GR[g].n}</i><em>${c.en}</em></b><small>${n2?`형상 파편 ${fmt(S.shards[c.id]||0)}/${fmt(n2.need)}`:'신화 형상 각성 완료'}<br>${c.combo}</small></div><button class="buy" data-cls="${c.id}" ${on?'disabled':''}>${on?'사용 중':'선택'}</button></div>`}).join('')}
+function formLocked(g){const nx=formNext(S.cls);if(nx&&nx.g===g)toast(`<b>${GR[g].n} 형상</b> 봉인<small>파편 ${fmt(nx.have)}/${fmt(nx.need)}</small>`,GR[g].c);else toast(`<b>${GR[g].n} 형상</b> 봉인<small>이전 형상부터 차례로 각성해요</small>`,GR[g].c)}
+
+/* ---------- 무한 의뢰 ---------- */
+const QT={
+ kill:{t:n=>`몬스터 ${fmt(n)}마리 처치`,v:()=>S.totalKills||0,n:r=>Math.min(600,80+20*r)},
+ cast:{t:n=>`혈술 ${n}회 시전`,v:()=>S.casts||0,n:r=>Math.min(40,10+2*r)},
+ clr:{t:n=>`스테이지 ${n}회 돌파`,v:()=>S.clr||0,n:r=>Math.min(12,3+(r>>1))},
+ lv:{t:n=>`강화·권속 레벨 ${n}회 올리기`,v:()=>S.lvUps||0,n:r=>Math.min(80,10+3*r)},
+ streak:{t:n=>`${n}연속 처치 달성`,abs:1,n:r=>Math.min(40,12+r)},
+ gold:{t:n=>`골드 ${fmt(n)} 획득`,v:()=>S.goldE||0,n:()=>Math.max(200,goldDrop(S.maxStage)*150)},
+ boss:{t:n=>`보스 ${n}마리 토벌`,v:()=>S.bossK||0,n:r=>1+Math.min(2,Math.floor(r/5))}};
+const QORD=['kill','cast','clr','lv','streak','gold','boss'];
+function newQ(k,r){const id=QORD[(k+r)%QORD.length],T=QT[id];return{k,r,id,base:T.abs?0:T.v(),n:T.n(Math.floor(k/7)),best:0}}
+function curQ(){if(S.q<QUESTS.length){const q=QUESTS[S.q];return{h:`가이드 ${S.q+1}`,t:q.t,v:Math.min(q.f(),q.n),n:q.n,g:qReward(q),sh:0}}
+ const k=S.q-QUESTS.length;if(!S.cq||S.cq.k!==k)S.cq=newQ(k,0);const c=S.cq,T=QT[c.id]||QT.kill,v=T.abs?(c.best||0):T.v()-c.base,tr=Math.floor(k/7);if(dayRoll())attend();
+ return{inf:1,k,h:`의뢰 ${k+1}`,t:T.t(c.n),v:clamp(v,0,c.n),n:c.n,g:Math.max(20,goldDrop(S.maxStage)*(12+tr*2)),sh:Math.max(0,Math.min(2,DAY_CAP.quest-S.day.quest)),soul:(k+1)%10===0}}
+let _qh='';
+function checkQuest(){const el=$('#quest'),q=curQ(),done=q.v>=q.n;el.style.display='';
+ const hh=`[${q.h}] ${done?'달성! 눌러서 보상 받기':'진행 중'}${q.inf?'<b id="qX" title="다른 의뢰로 바꾸기">↻</b>':''}`;if(hh!==_qh){_qh=hh;$('#qH').innerHTML=hh}
+ $('#qT').textContent=q.t;$('#qB').style.width=q.v/q.n*100+'%';$('#qP').textContent=`${fmt(q.v)}/${fmt(q.n)}`;
+ $('#qR').innerHTML=`${fmt(q.g)} 골드${q.inf?(q.sh>0?` · <span class="qs">파편 ${q.sh}</span>`:' · <span class="qs off">파편 한도</span>'):''}${q.soul?' · <span class="qs">혈정 1</span>':''}`;el.classList.toggle('done',done)}
+function claimQuest(e){if(e&&e.target&&e.target.closest&&e.target.closest('#qX')){S.cq=newQ(S.q-QUESTS.length,((S.cq&&S.cq.r)||0)+1);checkQuest();save();return}
+ const q=curQ();if(q.v<q.n)return;S.gold+=q.g;
+ if(q.inf){if(q.sh>0){S.day.quest+=q.sh;gainShard(q.sh,'의뢰')}if(q.soul){S.soul++;setTimeout(()=>toast(`<b style="color:#ff6b7a">혈정 +1</b><small>의뢰 ${q.k+1}회 달성 보너스</small>`,'#ff6b7a'),500)}}
+ S.q++;S.cq=null;flashScr('rgba(232,194,122,.25)');const r=$('#quest').getBoundingClientRect(),vr=$('#view').getBoundingClientRect();for(let i=0;i<10;i++)coins.push({x:r.left-vr.left+r.width/2,y:r.top-vr.top+r.height/2,vx:rand(-200,200),vy:rand(-260,-80),t:0,d:rand(.3,.6)});checkQuest();hudSoft();save()}
+const keepP=()=>({cls:S.cls,grade:S.grade,sex:S.sex,forms:S.forms,shards:S.shards,day:S.day,attN:S.attN,tut:S.tut,cq:S.cq,clr:S.clr,lvUps:S.lvUps,bossK:S.bossK,goldE:S.goldE});
+
+/* ---------- 튜토리얼 ---------- */
+const TUT=[
+ {o:'혈 월 의 &nbsp;사 냥 꾼',h:'어서 오세요, 사냥꾼',p:'피의 달 아래 마물들이 깨어났어요.<br>사냥꾼은 <b>스스로 적을 찾아 싸워요</b>. 화면을 누르면 그 자리의 적을 <b>직접 벨 수도</b> 있어요.'},
+ {sel:'#quest',o:'끝 없 는 &nbsp;의 뢰',h:'의뢰',p:'목표를 채우면 이 창이 금빛으로 빛나요. <b>눌러서 보상</b>을 받으세요.<br>가이드가 끝나도 의뢰는 <b>끝없이</b> 이어지고, 의뢰마다 <b>형상 파편</b>을 줘요. ↻ 를 누르면 다른 의뢰로 바꿀 수 있어요.'},
+ {sel:'#panel',tab:'up',o:'단 련',h:'강화와 권속',p:'모은 골드로 <b>혈검</b>과 <b>보법</b>을 단련하고, 권속 탭에서 함께 싸울 <b>권속</b>을 불러요.<br>×10 · 최대 버튼으로 한 번에 올릴 수 있어요.'},
+ {sel:'#sk',o:'혈 술',h:'클래스 혈술',p:'클래스마다 고유 혈술 6종이 있어요. <b>형상 등급이 오를 때마다</b> 더 강한 혈술이 하나씩 풀려요.<br><b>AUTO</b>를 켜면 알아서 시전해요.'},
+ {sel:'#panel',tab:'char',o:'형 상 &nbsp;각 성',h:'클래스와 형상',p:'사냥 · 의뢰 · 출석으로 <b>장착 중인 클래스의 형상 파편</b>을 모아요. 충분히 모이면 <b>각성</b>해서<br>일반 → 고급 → 희귀 → 영웅 → 전설 → <b style="color:#ff3b52">신화</b>로 올라가요.<br>하루 최대 32개, 꾸준히 모으면 <b>약 5개월</b>에 신화에 닿아요.'},
+ {sel:'#tl',o:'각 인',h:'나의 프로필',p:'초상을 누르면 <b>닉네임 · 초상 · 칭호</b>를 바꿀 수 있어요. 각성한 형상은 초상으로도 쓸 수 있어요.'},
+ {sel:'#panel',tab:'reb',o:'피 의 &nbsp;계 약',h:'환생',p:'더 나아가기 어려우면 <b>환생</b>해서 혈정을 얻고 더 강해져서 돌아와요.<br><b>형상 · 파편 · 의뢰 진행은 환생해도 그대로</b>예요.'},
+ {o:'사 냥 &nbsp;개 시',h:'혈월이 당신을 부릅니다',p:'첫 튜토리얼 보상으로 <b>형상 파편 5개</b>를 드려요.<br>매일 접속하면 <b>출석 파편</b>도 받을 수 있어요.',fin:1}];
+let TS=-1;
+function tutStart(){TS=0;$('#modal').classList.remove('on');$('#tut').classList.add('on');tutShow()}
+function tutShow(){const st=TUT[TS];if(st.tab&&tab!==st.tab){tab=st.tab;renderList()}
+ const hole=$('#tut .hole'),box=$('#tut .tbox'),vw=innerWidth,vh=innerHeight;
+ box.innerHTML=`<div class="o">${st.o}</div><h3>${st.h}</h3><p>${st.p}</p><div class="tnav"><div class="dots">${TUT.map((_,i)=>`<i class="${i===TS?'on':''}"></i>`).join('')}</div>${st.fin?'':'<button data-tskip>건너뛰기</button>'}${TS>0&&!st.fin?'<button data-tprev>이전</button>':''}<button class="pri" data-tnext>${st.fin?'사냥 시작':'다음'}</button></div>`;
+ box.classList.remove('in');void box.offsetWidth;box.classList.add('in');
+ const el=st.sel&&$(st.sel),r=el&&el.getClientRects().length?el.getBoundingClientRect():null,bw=box.offsetWidth,bh=box.offsetHeight;
+ if(r&&r.width){const p=6,L=Math.max(4,r.left-p),T=Math.max(4,r.top-p),R=Math.min(vw-4,r.right+p),B=Math.min(vh-4,r.bottom+p);Object.assign(hole.style,{left:L+'px',top:T+'px',width:R-L+'px',height:B-T+'px'});
+  let x=(L+R)/2-bw/2,y;if(B+14+bh<vh)y=B+14;else if(T-14-bh>0)y=T-14-bh;else{y=(T+B)/2-bh/2;x=L>vw-R?L-bw-14:R+14;if(x<8||x+bw>vw-8){x=vw/2-bw/2;y=vh/2-bh/2}}
+  box.style.left=clamp(x,8,vw-bw-8)+'px';box.style.top=clamp(y,8,vh-bh-8)+'px'}
+ else{Object.assign(hole.style,{left:vw/2+'px',top:vh/2+'px',width:'0px',height:'0px'});box.style.left=(vw-bw)/2+'px';box.style.top=(vh-bh)/2+'px'}}
+function tutEnd(){$('#tut').classList.remove('on');TS=-1;tab='up';renderList();if(!S.tut){S.tut=1;save();gainShard(5,'튜토리얼 보상')}setTimeout(attend,600)}
+document.getElementById('tut').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||TS<0)return;
+ if(b.dataset.tnext!==undefined){if(TUT[TS].fin)return tutEnd();TS++;tutShow()}else if(b.dataset.tprev!==undefined){TS=Math.max(0,TS-1);tutShow()}else if(b.dataset.tskip!==undefined)tutEnd()});
+addEventListener('resize',()=>{if(TS>=0)setTimeout(tutShow,60)});
+
 /* ========== 시작 ========== */
-{if(!S.cls){S.cls='blood';S.grade={hunter:1,leon:1,kain:2,gregor:3,wolhee:4,azrael:5,neferis:6}[S.char]||1}const qs=new URLSearchParams(location.search),qc=qs.get('cls'),qg=+qs.get('grade');if(qc&&CLASSES.some(c=>c.id===qc))S.cls=qc;if(qg>=1&&qg<=6)S.grade=qg;if(qs.get('char')==='neferis')S.grade=6;const qx=qs.get('sex');if(qx==='m'||qx==='f')S.sex=qx}
+{if(!S.cls){S.cls='blood';S.grade={hunter:1,leon:1,kain:2,gregor:3,wolhee:4,azrael:5,neferis:6}[S.char]||1}const qs=new URLSearchParams(location.search),qc=qs.get('cls'),qg=+qs.get('grade');if(qc&&CLASSES.some(c=>c.id===qc))S.cls=qc;formInit();if(qg>=1&&qg<=6&&formOwn(S.cls,qg))S.grade=qg;const qx=qs.get('sex');if(qx==='m'||qx==='f')S.sex=qx}
 resize();hero.max=heroMax();hero.hp=hero.max;mapIdx=CHAPTERS[chapterOf(S.stage)%4].map;
 $('#fxBtn').classList.toggle('on',!S.lowfx);
-renderSkills();renderHud();renderList();offline();portUpd();{const C=CH(),ti=document.querySelector('#title .th');if(ti){ti.onerror=()=>{ti.onerror=null;ti.src=C.fb+'.webp'};ti.src=C.file+'.webp'}}
+renderSkills();renderHud();renderList();offline();portUpd();formBadge();{const C=CH(),ti=document.querySelector('#title .th');if(ti){ti.onerror=()=>{ti.onerror=null;ti.src=C.fb+'.webp'};ti.src=C.file+'.webp'}}
 for(let i=0;i<4;i++)spawnMob();
 requestAnimationFrame(loop);
 </script>
